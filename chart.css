@@ -1,0 +1,117 @@
+.qu-chart {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 140px;
+  font-family: inherit;
+  color: var(--ink, #18202b);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.qu-chart:focus-visible {
+  outline: 2px solid var(--accent, #5b5bd6);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.qu-chart__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+  overflow: visible;
+}
+
+.qu-chart__axis-label {
+  fill: var(--muted, #8a94a6);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.qu-chart__grid-line {
+  stroke: var(--line, #e3e8ef);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.qu-chart__guide-line {
+  stroke: var(--muted, #8a94a6);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  opacity: 0.75;
+}
+
+.qu-chart__line {
+  fill: none;
+  stroke: var(--accent, #5b5bd6);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.qu-chart__grad-top {
+  stop-color: var(--accent, #5b5bd6);
+  stop-opacity: 0.36;
+}
+
+.qu-chart__grad-mid {
+  stop-color: var(--accent, #5b5bd6);
+  stop-opacity: 0.15;
+}
+
+.qu-chart__grad-bottom {
+  stop-color: var(--accent, #5b5bd6);
+  stop-opacity: 0.02;
+}
+
+.qu-chart__halo {
+  fill: var(--accent, #5b5bd6);
+  opacity: 0.16;
+}
+
+.qu-chart__dot {
+  fill: var(--surface, #ffffff);
+  stroke: var(--accent, #5b5bd6);
+  stroke-width: 2.2;
+}
+
+.qu-chart__tooltip {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 14px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 6px 11px 7px;
+  border-radius: 10px;
+  background: #191a21;
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgb(16 24 40 / 0.22);
+  white-space: nowrap;
+  will-change: left, top;
+}
+
+.qu-chart__tooltip--below {
+  transform: translate(-50%, 14px);
+}
+
+.qu-chart__tooltip-amount {
+  font-size: 12.5px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.qu-chart__tooltip-date {
+  font-size: 9.5px;
+  line-height: 1.15;
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.68);
+  font-variant-numeric: tabular-nums;
+}

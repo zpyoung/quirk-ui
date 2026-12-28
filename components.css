@@ -1,0 +1,115 @@
+.gallery .panel > h2 {
+  margin-bottom: var(--gap);
+}
+.gallery .outline,
+.gallery .settings-header select {
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) * 0.72);
+  background: var(--surface);
+  padding: calc(var(--gap) * 0.45) 12px;
+  font-size: 13px;
+  max-width: 100%;
+}
+.gallery .sample-row,
+.gallery .sample-row label,
+.gallery .notice {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--gap) * 0.7);
+  flex-wrap: wrap;
+}
+.gallery .sample-row label {
+  gap: 7px;
+  cursor: pointer;
+}
+.gallery .sample-row input {
+  accent-color: var(--accent);
+  width: 17px;
+  height: 17px;
+  margin: 0;
+}
+.gallery button:disabled,
+.gallery button:disabled:hover {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+.gallery .switch span {
+  width: 34px;
+  padding: 3px;
+  background: var(--muted);
+  border-radius: 20px;
+}
+.gallery .switch span:before {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 14px;
+  background: white;
+  border-radius: 50%;
+}
+.gallery .switch[aria-checked="true"] span {
+  background: var(--accent);
+}
+.gallery .switch[aria-checked="true"] span:before {
+  margin-left: auto;
+  background: var(--on-accent);
+}
+.gallery .sample-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  align-items: start;
+}
+.gallery .sample-fields label {
+  min-width: 0;
+}
+.gallery .sample-fields input[aria-invalid="true"] {
+  border-color: #db5555;
+}
+.gallery .badge,
+.gallery .notice {
+  background: color-mix(
+    in srgb,
+    var(--status, var(--accent)) 13%,
+    var(--surface)
+  );
+  border-radius: calc(var(--radius) * 0.7);
+  font-weight: 550;
+}
+.gallery .badge {
+  font-size: 12px;
+  padding: 5px 10px;
+  color: color-mix(in srgb, var(--status) 45%, var(--ink));
+}
+.gallery .success,
+.gallery .badge:first-child {
+  --status: #00ad72;
+}
+.gallery .badge:nth-child(2) {
+  --status: #eba011;
+}
+.gallery .badge:nth-child(3) {
+  --status: #ef4450;
+}
+.gallery .badge:last-child {
+  --status: var(--muted);
+}
+.gallery .notices {
+  display: grid;
+  gap: 12px;
+}
+.gallery .notice {
+  padding: calc(var(--gap) * 0.7);
+  gap: 8px;
+  flex-wrap: nowrap;
+  font-size: 13px;
+}
+.gallery .notice button {
+  margin-left: auto;
+}
+.gallery p {
+  color: var(--muted);
+  margin: 6px 0 0;
+}
+.gallery :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

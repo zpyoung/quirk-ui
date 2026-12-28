@@ -1,0 +1,257 @@
+.preview {
+  container-type: inline-size;
+  background: var(--bg);
+  font: 14px var(--font);
+  color: var(--ink);
+  overflow: hidden;
+  min-height: 100%;
+}
+.sheet,
+.settings {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+.sheet {
+  padding: calc(var(--gap) * 1.55);
+}
+.preview :is(h1, h2) {
+  margin: 0;
+  letter-spacing: -0.035em;
+}
+.preview h1 {
+  font-size: 26px;
+}
+.preview h2 {
+  font-size: 17px;
+}
+.row,
+.tools,
+.caption,
+.period,
+.growth,
+.growth span,
+.entry span,
+.preview button,
+.tools label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.panel {
+  background: var(--surface);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: var(--gap);
+}
+.preview button,
+.preview input,
+.preview select {
+  font: inherit;
+  color: inherit;
+}
+.preview button {
+  justify-content: center;
+  font-weight: 550;
+}
+.preview button:hover {
+  opacity: 0.8;
+}
+.preview .primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: calc(var(--radius) * 0.72);
+  padding: calc(var(--gap) * 0.48) 15px;
+  font-size: 13px;
+  gap: 6px;
+}
+.preview svg.lucide {
+  width: 16px;
+  height: 16px;
+}
+.balance {
+  align-items: flex-start;
+}
+.caption,
+.growth,
+.tools,
+.entry {
+  color: var(--muted);
+  font-size: 13px;
+}
+.caption {
+  font-weight: 500;
+}
+.preview strong {
+  display: block;
+  font-size: clamp(26px, 5cqw, 36px);
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  margin: 7px 0;
+}
+.growth {
+  font-size: 12px;
+}
+.growth span,
+.positive {
+  color: color-mix(in srgb, #00a674 70%, var(--ink));
+  font-weight: 600;
+}
+.growth span {
+  background: #11be8618;
+  border-radius: calc(var(--radius) * 0.45);
+  gap: 2px;
+  padding: 3px 6px;
+}
+.growth svg.lucide {
+  width: 14px;
+  height: 14px;
+}
+.period {
+  border-radius: calc(var(--radius) * 0.7);
+  padding: 3px;
+  background: var(--bg);
+  gap: 2px;
+}
+.period button {
+  padding: 6px 11px;
+  font-size: 12px;
+  border-radius: calc(var(--radius) * 0.5);
+  color: var(--muted);
+}
+.period button[aria-pressed="true"] {
+  background: var(--surface);
+  box-shadow: 0 1px 4px #10102824;
+  color: var(--ink);
+}
+.graph {
+  height: clamp(152px, 23cqw, 210px);
+  margin-top: 18px;
+}
+.tools label,
+.settings :is(input, select) {
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) * 0.6);
+  padding: 9px 11px;
+  position: relative;
+  background: var(--surface);
+  min-width: 0;
+}
+.tools label {
+  font-size: 12px;
+  padding: 8px 10px;
+}
+.tools input {
+  border: none;
+  background: none;
+  width: 110px;
+  min-width: 0;
+  padding: 0;
+  outline: none;
+}
+.tools select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.tools label:focus-within {
+  outline: 2px solid var(--accent);
+}
+.tools {
+  max-width: 100%;
+}
+.settings label:not(.row) {
+  display: grid;
+  gap: 8px;
+}
+.settings input {
+  accent-color: var(--accent);
+}
+.entry {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr 1fr;
+  align-items: center;
+  padding: calc(var(--gap) * 0.56) 0;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.entry:last-child {
+  border: none;
+  padding-bottom: 0;
+}
+.entry span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.entry span:last-child {
+  justify-content: end;
+}
+.entry:not(.head) span:is(:first-child, :last-child) {
+  font-weight: 550;
+  color: var(--ink);
+}
+.entry:not(.head) span.positive {
+  color: color-mix(in srgb, #00a674 70%, var(--ink));
+}
+.head {
+  font-size: 12px;
+  margin-top: 10px;
+}
+.brand {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  justify-content: center;
+  border-radius: calc(var(--radius) * 0.7);
+  color: white !important;
+  font: 900 25px Arial;
+}
+.brand b {
+  transform: skewY(-10deg);
+}
+@container (max-width:570px) {
+  .sheet {
+    padding: 16px;
+  }
+  .panel {
+    padding: 15px;
+  }
+  .entry {
+    grid-template-columns: 1.3fr 1fr;
+  }
+  .entry span:nth-child(2),
+  .entry span:nth-child(3) {
+    display: none;
+  }
+  .preview h1 {
+    font-size: 21px;
+  }
+  .preview .primary {
+    font-size: 12px;
+    padding: 10px;
+  }
+  .tools input {
+    width: 80px;
+    flex: 1;
+  }
+  .tools label:first-child {
+    flex: 1;
+  }
+  .tools {
+    width: 100%;
+  }
+  .graph {
+    height: 165px;
+  }
+  .period button {
+    padding: 6px 9px;
+  }
+}
