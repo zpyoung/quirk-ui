@@ -1,6 +1,9 @@
 .gallery .panel > h2 {
   margin-bottom: var(--gap);
 }
+.gallery button.outline {
+  border-radius: var(--button-radius);
+}
 .gallery .outline,
 .gallery .settings-header select {
   border: 1px solid var(--line);
@@ -112,4 +115,222 @@
 .gallery :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* Control treatments (live gallery + ControlSample share .gallery) */
+.gallery .notice {
+  --status: var(--accent);
+}
+.gallery .notice > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.gallery .success {
+  --status: #00ad72;
+}
+
+.gallery .sample-fields label.field {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+.gallery .sample-fields .field-label {
+  font-weight: 550;
+}
+.gallery .sample-fields small {
+  color: color-mix(in srgb, #db5555 82%, var(--ink));
+  font-size: 12px;
+}
+.gallery .sample-fields :is(input, select) {
+  width: 100%;
+  min-width: 0;
+}
+
+.gallery[data-field="filled"] .sample-fields :is(input, select) {
+  border: 1px solid transparent;
+  border-bottom: 2px solid color-mix(in srgb, var(--accent) 60%, var(--line));
+  border-radius: calc(var(--radius) * 0.45) calc(var(--radius) * 0.45) 0 0;
+  background: color-mix(in srgb, var(--ink) 7%, var(--surface));
+}
+.gallery[data-field="underline"] .sample-fields :is(input, select) {
+  border: none;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--muted) 60%, transparent);
+  border-radius: 0;
+  background: transparent;
+  padding-left: 2px;
+  padding-right: 2px;
+}
+.gallery[data-field="filled"] .sample-fields input[aria-invalid="true"],
+.gallery[data-field="underline"] .sample-fields input[aria-invalid="true"] {
+  border-bottom-color: #db5555;
+}
+
+.gallery[data-label-position="beside"] .sample-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+}
+.gallery[data-label-position="beside"] .sample-fields label.field {
+  grid-template-columns: minmax(5.5rem, 8.5rem) minmax(0, 1fr);
+  align-items: center;
+  column-gap: calc(var(--gap) * 0.6);
+  row-gap: 4px;
+}
+.gallery[data-label-position="beside"] .sample-fields small {
+  grid-column: 2;
+}
+
+.gallery[data-label-position="inside"] .sample-fields label.field {
+  display: block;
+  position: relative;
+}
+.gallery[data-label-position="inside"] .sample-fields .field-label {
+  position: absolute;
+  z-index: 1;
+  top: 6px;
+  left: 11px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--accent) 78%, var(--ink));
+  pointer-events: none;
+}
+.gallery[data-label-position="inside"][data-field="underline"]
+  .sample-fields
+  .field-label {
+  left: 2px;
+}
+.gallery[data-label-position="inside"] .sample-fields :is(input, select) {
+  padding-top: 22px;
+  padding-bottom: 7px;
+}
+.gallery[data-label-position="inside"] .sample-fields small {
+  display: block;
+  margin-top: 5px;
+}
+
+.gallery[data-badge="solid"] .badge {
+  background: var(--status);
+  color: #fff;
+  border: 1px solid transparent;
+}
+.gallery[data-badge="solid"] .badge:nth-child(2) {
+  color: #3d2703;
+}
+.gallery[data-badge="solid"] .badge:last-child {
+  color: var(--bg);
+}
+.gallery[data-badge="outline"] .badge {
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--status) 72%, var(--surface));
+  color: color-mix(in srgb, var(--status) 62%, var(--ink));
+}
+.gallery[data-badge="dot"] .badge {
+  background: transparent;
+  color: var(--ink);
+  padding: 5px 8px 5px 5px;
+  gap: 6px;
+}
+.gallery[data-badge="dot"] .badge:before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--status);
+}
+
+.gallery[data-tabs="line"] .period {
+  background: transparent;
+  padding: 0;
+  gap: calc(var(--gap) * 0.9);
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+}
+.gallery[data-tabs="line"] .period button {
+  border-radius: 0;
+  padding: 8px 2px 9px;
+  color: var(--muted);
+}
+.gallery[data-tabs="line"] .period button[aria-pressed="true"] {
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink);
+  border-bottom: 2px solid var(--accent);
+  margin-bottom: -1px;
+  font-weight: 650;
+}
+.gallery[data-tabs="pill"] .period {
+  background: transparent;
+  padding: 0;
+  gap: 8px;
+}
+.gallery[data-tabs="pill"] .period button {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  padding: 7px 14px;
+  color: var(--muted);
+}
+.gallery[data-tabs="pill"] .period button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: none;
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.gallery[data-alert="stripe"] .notice {
+  background: color-mix(in srgb, var(--status) 7%, var(--surface));
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--status);
+  border-radius: calc(var(--radius) * 0.45);
+}
+.gallery[data-alert="outline"] .notice {
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--status) 68%, var(--line));
+  color: var(--ink);
+}
+
+.gallery[data-switch="square"] .switch span {
+  border-radius: 6px;
+}
+.gallery[data-switch="square"] .switch span:before {
+  border-radius: 3px;
+}
+.gallery[data-switch="check"] .switch span:before {
+  content: "✓";
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  color: transparent;
+}
+.gallery[data-switch="check"] .switch[aria-checked="true"] span:before {
+  color: var(--accent);
+  background: var(--on-accent);
+}
+
+.gallery.control-sample {
+  width: min(29rem, calc(100% - 28px));
+  min-width: 0;
+}
+.gallery.control-sample .panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 210px;
+  padding: calc(var(--gap) * 0.85);
+}
+
+@container (max-width: 380px) {
+  .gallery[data-label-position="beside"] .sample-fields label.field {
+    grid-template-columns: minmax(4.6rem, 6.5rem) minmax(0, 1fr);
+  }
+  .gallery[data-label-position="beside"] .sample-fields .field-label {
+    font-size: 12.5px;
+  }
+  .gallery.control-sample .panel {
+    padding: 14px;
+  }
 }

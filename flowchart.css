@@ -1,0 +1,114 @@
+.qu-flow {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background-size: 22px 22px;
+}
+.grid-dots {
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--ink) 16%, transparent) 1px,
+    transparent 1.35px
+  );
+}
+.grid-lines {
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+}
+.flow-bar,
+.flow-bar span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.flow-bar {
+  padding: 13px 15px;
+  font-size: 13px;
+}
+.flow-bar span {
+  background: var(--surface);
+  border: var(--border);
+  box-shadow: var(--shadow);
+  border-radius: 20px;
+  color: var(--muted);
+  padding: 6px 11px;
+}
+.flow-bar span:first-child svg:first-child {
+  color: var(--accent);
+  fill: currentColor;
+}
+.flow-bar span:last-child {
+  margin-left: auto;
+  gap: 8px;
+  font-size: 11px;
+}
+.flow-bar span:last-child svg {
+  width: 13px;
+}
+.diagram {
+  position: absolute;
+  inset: 56px 0 14px;
+  width: 100%;
+  height: calc(100% - 70px);
+  font-size: 13px;
+  font-weight: 600;
+  text-anchor: middle;
+  fill: var(--ink);
+}
+.flow-node .flow-shape {
+  stroke: var(--line);
+  stroke-width: 1.5;
+  fill: var(--surface);
+}
+.flow-node rect {
+  rx: min(var(--radius), 22px);
+}
+.qu-flow.shape-pill .flow-node rect {
+  rx: 30px;
+}
+.flow-node svg {
+  color: var(--accent);
+}
+.flow-node.trigger .flow-shape {
+  fill: var(--accent);
+}
+.flow-node.trigger svg,
+.flow-node.trigger text {
+  color: var(--on-accent);
+  fill: currentColor;
+}
+.flow-node.selected .flow-shape {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.qu-flow.color-category .flow-node .flow-shape {
+  fill: color-mix(in srgb, var(--node) 18%, var(--surface));
+  stroke: var(--node);
+}
+.qu-flow.color-category .flow-node svg {
+  color: var(--node);
+}
+.qu-flow.color-category .flow-node.trigger .flow-shape {
+  fill: color-mix(in srgb, var(--node) 30%, var(--surface));
+}
+.qu-flow.color-category .flow-node.trigger text {
+  color: var(--ink);
+}
+.qu-flow.color-neutral .flow-node svg {
+  color: var(--muted);
+}
+.qu-flow.color-neutral .flow-node.trigger .flow-shape {
+  fill: var(--surface);
+  stroke: var(--line);
+}
+.qu-flow.color-neutral .flow-node.trigger text {
+  color: var(--ink);
+}
+.qu-flow.color-neutral .flow-node.selected .flow-shape {
+  stroke: var(--ink);
+}
+@container (max-width:345px) {
+  .flow-bar b {
+    display: none;
+  }
+}

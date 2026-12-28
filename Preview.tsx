@@ -276,12 +276,16 @@ export default function Preview({
                 </div>
                 {!d.hidden && (
                   <div className="graph">
-                    <Chart period={d.period} />
+                    <Chart
+                      period={d.period}
+                      chartKind={style.chartKind}
+                      chartGrid={style.chartGrid}
+                    />
                   </div>
                 )}
               </div>
             )}
-            <div className="panel ledger">
+            <div className="panel ledger" data-table={style.tableStyle}>
               <div className="row">
                 <h2>
                   {scene === "Dashboard"

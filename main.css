@@ -238,6 +238,9 @@ aside .icon {
 }
 .swatches {
   padding: 1px 2px;
+  display: grid;
+  grid-template-columns: repeat(7, 25px);
+  row-gap: 12px;
 }
 .swatches > * {
   position: relative;

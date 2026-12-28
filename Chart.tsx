@@ -6,6 +6,7 @@ import {
   type PointerEvent,
   type KeyboardEvent,
 } from "react";
+import type { Style } from "./styles";
 import "./chart.css";
 
 type Period = "7D" | "1M" | "3M" | "1Y";
@@ -150,7 +151,11 @@ const dayFmt = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
-export default function Chart({ period }: { period: string }) {
+export default function Chart({
+  period,
+  chartKind = "area",
+  chartGrid = "horizontal",
+}: { period: string } & Pick<Style, "chartKind" | "chartGrid">) {
   const cfgKey: Period =
     period === "7D" || period === "1M" || period === "3M" || period === "1Y"
       ? period
@@ -181,27 +186,16 @@ export default function Chart({ period }: { period: string }) {
   const activeIdx = hover >= 0 && hover < n ? hover : defaultIdx;
   const xFor = (i: number) => m.l + (i / (n - 1)) * pw;
   const yFor = (v: number) => m.t + ((MAX - v) / (MAX - MIN)) * ph;
-  const linePath = series
-    .map(
-      (p, i) =>
-        (i === 0 ? "M" : "L") +
-        xFor(i).toFixed(1) +
-        " " +
-        yFor(p.value).toFixed(1),
-    )
-    .join(" ");
   const bottom = m.t + ph;
-  const areaPath =
-    linePath +
-    " L" +
-    xFor(n - 1).toFixed(1) +
-    " " +
-    bottom +
-    " L" +
-    m.l +
-    " " +
-    bottom +
-    " Z";
+  const linePath = series
+    .map((p, i) => {
+      const x = xFor(i).toFixed(1),
+        y = yFor(p.value).toFixed(1);
+      if (chartKind === "bar") return `M${x} ${bottom}V${y}`;
+      if (i === 0) return `M${x} ${y}`;
+      return chartKind === "step" ? `H${x}V${y}` : `L${x} ${y}`;
+    })
+    .join(" ");
   const yTicks = [40000, 30000, 20000, 10000];
   const tickCount = W < 360 ? 4 : W < 560 ? 5 : 6;
   const xTicks = Array.from({ length: tickCount }, (_, i) =>
@@ -259,6 +253,7 @@ export default function Chart({ period }: { period: string }) {
           <g key={v}>
             <line
               className="qu-chart__grid-line"
+              visibility={chartGrid === "none" ? "hidden" : undefined}
               x1={m.l}
               x2={W - m.r}
               y1={yFor(v)}
@@ -275,8 +270,30 @@ export default function Chart({ period }: { period: string }) {
             </text>
           </g>
         ))}
-        <path d={areaPath} fill={"url(#" + gradId + ")"} />
-        <path className="qu-chart__line" d={linePath} />
+        {chartGrid === "both" &&
+          xTicks.map((idx) => (
+            <line
+              key={idx}
+              className="qu-chart__grid-line"
+              x1={xFor(idx)}
+              x2={xFor(idx)}
+              y1={m.t}
+              y2={bottom}
+            />
+          ))}
+        {chartKind === "area" && (
+          <path
+            d={`${linePath} V${bottom} H${m.l} Z`}
+            fill={"url(#" + gradId + ")"}
+          />
+        )}
+        <path
+          className="qu-chart__line"
+          d={linePath}
+          style={
+            chartKind === "bar" ? { strokeWidth: (pw / n) * 0.72 } : undefined
+          }
+        />
         <line
           className="qu-chart__guide-line"
           x1={ax}

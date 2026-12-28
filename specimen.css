@@ -1,0 +1,203 @@
+.specimen {
+  width: min(100%, 510px);
+  padding: clamp(12px, 4cqw, 24px);
+  font-size: 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  --wash: color-mix(in srgb, var(--accent) 11%, var(--surface));
+}
+.specimen .panel {
+  padding: var(--gap);
+}
+.specimen .primary,
+.specimen .muted,
+.specimen .spec-date,
+.people,
+.spec-row,
+.spec-selected span,
+.spec-icon {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.specimen .primary {
+  justify-content: center;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+.specimen > .primary {
+  justify-self: center;
+  width: min(180px, 100%);
+  height: var(--button-height,44px);
+  padding-block:0;
+  font-size: 14px;
+}
+.spec-row {
+  gap: 10px;
+  line-height: 1.4;
+  font-weight: 500;
+}
+.spec-row > :last-child:not(:only-child) {
+  margin-left: auto;
+}
+.specimen .muted,
+.specimen small {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 450;
+}
+.specimen small {
+  display: block;
+}
+.specimen b {
+  font-weight: 600;
+}
+.specimen h2 {
+  font-size: clamp(17px, 4.2cqw, 22px);
+  font-weight: 650;
+  line-height: 1.15;
+}
+.specimen .pill {
+  border-radius: 20px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--accent) 60%, var(--ink));
+  background: var(--wash);
+  white-space: nowrap;
+}
+.spec-icon {
+  flex: none;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: calc(var(--radius) * 0.65);
+  background: var(--wash);
+  color: var(--accent);
+}
+.people {
+  gap: 0;
+  padding-left: 8px;
+}
+.people span {
+  border: 2px solid var(--surface);
+  border-radius: var(--avatar-radius);
+  width: 29px;
+  height: 29px;
+  margin-left: -8px;
+  display: grid;
+  place-items: center;
+  color: white;
+  font:
+    650 10px "Inter Variable",
+    sans-serif;
+}
+.project {
+  display: grid;
+  gap: calc(var(--gap) * 0.7);
+}
+.spec-progress {
+  background: var(--wash);
+  height: 7px;
+  margin-top: 7px;
+  border-radius: 10px;
+}
+.spec-progress div {
+  height: 100%;
+  width: 72%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+.spec-task {
+  font-size: 13px;
+  padding: calc(var(--gap) * 0.37) 0;
+}
+.spec-task + .spec-task {
+  border-top: 1px solid var(--line);
+}
+.spec-task svg {
+  color: var(--muted);
+}
+.spec-task:not(:last-child) svg {
+  color: var(--accent);
+}
+.spec-task:first-child span {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.spec-selected {
+  border: 1.5px solid var(--accent);
+  border-radius: calc(var(--radius) * 0.7);
+  background: var(--wash);
+  padding: 14px;
+}
+.spec-selected span {
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.spec-article {
+  padding: var(--gap);
+  font-size: var(--body-size);
+  line-height: var(--leading);
+}
+.spec-article h2 {
+  font-size: clamp(24px, 6cqw, 32px);
+}
+.schedule .spec-row {
+  gap: calc(var(--gap) * 0.7);
+  padding-top: var(--gap);
+}
+.campaign {
+  width: min(370px, 100%);
+  justify-self: center;
+  overflow: hidden;
+}
+.spec-banner {
+  margin: calc(-1 * var(--gap)) calc(-1 * var(--gap)) var(--gap);
+  height: 105px;
+  padding: 16px;
+  display: flex;
+  align-items: start;
+  justify-content: end;
+  background:
+    repeating-radial-gradient(
+      circle at 20% 130%,
+      transparent 0 16px,
+      #ffffff42 17px 18px
+    ),
+    linear-gradient(
+      115deg,
+      var(--accent),
+      color-mix(in srgb, var(--accent) 55%, #d6e2ff)
+    );
+}
+.campaign .pill {
+  background: var(--surface);
+  color: var(--ink);
+}
+.campaign p {
+  margin: 9px 0 var(--gap);
+  line-height: 1.55;
+}
+@container (max-width:430px) {
+  .specimen .pill:not(.campaign .pill),
+  .spec-task small {
+    display: none;
+  }
+  .specimen .panel {
+    padding: min(var(--gap), 18px);
+  }
+  .specimen h2:not(.spec-article h2) {
+    font-size: 16px;
+  }
+  .specimen .spec-row {
+    gap: 6px;
+    font-size: 13px;
+  }
+  .specimen .muted {
+    font-size: 11px;
+  }
+}

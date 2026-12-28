@@ -3,6 +3,9 @@ export const fonts = {
   Manrope: '"Manrope Variable", sans-serif',
   Lora: "Lora, serif",
   "IBM Plex Mono": '"IBM Plex Mono", monospace',
+  "Space Grotesk": '"Space Grotesk Variable", sans-serif',
+  Nunito: '"Nunito Variable", sans-serif',
+  Fraunces: '"Fraunces Variable", serif',
 };
 export const colors = [
   "#22252b",
@@ -11,12 +14,52 @@ export const colors = [
   "#008363",
   "#c34e15",
   "#c22e75",
+  "#853ad8",
+  "#087e99",
+  "#c62c3c",
+  "#a16a00",
+  "#477321",
+  "#764a37",
+  "#ef885a",
 ];
 export type Style = {
   name: string;
   font: keyof typeof fonts;
   accent: string;
   radius: number;
+  buttonRadius?: number;
+  layout?: "horizontal" | "vertical";
+  connectors?: "curve" | "elbow" | "straight";
+  nodeShape?: "card" | "pill" | "tile";
+  edgeStyle?: "solid" | "dash" | "heavy";
+  ports?: "all" | "connected" | "hidden";
+  nodeColor?: "accent" | "category" | "neutral";
+  navigation?: "side" | "top" | "rail";
+  navActive?: "tint" | "bar" | "fill";
+  inboxLayout?: "rows" | "cards";
+  unread?: "dot" | "bold" | "stripe";
+  avatar?: "circle" | "rounded" | "square";
+  chartKind?: "area" | "line" | "bar" | "step";
+  chartGrid?: "horizontal" | "both" | "none";
+  metricLayout?: "tiles" | "inline" | "stacked";
+  tableStyle?: "rules" | "stripes" | "plain";
+  delta?: "tint" | "arrow" | "text";
+  field?: "outline" | "filled" | "underline";
+  labelPosition?: "above" | "beside" | "inside";
+  badge?: "tint" | "solid" | "outline" | "dot";
+  tabs?: "segment" | "line" | "pill";
+  alert?: "tint" | "stripe" | "outline";
+  switchShape?: "round" | "square" | "check";
+  buttonStyle?: "solid" | "outline" | "soft";
+  buttonSize?: number;
+  buttonIcon?: "start" | "end" | "none";
+  iconWeight?: number;
+  headingCase?: "none" | "uppercase" | "lowercase";
+  tracking?: number;
+  bodySize?: number;
+  leading?: number;
+  divider?: "faint" | "visible" | "strong";
+  grid?: "dots" | "lines" | "plain";
   density: number;
   depth: number;
   dark: boolean;
@@ -83,6 +126,70 @@ export const presets: Style[] = [
     dark: false,
     tone: 5,
   },
+  {
+    name: "Blueprint",
+    font: "Space Grotesk",
+    accent: "#0b59cf",
+    radius: 0,
+    density: 0,
+    depth: 0,
+    dark: false,
+    tone: 6,
+    divider: "visible",
+    buttonStyle: "outline",
+    headingCase: "uppercase",
+    navigation: "rail",
+    grid: "lines",
+    connectors: "elbow",
+  },
+  {
+    name: "Citrus",
+    font: "Nunito",
+    accent: "#477321",
+    radius: 20,
+    density: 2,
+    depth: 1,
+    dark: false,
+    tone: 7,
+    buttonRadius: 20,
+    buttonSize: 44,
+    iconWeight: 2.6,
+    badge: "solid",
+    tabs: "pill",
+    navigation: "top",
+  },
+  {
+    name: "Gazette",
+    font: "Fraunces",
+    accent: "#edba73",
+    radius: 4,
+    density: 1,
+    depth: 0,
+    dark: true,
+    tone: 1,
+    buttonIcon: "end",
+    tracking: 0,
+    field: "underline",
+    tabs: "line",
+    chartKind: "line",
+    inboxLayout: "cards",
+  },
+  {
+    name: "Plum",
+    font: "Space Grotesk",
+    accent: "#d9a3ff",
+    radius: 15,
+    density: 1,
+    depth: 1,
+    dark: true,
+    tone: 5,
+    buttonStyle: "soft",
+    iconWeight: 1.25,
+    navigation: "rail",
+    field: "filled",
+    chartKind: "bar",
+    nodeColor: "category",
+  },
 ];
 const backgrounds = [
   "#f7f8fb",
@@ -91,6 +198,8 @@ const backgrounds = [
   "#fbf1f7",
   "#f3f3f3",
   "#f4f0ff",
+  "#e6f1ff",
+  "#f3f7dc",
 ];
 const darks = [
   "#151623",
@@ -99,11 +208,23 @@ const darks = [
   "#271a25",
   "#181818",
   "#211933",
+  "#0a203e",
+  "#202812",
 ];
 export function tokens(s: Style) {
   const { dark, tone, depth, radius, density, accent } = s;
   const surface = dark ? "#22232b" : tone === 1 ? "#fffcf6" : "#fff";
   const ink = dark ? "#fafafa" : tone === 1 ? "#30261e" : "#191a21";
+  const solid = !s.buttonStyle || s.buttonStyle === "solid";
+  const buttonInk = `color-mix(in srgb, var(--accent) 55%, var(--ink))`;
+  const line =
+    s.divider === "strong"
+      ? "42%"
+      : s.divider === "visible"
+        ? "24%"
+        : dark
+          ? "15%"
+          : "10%";
   const lightness = Array.from(
     [1, 3, 5],
     (p, i) =>
@@ -117,11 +238,30 @@ export function tokens(s: Style) {
       : surface,
     "--ink": ink,
     "--muted": dark ? "#bec0ca" : "#646671",
-    "--line": dark ? "#ffffff26" : "#1718231a",
+    "--line": `color-mix(in srgb, var(--ink) ${line}, transparent)`,
     "--accent": accent,
     "--on-accent": lightness > 0.18 ? "#080808" : "white",
     "--font": fonts[s.font],
+    "--button-bg": solid
+      ? accent
+      : s.buttonStyle === "soft"
+        ? "color-mix(in srgb, var(--accent) 15%, var(--surface))"
+        : "transparent",
+    "--button-ink": solid ? "var(--on-accent)" : buttonInk,
+    "--button-ring":
+      s.buttonStyle === "outline" ? `inset 0 0 0 1.5px ${buttonInk}` : "none",
+    "--button-height": s.buttonSize ? `${s.buttonSize}px` : undefined,
+    "--button-icon": s.buttonIcon === "none" ? "none" : "block",
+    "--button-icon-order": s.buttonIcon === "end" ? 1 : 0,
+    "--icon-weight": s.iconWeight ?? 1.8,
+    "--heading-case": s.headingCase ?? "none",
+    "--tracking": (s.tracking ?? -0.035) + "em",
+    "--body-size": (s.bodySize ?? 16) + "px",
+    "--leading": s.leading ?? 1.6,
+    "--avatar-radius":
+      s.avatar === "rounded" ? "25%" : s.avatar === "square" ? "0" : "50%",
     "--radius": radius + "px",
+    "--button-radius": (s.buttonRadius ?? radius * 0.72) + "px",
     "--gap": [14, 21, 28][density] + "px",
     "--border": depth === 2 ? `2px solid ${ink}` : "1px solid var(--line)",
     "--shadow": [

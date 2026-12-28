@@ -1,0 +1,393 @@
+.insights,
+.insights * {
+  box-sizing: border-box;
+}
+.insights {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--gap) * 0.5);
+  padding: calc(var(--gap) * 0.55) calc(var(--gap) * 0.7);
+  font-family: var(--font);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.insights h2,
+.insights h3,
+.insights p {
+  margin: 0;
+}
+.ins-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ins-eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.insights .ins-head h2 {
+  font-size: clamp(16px, 4.4cqw, 20px);
+  font-weight: 650;
+  line-height: 1.15;
+}
+.ins-period {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  border: var(--border);
+  border-radius: 999px;
+  padding: 4px 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.ins-metrics {
+  min-width: 0;
+}
+.ins-metric {
+  min-width: 0;
+}
+.ins-m-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.ins-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.ins-m-value {
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+/* Metric layouts: same three KPIs, three arrangements. */
+.insights[data-metric="tiles"] .ins-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(var(--gap) * 0.4);
+}
+.insights[data-metric="tiles"] .ins-metric {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: calc(var(--gap) * 0.38) calc(var(--gap) * 0.42);
+  background: var(--surface);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.insights[data-metric="tiles"] .ins-m-value {
+  font-size: clamp(16px, 4.8cqw, 22px);
+  margin-top: 2px;
+}
+.insights[data-metric="inline"] .ins-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  border-block: 1px solid var(--line);
+  padding: 9px 2px;
+}
+.insights[data-metric="inline"] .ins-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+.insights[data-metric="inline"] .ins-icon {
+  display: none;
+}
+.insights[data-metric="inline"] .ins-m-value {
+  font-size: clamp(14px, 4cqw, 17px);
+}
+.insights[data-metric="stacked"] .ins-metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.insights[data-metric="stacked"] .ins-metric {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 11px;
+  background: var(--surface);
+  border: var(--border);
+  border-radius: calc(var(--radius) * 0.75);
+  box-shadow: var(--shadow);
+}
+.insights[data-metric="stacked"] .ins-m-value {
+  margin-left: auto;
+  font-size: clamp(14px, 4cqw, 16px);
+}
+
+/* Delta treatments: tint pill / arrow / words. */
+.ins-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  font-size: clamp(10px, 3cqw, 11.5px);
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+}
+.ins-delta.pos {
+  color: color-mix(in srgb, #0b7c55 55%, var(--ink));
+}
+.ins-delta.neg {
+  color: color-mix(in srgb, #c62f3b 58%, var(--ink));
+}
+.insights[data-delta="tint"] .ins-delta {
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.insights[data-delta="tint"] .ins-delta.pos {
+  background: color-mix(in srgb, #12a572 20%, transparent);
+}
+.insights[data-delta="tint"] .ins-delta.neg {
+  background: color-mix(in srgb, #d92d3a 18%, transparent);
+}
+.insights[data-delta="arrow"] .ins-delta svg {
+  flex: none;
+}
+.ins-delta b {
+  font-weight: 700;
+}
+.ins-delta-word {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* Chart: flexes to fill spare height; basis per metric layout keeps total height steady. */
+.ins-chartsec {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  min-height: 0;
+}
+.ins-secthead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ins-secthead h3 {
+  font-size: 13px;
+  font-weight: 650;
+}
+.ins-secthead span {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.ins-chartwrap {
+  flex: 1 1 88px;
+  min-height: 58px;
+  margin-top: 4px;
+}
+.insights[data-metric="inline"] .ins-chartwrap {
+  flex-basis: 96px;
+}
+.insights[data-metric="stacked"] .ins-chartwrap {
+  flex-basis: 66px;
+}
+.ins-chart {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ins-chart :is(.ins-line, .ins-grid line, .ins-axis) {
+  vector-effect: non-scaling-stroke;
+}
+.ins-grid line {
+  stroke: color-mix(in srgb, var(--ink) 17%, transparent);
+  stroke-width: 1;
+}
+.ins-grid .ins-v {
+  stroke-dasharray: 3 5;
+  opacity: 0.55;
+}
+.ins-axis {
+  stroke: color-mix(in srgb, var(--ink) 32%, transparent);
+  stroke-width: 1.5;
+}
+.ins-bar {
+  fill: var(--accent);
+}
+.ins-area {
+  fill: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.ins-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.ins-dots circle {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 2.4;
+}
+.ins-xlabels {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 5px;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.ins-xlabels span {
+  white-space: nowrap;
+}
+
+/* Sources table. */
+.ins-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 12px;
+}
+.ins-table th {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: left;
+  padding: 5px 8px;
+}
+.ins-table th:first-child {
+  width: 36%;
+}
+.ins-table th:nth-child(2) {
+  width: 24%;
+}
+.ins-table td {
+  padding: 4px 8px;
+}
+.ins-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ins-table td.src {
+  font-weight: 550;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ins-share {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-variant-numeric: tabular-nums;
+}
+.ins-sharebar {
+  flex: none;
+  width: clamp(28px, 10cqw, 56px);
+  height: 6px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.ins-sharebar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+.insights[data-table="rules"] thead th {
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
+}
+.insights[data-table="rules"] tbody tr {
+  border-top: 1px solid color-mix(in srgb, var(--ink) 15%, transparent);
+}
+.insights[data-table="stripes"] tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+@container (max-width: 490px) {
+  .insights[data-metric="tiles"] .ins-icon {
+    display: none;
+  }
+  .insights[data-metric="tiles"] .ins-m-label {
+    font-size: clamp(9px, 2.5cqw, 10.5px);
+    white-space: normal;
+    letter-spacing: 0;
+  }
+  .insights .ins-metric {
+    flex-wrap: wrap;
+  }
+  .insights .ins-delta {
+    white-space: normal;
+    flex-wrap: wrap;
+  }
+  .insights[data-metric="tiles"] .ins-metric {
+    padding-inline: 6px;
+  }
+}
+@container (max-width: 360px) {
+  .insights {
+    padding-inline: 12px;
+    gap: 9px;
+  }
+  .insights[data-metric="stacked"] .ins-chartwrap {
+    flex-basis: 56px;
+  }
+  .insights[data-metric="tiles"] .ins-metric {
+    padding: 8px 5px;
+  }
+  .insights[data-metric="tiles"] .ins-m-value {
+    font-size: 14px;
+  }
+  .insights[data-metric="tiles"] .ins-m-label {
+    min-height: 24px;
+  }
+  .insights[data-metric="tiles"] .ins-delta {
+    font-size: 9px;
+  }
+  .ins-table th,
+  .ins-table td {
+    padding-inline: 4px;
+  }
+  .insights .ins-metrics {
+    gap: 5px;
+  }
+  .ins-period {
+    white-space: nowrap;
+  }
+  .ins-m-label {
+    gap: 4px;
+  }
+  .ins-xlabels span:nth-child(even) {
+    display: none;
+  }
+  .ins-period {
+    padding: 3px 8px;
+  }
+}

@@ -17,7 +17,9 @@
 }
 .preview :is(h1, h2) {
   margin: 0;
-  letter-spacing: -0.035em;
+  letter-spacing: var(--tracking);
+  text-transform: var(--heading-case);
+  overflow-wrap: anywhere;
 }
 .preview h1 {
   font-size: 26px;
@@ -64,14 +66,21 @@
   opacity: 0.8;
 }
 .preview .primary {
-  background: var(--accent);
-  color: var(--on-accent);
-  border-radius: calc(var(--radius) * 0.72);
+  background: var(--button-bg);
+  color: var(--button-ink);
+  box-shadow: var(--button-ring);
+  height: var(--button-height, auto);
+  border-radius: var(--button-radius);
   padding: calc(var(--gap) * 0.48) 15px;
   font-size: 13px;
   gap: 6px;
 }
+.preview .primary svg.lucide {
+  display: var(--button-icon);
+  order: var(--button-icon-order);
+}
 .preview svg.lucide {
+  stroke-width: var(--icon-weight);
   width: 16px;
   height: 16px;
 }
@@ -182,6 +191,12 @@
   padding: calc(var(--gap) * 0.56) 0;
   gap: 8px;
   border-bottom: 1px solid var(--line);
+}
+.ledger:is([data-table="stripes"], [data-table="plain"]) .entry {
+  border: 0;
+}
+.ledger[data-table="stripes"] .entry:not(.head):nth-child(odd) {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 .entry:last-child {
   border: none;
