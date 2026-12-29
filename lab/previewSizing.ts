@@ -1,5 +1,10 @@
 import type { Study } from "./types";
 
+// The comparison card owns this viewport's aspect ratio. Only ordinary
+// component previews resize the card to their measured content.
+export const FULL_PAGE_WIDTH = 1080;
+export const FULL_PAGE_HEIGHT = 720;
+
 // One source for the starting floors shared by the parent preview
 // (lab/StudyPreview.tsx) and the preview frame itself (lab/frame.tsx),
 // so a popup that opens inside a pane is never reported shorter than

@@ -17,6 +17,8 @@ import { studyById, type StudyId } from "./studies";
 import {
   FRAME_MIN_HEIGHT,
   FRAME_NARROW_MIN_HEIGHT,
+  FULL_PAGE_HEIGHT,
+  FULL_PAGE_WIDTH,
   popupFrameMinHeight,
 } from "./previewSizing";
 import type { Look, Props, Study } from "./types";
@@ -46,10 +48,6 @@ const HEIGHT_MSG = "quirk-lab-height";
 const READY_MSG = "quirk-lab-ready";
 const OVERLAY_MIN_HEIGHT = 390;
 const POPUP_SPACING = 24;
-// Full-page compositions render at a fixed desktop size and are scaled
-// to the iframe width (see .lab-fullpage-scale in frame.css).
-const FULL_PAGE_WIDTH = 1080;
-const FULL_PAGE_HEIGHT = 720;
 function studyMinHeight(study: Study | undefined): number {
   const popup = popupFrameMinHeight(study);
   if (popup) return popup;
@@ -194,13 +192,6 @@ function mountVanilla(
 const POPUP_CLASS =
   /__panel|__menu|__popup|__popover|__listbox|__dropdown|__tooltip|__calendar|__tour/i;
 function frameHeight(frame: HTMLElement, minHeight: number): number {
-  // A scaled full page has an exact height: the fixed canvas height
-  // times the scale that fits it to the iframe width. Reporting the
-  // generic scroll height (or a min-height floor) would leave a large
-  // blank area below the page, so return the scaler's height as-is.
-  const fullPageScale = frame.querySelector(".lab-fullpage-scale");
-  if (fullPageScale)
-    return Math.round(fullPageScale.getBoundingClientRect().height);
   const top = frame.getBoundingClientRect().top;
   const scrollHeight = frame.scrollHeight;
   let height = scrollHeight;
@@ -362,9 +353,8 @@ function FrameApp() {
   const [style, setStyle] = useState<Style | undefined>(undefined);
   const theme = style?.dark ? "dark" : "light";
   const frameRef = useRef(null as HTMLElement | null);
-  const scaleHostRef = useRef(null as HTMLElement | null);
-  const [pageScale, setPageScale] = useState(() =>
-    typeof window === "undefined" ? 1 : window.innerWidth / FULL_PAGE_WIDTH,
+  const [pageScale, setPageScale] = useState(
+    () => window.innerWidth / FULL_PAGE_WIDTH,
   );
   const study = studyById.get(initial.sample as StudyId);
   const fullPage = study ? pageByName.get(study.name) : undefined;
@@ -375,9 +365,6 @@ function FrameApp() {
   const topLook = study
     ? lookFor(study, style?.variants?.[initial.sample as StudyId])
     : undefined;
-  const showFullPage = Boolean(
-    fullPage && study && topLook && style && tokenMap,
-  );
   const { entries, sig } = useMemo(
     () =>
       !fullPage && study && style && tokenMap
@@ -437,26 +424,15 @@ function FrameApp() {
     document.body.dataset.theme = theme;
     document.body.style.colorScheme = theme;
   }, [settleKey]);
-  // Measure in a layout effect, before the ready effect below marks
-  // the document ready, so the first ready paint already has the
-  // correct scale. The host fills the iframe width, so its client
-  // width is the exact width available to the fixed canvas.
+  // Use the iframe viewport, not a content width that depends on whether
+  // a vertical scrollbar appeared after rounding the scaled page height.
   useLayoutEffect(() => {
-    if (!showFullPage) return;
-    const host = scaleHostRef.current;
-    if (!host) return;
-    const measure = () => {
-      const width = host.clientWidth;
-      if (width > 0) setPageScale(width / FULL_PAGE_WIDTH);
-    };
-    measure();
-    const resize =
-      typeof ResizeObserver === "function"
-        ? new ResizeObserver(measure)
-        : undefined;
-    resize?.observe(host);
-    return () => resize?.disconnect();
-  }, [showFullPage]);
+    if (!fullPage) return;
+    const fit = () => setPageScale(window.innerWidth / FULL_PAGE_WIDTH);
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [fullPage]);
   useEffect(() => {
     const handler = (event: MessageEvent) => {
       if (
@@ -475,6 +451,7 @@ function FrameApp() {
     return () => window.removeEventListener("message", handler);
   }, []);
   useEffect(() => {
+    if (fullPage) return;
     const frame = frameRef.current;
     postHeight();
     const resize =
@@ -491,7 +468,7 @@ function FrameApp() {
       resize?.disconnect();
       observer.disconnect();
     };
-  }, [postHeight]);
+  }, [fullPage, postHeight]);
   useEffect(() => {
     let cancelled = false;
     const run = async () => {
@@ -502,7 +479,7 @@ function FrameApp() {
       startTours(frameRef.current);
       await nextFrame();
       if (cancelled) return;
-      postHeight();
+      if (!fullPage) postHeight();
       document.documentElement.dataset.ready = "true";
     };
     run();
@@ -510,7 +487,7 @@ function FrameApp() {
       cancelled = true;
       delete document.documentElement.dataset.ready;
     };
-  }, [settleKey, postHeight, style, study, topLook]);
+  }, [settleKey, postHeight, style, study, topLook, fullPage]);
   const themeStyle = tokenMap as unknown as CSSProperties | undefined;
   const both = initial.target === "both";
   return (
@@ -536,32 +513,24 @@ function FrameApp() {
                 inert
               >
                 <div
-                  className="lab-fullpage-scale"
-                  ref={(el: HTMLElement | null) => {
-                    scaleHostRef.current = el;
-                  }}
-                  style={{ height: FULL_PAGE_HEIGHT * pageScale }}
+                  className="lab-fullpage-canvas"
+                  style={
+                    {
+                      width: FULL_PAGE_WIDTH,
+                      height: FULL_PAGE_HEIGHT,
+                      transform: `scale(${pageScale})`,
+                      // Keep fine canvas marks at least one physical pixel wide
+                      // when a desktop layout is scaled to a comparison card.
+                      "--preview-pixel": `${1 / pageScale}px`,
+                    } as CSSProperties
+                  }
                 >
-                  <div
-                    className="lab-fullpage-canvas"
-                    style={
-                      {
-                        width: FULL_PAGE_WIDTH,
-                        height: FULL_PAGE_HEIGHT,
-                        transform: `scale(${pageScale})`,
-                        // Keep fine canvas marks at least one physical pixel wide
-                        // when a desktop layout is scaled to a comparison card.
-                        "--preview-pixel": `${1 / pageScale}px`,
-                      } as CSSProperties
-                    }
-                  >
-                    <PageView
-                      page={fullPage}
-                      style={style}
-                      layout={topLook.id}
-                      preview
-                    />
-                  </div>
+                  <PageView
+                    page={fullPage}
+                    style={style}
+                    layout={topLook.id}
+                    preview
+                  />
                 </div>
               </section>
             ) : (

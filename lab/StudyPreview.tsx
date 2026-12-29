@@ -3,6 +3,8 @@ import type { Style } from "../styles";
 import {
   FRAME_MIN_HEIGHT,
   FRAME_NARROW_MIN_HEIGHT,
+  FULL_PAGE_HEIGHT,
+  FULL_PAGE_WIDTH,
   popupFrameMinHeight,
 } from "./previewSizing";
 import { studyById, type StudyId } from "./studies";
@@ -15,7 +17,6 @@ const HEIGHT_MSG = "quirk-lab-height";
 const READY_MSG = "quirk-lab-ready";
 const MAX_HEIGHT = 5000;
 function initialMinHeight(study: Study | undefined): number {
-  if (study && pageByName.has(study.name)) return 0;
   const popup = popupFrameMinHeight(study);
   if (popup) return popup;
   // In the parent, window.innerWidth is the viewport width.
@@ -30,6 +31,7 @@ export default function StudyPreview(props: {
   target: Target;
 }) {
   const study = studyById.get(props.sample);
+  const fullPage = !!study && pageByName.has(study.name);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const [readySrcKey, setReadySrcKey] = useState<string | null>(null);
   const [height, setHeight] = useState(() => initialMinHeight(study));
@@ -41,9 +43,6 @@ export default function StudyPreview(props: {
     encodeURIComponent(props.sample) +
     "&target=" +
     encodeURIComponent(props.target);
-  useEffect(() => {
-    setHeight(minHeight);
-  }, [srcKey, minHeight]);
   useEffect(() => {
     if (!ready) return;
     iframeRef.current?.contentWindow?.postMessage(
@@ -66,7 +65,7 @@ export default function StudyPreview(props: {
         setReadySrcKey(srcKey);
         return;
       }
-      if (data.type !== HEIGHT_MSG) return;
+      if (fullPage || data.type !== HEIGHT_MSG) return;
       const next = Math.min(
         MAX_HEIGHT,
         Math.max(minHeight, Math.round(data.height as number)),
@@ -81,7 +80,7 @@ export default function StudyPreview(props: {
     return () => {
       window.removeEventListener("message", handler);
     };
-  }, [srcKey, minHeight]);
+  }, [srcKey, minHeight, fullPage]);
   if (!study)
     return (
       <div
@@ -105,7 +104,10 @@ export default function StudyPreview(props: {
       style={{
         display: "block",
         width: "100%",
-        height,
+        height: fullPage ? "auto" : height,
+        aspectRatio: fullPage
+          ? `${FULL_PAGE_WIDTH} / ${FULL_PAGE_HEIGHT}`
+          : undefined,
         border: 0,
         pointerEvents: "none",
       }}
