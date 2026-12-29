@@ -106,6 +106,20 @@
 .lib .q-inbox-row:nth-child(3) .q-avatar {
   background: #a14c32;
 }
+.lib[data-theme="dark"] .q-inbox-row:nth-child(2) .q-avatar,
+.lib[data-theme="dark"] .q-inbox-row:nth-child(3) .q-avatar {
+  color: var(--ink);
+}
+.lib[data-theme="dark"] .q-inbox-row:nth-child(2) .q-avatar {
+  background: color-mix(in srgb, var(--accent) 24%, var(--surface));
+}
+.lib[data-theme="dark"] .q-inbox-row:nth-child(3) .q-avatar {
+  background: color-mix(
+    in srgb,
+    var(--warning, var(--accent)) 24%,
+    var(--surface)
+  );
+}
 .lib-code {
   background: var(--ink);
   color: white;
@@ -130,6 +144,28 @@
 }
 .lib-code button:hover {
   background: #ffffff15;
+}
+.lib[data-theme="dark"] .btn {
+  color: var(--ink);
+  border-color: var(--line);
+}
+.lib[data-theme="dark"] .btn:hover {
+  background: var(--surface);
+}
+.lib[data-theme="dark"] .lib-code {
+  background: var(--control, var(--surface));
+  color: var(--ink);
+}
+.lib[data-theme="dark"] .lib-code > div {
+  border-color: var(--line);
+}
+.lib[data-theme="dark"] .lib-code > div > span {
+  color: var(--ink);
+}
+.lib[data-theme="dark"] .lib-targets .btn[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
 }
 .lib-code pre {
   margin: 0;

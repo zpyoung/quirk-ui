@@ -73,6 +73,7 @@ function withProviderTokens(
   component: string,
   props: Props,
   tokens: TokenMap,
+  theme: "dark" | "light",
 ): Props {
   if (component !== "QuirkProvider") return props;
   const merged: { [key: string]: unknown } = {};
@@ -83,7 +84,7 @@ function withProviderTokens(
     for (const [k, v] of Object.entries(own))
       if (v !== undefined) merged[k] = v;
   }
-  return { ...props, tokens: merged };
+  return { ...props, tokens: merged, theme };
 }
 function buildEntries(
   study: Study,
@@ -95,6 +96,7 @@ function buildEntries(
     [key: string]: string | undefined;
   };
   const top = lookFor(study, variants[sample as StudyId]);
+  const theme = style.dark ? "dark" : "light";
   let entries: Entry[];
   if (study.parts && study.parts.length > 0) {
     entries = study.parts.map((part, i) => {
@@ -112,6 +114,7 @@ function buildEntries(
           part.component,
           { ...nestedLook?.props, ...part.props },
           tokenMap,
+          theme,
         ),
         items: part.items,
         cellStudy: part.component,
@@ -132,6 +135,7 @@ function buildEntries(
             ...top.props,
           },
           tokenMap,
+          theme,
         ),
         items: study.items,
         cellStudy: study.name,
@@ -143,7 +147,7 @@ function buildEntries(
   const sig =
     entries.map((e) => e.cellVariant).join("|") +
     (entries.some((e) => e.component === "QuirkProvider")
-      ? "|" + Object.values(tokenMap).join("|")
+      ? "|" + theme + "|" + Object.values(tokenMap).join("|")
       : "");
   return { entries, sig };
 }
@@ -356,6 +360,7 @@ function parseInitial() {
 function FrameApp() {
   const [initial] = useState(parseInitial);
   const [style, setStyle] = useState<Style | undefined>(undefined);
+  const theme = style?.dark ? "dark" : "light";
   const frameRef = useRef(null as HTMLElement | null);
   const scaleHostRef = useRef(null as HTMLElement | null);
   const [pageScale, setPageScale] = useState(() =>
@@ -429,7 +434,8 @@ function FrameApp() {
       for (const [k, v] of Object.entries(tokenMap))
         if (v !== undefined) document.body.style.setProperty(k, String(v));
     }
-    document.body.style.colorScheme = style?.dark ? "dark" : "light";
+    document.body.dataset.theme = theme;
+    document.body.style.colorScheme = theme;
   }, [settleKey]);
   // Measure in a layout effect, before the ready effect below marks
   // the document ready, so the first ready paint already has the
@@ -505,9 +511,7 @@ function FrameApp() {
       delete document.documentElement.dataset.ready;
     };
   }, [settleKey, postHeight, style, study, topLook]);
-  const themeStyle = (tokenMap
-    ? { ...tokenMap, colorScheme: style?.dark ? "dark" : "light" }
-    : {}) as unknown as CSSProperties;
+  const themeStyle = tokenMap as unknown as CSSProperties | undefined;
   const both = initial.target === "both";
   return (
     <div
@@ -520,6 +524,7 @@ function FrameApp() {
         className={
           "q-ui lab-frame-theme" + (fullPage ? " lab-frame-theme-fullpage" : "")
         }
+        data-theme={theme}
         style={themeStyle}
       >
         {study && topLook && style && tokenMap && (
@@ -539,11 +544,16 @@ function FrameApp() {
                 >
                   <div
                     className="lab-fullpage-canvas"
-                    style={{
-                      width: FULL_PAGE_WIDTH,
-                      height: FULL_PAGE_HEIGHT,
-                      transform: `scale(${pageScale})`,
-                    }}
+                    style={
+                      {
+                        width: FULL_PAGE_WIDTH,
+                        height: FULL_PAGE_HEIGHT,
+                        transform: `scale(${pageScale})`,
+                        // Keep fine canvas marks at least one physical pixel wide
+                        // when a desktop layout is scaled to a comparison card.
+                        "--preview-pixel": `${1 / pageScale}px`,
+                      } as CSSProperties
+                    }
                   >
                     <PageView
                       page={fullPage}

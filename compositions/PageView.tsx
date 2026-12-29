@@ -20,14 +20,11 @@ export default function PageView({
   openPage,
 }: Props) {
   const Page = renderers[`./pages/${page.name}.tsx`];
-  const theme = {
-    ...tokens(style),
-    colorScheme: style.dark ? "dark" : "light",
-  } as CSSProperties;
   return (
     <QuirkProvider
       className="qp-page"
-      style={theme}
+      theme={style.dark ? "dark" : "light"}
+      style={{ ...tokens(style) } as CSSProperties}
       data-composition={page.name}
       data-layout={layout}
       data-progress={style.variants?.["component:Progress"]}

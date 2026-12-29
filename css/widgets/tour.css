@@ -2,7 +2,7 @@
 
 .q-ui .q-tour {
   --tour-card-width: 320px;
-  --tour-dim: color-mix(in srgb, var(--ink) 48%, transparent);
+  --tour-dim: var(--scrim, color-mix(in srgb, var(--ink) 48%, transparent));
   display: grid;
   gap: var(--gap);
   justify-items: start;

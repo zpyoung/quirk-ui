@@ -6,11 +6,11 @@
 .q-ui .q-bar-list,
 .q-ui .q-bar-segment {
   --q-bar-1: var(--accent);
-  --q-bar-2: #2563eb;
-  --q-bar-3: #db2777;
-  --q-bar-4: #d97706;
-  --q-bar-5: #059669;
-  --q-bar-6: #7c3aed;
+  --q-bar-2: light-dark(#2563eb, #8aabff);
+  --q-bar-3: light-dark(#db2777, var(--danger));
+  --q-bar-4: light-dark(#d97706, var(--warning, #ffc36a));
+  --q-bar-5: light-dark(#059669, var(--positive));
+  --q-bar-6: light-dark(#7c3aed, #c4a5ff);
   background: var(--surface);
   border: var(--border);
   border-radius: var(--radius);

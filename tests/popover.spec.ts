@@ -98,7 +98,8 @@ scenario(
       el.appendChild(spacer);
     });
     await trigger.click();
-    await expect(content).toBeVisible();
+    // The popper starts offscreen until its first placement pass.
+    await expect(content).toBeInViewport();
     const beforeTrigger = await trigger.boundingBox();
     const beforeContent = await content.boundingBox();
     expect(beforeTrigger).toBeTruthy();
@@ -115,13 +116,17 @@ scenario(
         return moved ? Math.round(moved.y) : -1;
       })
       .not.toBe(Math.round(beforeTrigger.y));
-    const afterTrigger = await trigger.boundingBox();
-    const afterContent = await content.boundingBox();
-    expect(afterTrigger).toBeTruthy();
-    expect(afterContent).toBeTruthy();
-    if (!afterTrigger || !afterContent) return;
-    const gapAfter = afterContent.y - (afterTrigger.y + afterTrigger.height);
-    expect(Math.abs(gapAfter - gapBefore)).toBeLessThanOrEqual(4);
+    // The trigger scrolls synchronously; the portal follows on a layout pass.
+    await expect
+      .poll(async () => {
+        const afterTrigger = await trigger.boundingBox();
+        const afterContent = await content.boundingBox();
+        if (!afterTrigger || !afterContent) return Infinity;
+        const gapAfter =
+          afterContent.y - (afterTrigger.y + afterTrigger.height);
+        return Math.abs(gapAfter - gapBefore);
+      })
+      .toBeLessThanOrEqual(4);
     await page.keyboard.press("Escape");
     await expect(content).toBeHidden();
   },

@@ -16,6 +16,7 @@ import {
   Keyboard,
   Layers,
   LayoutGrid,
+  Moon,
   MousePointerClick,
   Palette,
   RotateCcw,
@@ -30,6 +31,7 @@ import {
 import {
   allTopics,
   canUndo,
+  continueDark,
   continueNew,
   currentTrial,
   mergeStyle,
@@ -43,6 +45,7 @@ import { Progress } from "./ui";
 import { createButton, createTextField } from "@zpyoung/quirk-vanilla";
 import {
   buttonVariantFor,
+  inMode,
   labelPositionFor,
   tokens,
   type Style,
@@ -51,6 +54,7 @@ import Specimen from "./Specimen";
 import Flowchart from "./Flowchart";
 import {
   groups,
+  isDarkTopic,
   samples,
   type LegacySample,
   type Sample,
@@ -86,6 +90,7 @@ const groupIcons = {
   Overlays: Layers,
   Panels: Component,
   Actions: MousePointerClick,
+  "Dark mode": Moon,
 };
 const fallbackGroupIcon = Sparkles;
 const sampleChoices = Object.keys(samples) as Sample[];
@@ -130,7 +135,13 @@ function TargetSelector({
   );
 }
 
-function VanillaPreview({ style }: { style: Style }) {
+function VanillaPreview({
+  style,
+  themeTokens,
+}: {
+  style: Style;
+  themeTokens?: CSSProperties;
+}) {
   const hostRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<ReturnType<typeof createButton> | null>(null);
   const fieldRef = useRef<ReturnType<typeof createTextField> | null>(null);
@@ -165,6 +176,8 @@ function VanillaPreview({ style }: { style: Style }) {
       ref={hostRef}
       className="q-ui paired-vanilla"
       data-preview-target="vanilla"
+      data-theme={style.dark ? "dark" : "light"}
+      style={themeTokens}
       data-field={style.field ?? "outline"}
       data-label-position={labelPositionFor(style)}
     />
@@ -174,9 +187,11 @@ function VanillaPreview({ style }: { style: Style }) {
 function PairedPreview({
   style,
   target,
+  themeTokens,
 }: {
   style: Style;
   target: PreviewTarget;
+  themeTokens?: CSSProperties;
 }) {
   const showReact = target === "react" || target === "both";
   const showVanilla = target === "vanilla" || target === "both";
@@ -188,7 +203,12 @@ function PairedPreview({
       data-label-position={labelPositionFor(style)}
     >
       {showReact && (
-        <div className="q-ui" data-preview-target="react">
+        <div
+          className="q-ui"
+          data-preview-target="react"
+          data-theme={style.dark ? "dark" : "light"}
+          style={themeTokens}
+        >
           <Button variant={buttonVariantFor(style)}>Save changes</Button>
           <TextField
             label="Workspace name"
@@ -197,7 +217,9 @@ function PairedPreview({
           />
         </div>
       )}
-      {showVanilla && <VanillaPreview style={style} />}
+      {showVanilla && (
+        <VanillaPreview style={style} themeTokens={themeTokens} />
+      )}
     </div>
   );
 }
@@ -236,10 +258,12 @@ function SampleContent({
   style,
   sample,
   target,
+  themeTokens,
 }: {
   style: Style;
   sample: LegacySample;
   target: PreviewTarget;
+  themeTokens?: CSSProperties;
 }) {
   switch (sample) {
     case "flowchart":
@@ -250,7 +274,13 @@ function SampleContent({
       return <Insights style={style} />;
     case "button":
     case "fields":
-      return <PairedPreview style={style} target={target} />;
+      return (
+        <PairedPreview
+          style={style}
+          target={target}
+          themeTokens={themeTokens}
+        />
+      );
     case "selection":
       return <ControlSample style={style} section="Selection controls" />;
     case "badges":
@@ -290,7 +320,12 @@ export function SampleView({
   }
   return (
     <div className={"preview sample-view sample-" + sample} style={frameStyle}>
-      <SampleContent style={style} sample={sample} target={target} />
+      <SampleContent
+        style={style}
+        sample={sample}
+        target={target}
+        themeTokens={style.dark ? frameStyle : undefined}
+      />
     </div>
   );
 }
@@ -301,12 +336,14 @@ export default function StyleTest({
   apply,
   download,
   base,
+  dark,
 }: {
   session: Session;
   update: (s: Session) => void;
   apply: (s: Style) => void;
   download: (s: Style) => void;
   base: Style;
+  dark?: boolean;
 }) {
   const [reveal, setReveal] = useState(false);
   const [previewChoice, setPreviewChoice] = useState<Sample | null>(null);
@@ -322,6 +359,7 @@ export default function StyleTest({
   // counts even when its queue is empty (caught up), so legacy topics
   // never leak into a new-only run.
   const { tracks, style, trial, retest, vote } = currentTrial(session);
+  const darkScope = session.newOnly?.dark === true;
   const scopedTopics = session.newOnly
     ? session.newOnly.topics.filter(
         (topic, i, all) => all.indexOf(topic) === i && tracks.has(topic),
@@ -369,6 +407,8 @@ export default function StyleTest({
     : allSections;
   const resultSections =
     scopedTopics && !showAllResults ? sections : allSections;
+  const darkResults =
+    darkScope || (!scopedTopics && isDarkTopic(session.active));
 
   const finishedAll = [...tracks.values()].filter((item) => !item.pair).length;
   const completeAll = finishedAll === tracks.size;
@@ -379,7 +419,10 @@ export default function StyleTest({
   // topics outside it. Those still count globally, so the run is not
   // actually caught up until they are picked up.
   const hasNewOutsideScope =
-    !!scopedTopics && scopedRemaining === 0 && newRemainingCount > 0;
+    !!scopedTopics &&
+    !darkScope &&
+    scopedRemaining === 0 &&
+    newRemainingCount > 0;
   const progressDone = scopedTopics
     ? scopedTotal - scopedRemaining
     : finishedAll;
@@ -434,10 +477,11 @@ export default function StyleTest({
     update({ ...session, active: topic, review: false });
   }
 
-  function enterNewOnly() {
+  function enterScope(next: Session) {
     setQuery("");
     setShowAllResults(false);
-    update(continueNew(session));
+    setPreviewChoice(null);
+    update(next);
   }
 
   function decide(pick: PickSide) {
@@ -498,12 +542,21 @@ export default function StyleTest({
     : trialIsStudy
       ? studyTarget
       : target;
+  const forceDarkPair = darkScope || isDarkTopic(trial.topic);
+  const preservePairMode = trial.topic === "dark" || trial.topic === "style";
   const lastVoteTopic = session.votes.at(-1)?.topic;
+  const previewTopic =
+    lastVoteTopic && (!darkResults || isDarkTopic(lastVoteTopic))
+      ? lastVoteTopic
+      : trial.topic;
   const preview: Sample =
     previewChoice ??
-    (scopedTopics
-      ? (tracks.get(lastVoteTopic ?? trial.topic)?.sample ?? trial.sample)
+    (darkResults || scopedTopics
+      ? (tracks.get(previewTopic)?.sample ?? trial.sample)
       : "workspace");
+  const previewStyle = showResults
+    ? inMode(style, darkResults || (dark ?? style.dark))
+    : style;
   const previewIsStudy = isStudyId(preview);
   const previewIsFullPage = isFullPageSample(preview);
   const previewTarget: PreviewTarget = previewIsFullPage
@@ -516,17 +569,26 @@ export default function StyleTest({
     typeof trial.options === "number" ? null : trial.options.length - 1;
 
   return (
-    <main className="style-test">
+    <main className="style-test" data-dark-scope={darkScope || undefined}>
       <nav className="subjects" aria-label="Test topics" ref={navRef}>
         <div className="test-progress">
-          <h2>Style test</h2>
+          <h2>{darkScope ? "Dark mode test" : "Style test"}</h2>
           <span>
             {progressDone} / {progressTotal}
           </span>
         </div>
-        <div className="q-ui">
+        <div
+          className="q-ui"
+          data-theme={darkScope || dark ? "dark" : undefined}
+        >
           <Progress
-            label={scopedTopics ? "Completed new topics" : "Completed topics"}
+            label={
+              darkScope
+                ? "Completed dark mode topics"
+                : scopedTopics
+                  ? "Completed new topics"
+                  : "Completed topics"
+            }
             value={progressDone}
             max={progressMax}
           />
@@ -608,7 +670,9 @@ export default function StyleTest({
             <p className="topic-empty">
               {trimmedQuery
                 ? "No topics match your search."
-                : "No new topics left."}
+                : darkScope
+                  ? "No dark mode topics left."
+                  : "No new topics left."}
             </p>
           )}
         </div>
@@ -653,46 +717,76 @@ export default function StyleTest({
             Start over
           </button>
         </div>
-        {(scopedTopics || newRemainingCount > 0) && (
-          <div className="scope-bar" role="status">
-            {scopedTopics && scopedRemaining === 0 && !hasNewOutsideScope ? (
-              <Check />
-            ) : (
-              <Sparkles />
-            )}
-            <p>
-              {scopedTopics && !hasNewOutsideScope
-                ? scopedRemaining === 0
-                  ? "New topics · caught up"
-                  : `New only · ${scopedRemaining} left`
-                : `${newRemainingCount} new topics waiting`}
-            </p>
-            {(!scopedTopics || hasNewOutsideScope) && (
-              <button className="btn black" onClick={enterNewOnly}>
-                Continue new only
-                <ArrowRight />
-              </button>
-            )}
-          </div>
-        )}
+        <div className="test-scopes">
+          {(scopedTopics || newRemainingCount > 0) && (
+            <div className="scope-bar">
+              <p role="status">
+                {scopedTopics &&
+                scopedRemaining === 0 &&
+                !hasNewOutsideScope ? (
+                  <Check />
+                ) : (
+                  <Sparkles />
+                )}
+                {darkScope
+                  ? scopedRemaining === 0
+                    ? "Dark mode · caught up"
+                    : `Dark mode · ${scopedRemaining} left`
+                  : scopedTopics && !hasNewOutsideScope
+                    ? scopedRemaining === 0
+                      ? "New topics · caught up"
+                      : `New only · ${scopedRemaining} left`
+                    : `${newRemainingCount} new topics waiting`}
+              </p>
+              {newRemainingCount > 0 &&
+                (!scopedTopics ||
+                  (darkScope && showResults) ||
+                  hasNewOutsideScope) && (
+                  <button
+                    className="btn black"
+                    onClick={() => enterScope(continueNew(session))}
+                  >
+                    Continue new only
+                    <ArrowRight />
+                  </button>
+                )}
+            </div>
+          )}
+          {!darkScope && (
+            <button
+              className="btn test-dark"
+              aria-label="Test dark mode"
+              onClick={() => enterScope(continueDark(session))}
+            >
+              <Moon />
+              Test dark mode
+            </button>
+          )}
+        </div>
         {showResults ? (
           <div className="test-results">
             <div className="test-heading">
               <h1>
-                {completeAll || (scopedComplete && !hasNewOutsideScope)
-                  ? "Your style"
-                  : "Your style so far"}
+                {darkResults
+                  ? "Your dark style"
+                  : completeAll || (scopedComplete && !hasNewOutsideScope)
+                    ? "Your style"
+                    : "Your style so far"}
               </h1>
               <p>
-                {completeAll
-                  ? "Pick a topic to go again, or export this style."
-                  : hasNewOutsideScope
-                    ? "More new topics are waiting. Your earlier picks are included."
-                    : scopedComplete
-                      ? "New topics done. Your earlier picks are included."
-                      : scopedTopics
-                        ? "Showing new topics. Earlier picks still count."
-                        : "Select any topic to keep testing."}
+                {darkScope
+                  ? scopedComplete
+                    ? "Dark mode topics done. Pick one to test again, or export this style."
+                    : "Pick a dark mode topic to keep testing. Earlier picks still count."
+                  : completeAll
+                    ? "Pick a topic to go again, or export this style."
+                    : hasNewOutsideScope
+                      ? "More new topics are waiting. Your earlier picks are included."
+                      : scopedComplete
+                        ? "New topics done. Your earlier picks are included."
+                        : scopedTopics
+                          ? "Showing new topics. Earlier picks still count."
+                          : "Select any topic to keep testing."}
               </p>
             </div>
             <div className="result-actions">
@@ -702,13 +796,20 @@ export default function StyleTest({
                   aria-pressed={showAllResults}
                   onClick={() => setShowAllResults((v) => !v)}
                 >
-                  {showAllResults ? "New topics only" : "All results"}
+                  {showAllResults
+                    ? darkScope
+                      ? "Dark mode only"
+                      : "New topics only"
+                    : "All results"}
                 </button>
               )}
-              <button className="btn black" onClick={() => apply(style)}>
+              <button
+                className="btn black"
+                onClick={() => apply(darkResults ? previewStyle : style)}
+              >
                 Use this style <ArrowRight />
               </button>
-              <button className="btn" onClick={() => download(style)}>
+              <button className="btn" onClick={() => download(previewStyle)}>
                 <Download />
                 Export style
               </button>
@@ -753,7 +854,7 @@ export default function StyleTest({
                 )}
                 <SampleView
                   sample={preview}
-                  style={style}
+                  style={previewStyle}
                   target={previewTarget}
                 />
               </div>
@@ -775,23 +876,38 @@ export default function StyleTest({
               className={"test-pair pair-" + String(pairSample)}
               data-topic={trial.topic}
             >
-              {trial.pair!.map((option, index) => (
-                <div className="test-option" key={index}>
-                  <SampleView
-                    sample={pairSample}
-                    target={pairTarget}
-                    style={mergeStyle(style, option)}
-                  />
-                  <button
-                    aria-label={`Choose ${index + 1}${reveal ? ": " + option.label : ""}`}
-                    className="test-pick"
-                    onClick={() => decide(index === 0 ? 0 : 1)}
-                  >
-                    <kbd>{index + 1}</kbd>
-                    {reveal ? option.label : `Option ${index + 1}`}
-                  </button>
-                </div>
-              ))}
+              {trial.pair!.map((option, index) => {
+                const optionStyle = mergeStyle(style, option);
+                // These original palette decisions control the light theme.
+                // A saved dark override must not hide the difference between sides.
+                const lightPalette =
+                  trial.topic === "tone" ||
+                  trial.topic === "accent" ||
+                  trial.topic === "depth";
+                const previewDark =
+                  forceDarkPair ||
+                  (!lightPalette &&
+                    (preservePairMode
+                      ? optionStyle.dark
+                      : (dark ?? optionStyle.dark)));
+                return (
+                  <div className="test-option" key={index}>
+                    <SampleView
+                      sample={pairSample}
+                      target={pairTarget}
+                      style={inMode(optionStyle, previewDark)}
+                    />
+                    <button
+                      aria-label={`Choose ${index + 1}${reveal ? ": " + option.label : ""}`}
+                      className="test-pick"
+                      onClick={() => decide(index === 0 ? 0 : 1)}
+                    >
+                      <kbd>{index + 1}</kbd>
+                      {reveal ? option.label : `Option ${index + 1}`}
+                    </button>
+                  </div>
+                );
+              })}
             </div>
             <div className="test-tools">
               <button

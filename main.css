@@ -69,7 +69,19 @@ header {
   font-size: 19px;
   font-weight: 730;
   letter-spacing: -0.8px;
+  white-space: nowrap;
   gap: 9px;
+}
+.wordmark > svg,
+.wordmark .appearance-toggle {
+  flex: none;
+}
+.wordmark .appearance-toggle {
+  border: 1px solid var(--rule);
+  margin-inline-start: 2px;
+}
+.wordmark .appearance-toggle[aria-pressed="true"] {
+  border-color: currentColor;
 }
 .wordmark span {
   font-size: 14px;
@@ -103,6 +115,7 @@ header {
 }
 .black:hover {
   background: #414249;
+  color: white;
 }
 .continue-new {
   flex: none;
@@ -588,7 +601,7 @@ article {
 .mobile {
   max-width: 390px;
 }
-@media (max-width: 1200px) {
+@media (max-width: 1280px) {
   .wordmark span {
     display: none;
   }
@@ -625,6 +638,14 @@ article {
     display: none;
   }
 }
+@media (min-width: 681px) and (max-width: 750px) {
+  .app > header .wordmark > svg {
+    display: none;
+  }
+  .app > header .segment button {
+    padding-inline: 6px;
+  }
+}
 @media (max-width: 800px) {
   header {
     padding: 0 12px;
@@ -651,7 +672,7 @@ article {
     font-size: 15px;
     gap: 4px;
   }
-  .wordmark svg {
+  .wordmark > svg {
     width: 23px;
   }
   .app header .segment button {
@@ -709,9 +730,169 @@ article {
     padding-inline: 3px;
   }
 }
-@media (max-width: 300px) {
-  .app header .segment button {
-    font-size: 11px;
-    padding-inline: 3px;
+@media (max-width: 320px) {
+  .app:has(.lib) > header .wordmark > svg {
+    display: none;
+  }
+}
+
+/* Shell colors live outside the specimen token namespace. In particular,
+   don't set color-scheme on .app or body: a preview can be explicitly light. */
+body:has(.app[data-theme="dark"]) {
+  --shell-bg: #11151d;
+  --shell-surface: #1d2430;
+  --shell-ink: #f1f5fb;
+  --shell-accent: #65d4e7;
+  --shell-on-accent: #081b22;
+  --shell-control: #121822;
+  --shell-selection: #194650;
+  --shell-positive: #63d9a4;
+  --shell-dot: #505e74;
+  --shell-scrim: rgb(0 0 0 / 0.64);
+  --rule: #536076;
+  --quiet: #afbcd0;
+  background: var(--shell-bg);
+  color: var(--shell-ink);
+}
+
+.app[data-theme="dark"] > header,
+.app[data-theme="dark"] > main > aside,
+.app[data-theme="dark"] > main > .workspace > .toolbar,
+body:has(.app[data-theme="dark"]) .playground-drawer {
+  color-scheme: dark;
+  background: var(--shell-surface);
+  color: var(--shell-ink);
+}
+
+.app[data-theme="dark"]:has(.lib) > header {
+  border-bottom-color: var(--rule);
+}
+
+.app[data-theme="dark"] > header .wordmark rect {
+  fill: var(--shell-accent);
+}
+.app[data-theme="dark"] > header .wordmark circle {
+  fill: var(--shell-on-accent);
+}
+
+.app[data-theme="dark"] > header .actions .btn {
+  border-color: var(--rule);
+  box-shadow: none;
+}
+.app[data-theme="dark"] > header .actions .black {
+  background: var(--shell-accent);
+  border-color: var(--shell-accent);
+  color: var(--shell-on-accent);
+}
+.app[data-theme="dark"]
+  > header
+  .actions
+  .black:not(:disabled):is(:hover, :active) {
+  background: color-mix(in srgb, var(--shell-accent), var(--shell-ink) 24%);
+  color: var(--shell-on-accent);
+}
+.app[data-theme="dark"] > header .actions .continue-new.caught-up {
+  background: var(--shell-control);
+  color: var(--quiet);
+}
+.app[data-theme="dark"] > header .actions .continue-new.caught-up .lucide {
+  color: var(--shell-positive);
+}
+
+.app[data-theme="dark"] > header,
+.app[data-theme="dark"] > main > aside,
+.app[data-theme="dark"] > main > .workspace > .toolbar,
+body:has(.app[data-theme="dark"]) .playground-drawer {
+  :is(.segment, output, .q-slider__value-text) {
+    background: var(--shell-control);
+    color: var(--quiet);
+  }
+  .segment button {
+    color: var(--quiet);
+  }
+  .segment button:hover,
+  .reset:hover,
+  .saved .between button:hover {
+    color: var(--shell-ink);
+  }
+  :is(.segment button[aria-pressed="true"], .icon[aria-pressed="true"]) {
+    background: var(--shell-selection);
+    color: var(--shell-accent);
+    box-shadow: none;
+  }
+  :is(
+    .btn:not(.black):not(:disabled):hover,
+    .btn:not(.black):not(:disabled):active,
+    .icon:hover,
+    .q-dialog__trigger:hover,
+    .q-dialog__close:hover
+  ) {
+    background: var(--shell-selection);
+    color: var(--shell-ink);
+  }
+  :is(button, input, select, .q-slider__thumb):focus-visible,
+  .q-slider__thumb[data-focus] {
+    outline: 2px solid var(--shell-accent);
+    outline-offset: 2px;
+  }
+  .swatches label:focus-within {
+    outline-color: var(--shell-accent);
+  }
+  .dropdown select option,
+  .dropdown select optgroup {
+    background: var(--shell-control);
+    color: var(--shell-ink);
+  }
+  .presets button {
+    border-color: var(--rule);
+  }
+  .presets button:hover {
+    border-color: var(--quiet);
+  }
+  .presets button[aria-pressed="true"] {
+    border-color: var(--shell-accent);
+    box-shadow: inset 0 0 0 1px var(--shell-accent);
+  }
+  .presets i {
+    background: var(--shell-accent);
+    color: var(--shell-on-accent);
+  }
+  .swatches button[aria-pressed="true"]:not(:focus-visible) {
+    outline-color: var(--shell-accent);
+  }
+  .q-slider__track {
+    background: var(--rule);
+  }
+  .q-slider__range {
+    background: var(--shell-accent);
+  }
+  .q-slider__thumb {
+    border-color: var(--shell-accent);
+    background: var(--shell-surface);
+  }
+}
+body:has(.app[data-theme="dark"]) .playground-backdrop {
+  background: var(--shell-scrim);
+}
+.app[data-theme="dark"] > main > .workspace > .canvas {
+  background:
+    radial-gradient(var(--shell-dot) 0.85px, transparent 1px) 0 0/16px 16px,
+    var(--shell-bg);
+  > article > :is(.frame, .pick) {
+    background: var(--shell-surface);
+    border-color: var(--rule);
+    box-shadow: none;
+  }
+  > article > .pick[aria-pressed="true"] {
+    background: var(--shell-selection);
+    border-color: var(--shell-accent);
+    color: var(--shell-accent);
+  }
+  > article > .pick:hover {
+    border-color: var(--shell-accent);
+    color: var(--shell-ink);
+  }
+  > article > .pick:focus-visible {
+    outline-color: var(--shell-accent);
   }
 }

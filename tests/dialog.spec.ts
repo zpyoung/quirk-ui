@@ -107,6 +107,8 @@ scenario(
   async ({ page, root, trace }) => {
     await part(root, "trigger").click();
     await expectOpen(root);
+    // Visible content precedes the machine's focus trap and outside listeners.
+    await expect(part(root, "close")).toBeFocused();
 
     await page.evaluate(() => {
       const w = window as unknown as { __vetoClose?: boolean };
@@ -118,8 +120,29 @@ scenario(
     });
 
     await page.keyboard.press("Escape");
+    await expect
+      .poll(
+        async () =>
+          (await trace()).find((entry) => entry.name === "closeRequest")
+            ?.detail,
+      )
+      .toMatchObject({ reason: "escape" });
     await expectOpen(root);
+    // At the same point outside the panel, the receiving element can be
+    // either the positioner or the backdrop, depending on the renderer.
     await page.mouse.click(8, 8);
+    await expect
+      .poll(async () =>
+        (await trace())
+          .filter((event) => event.name === "closeRequest")
+          .map((event) => event.detail),
+      )
+      .toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ reason: "escape" }),
+          expect.objectContaining({ reason: "interact-outside" }),
+        ]),
+      );
     await expectOpen(root);
     await expect.poll(async () => openChangeTrace(trace)).toEqual([true]);
 
@@ -135,11 +158,7 @@ scenario(
       (e) => e.name === "closeRequest",
     );
     expect(closeRequests.length).toBeGreaterThanOrEqual(3);
-    expect(
-      closeRequests.some(
-        (e) => (e.detail as { reason?: string } | null)?.reason === "escape",
-      ),
-    ).toBe(true);
+    expect(closeRequests.at(-1)?.detail).toMatchObject({ reason: "escape" });
   },
 );
 

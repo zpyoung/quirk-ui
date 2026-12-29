@@ -20,7 +20,8 @@
   border-radius: var(--radius, 12px);
   background-color: var(--surface, #fff);
   background-image: radial-gradient(
-    color-mix(in srgb, var(--ink, #191a21) 16%, transparent) 1px,
+    var(--flow-dot, color-mix(in srgb, var(--ink, #191a21) 16%, transparent))
+      1px,
     transparent 1.4px
   );
   background-size: 22px 22px;
@@ -77,15 +78,15 @@
 }
 
 .q-ui .q-workflow__card--action {
-  --q-wf-node: #7c3aed;
+  --q-wf-node: light-dark(#7c3aed, #c4adff);
 }
 
 .q-ui .q-workflow__card--decision {
-  --q-wf-node: #b45309;
+  --q-wf-node: light-dark(#b45309, var(--warning, #ffc36a));
 }
 
 .q-ui .q-workflow__card--end {
-  --q-wf-node: #be185d;
+  --q-wf-node: light-dark(#be185d, var(--danger));
 }
 
 .q-ui .q-workflow__card--start .q-workflow__kind {
@@ -121,7 +122,10 @@
   line-height: 1.2;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--q-wf-node) 72%, black);
+  color: light-dark(
+    color-mix(in srgb, var(--q-wf-node) 72%, black),
+    var(--q-wf-node)
+  );
 }
 
 .q-ui .q-workflow__name {

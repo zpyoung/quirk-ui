@@ -6,7 +6,11 @@
 }
 .grid-dots {
   background-image: radial-gradient(
-    color-mix(in srgb, var(--ink) 16%, transparent) 1px,
+    light-dark(
+        color-mix(in srgb, var(--ink) 16%, transparent),
+        var(--flow-dot, #505e74)
+      )
+      1px,
     transparent 1.35px
   );
 }
@@ -81,15 +85,21 @@
   stroke: var(--accent);
   stroke-width: 2;
 }
+.qu-flow.color-category .flow-node {
+  --node-color: light-dark(
+    var(--node),
+    color-mix(in oklab, var(--node) 52%, var(--ink))
+  );
+}
 .qu-flow.color-category .flow-node .flow-shape {
-  fill: color-mix(in srgb, var(--node) 18%, var(--surface));
-  stroke: var(--node);
+  fill: color-mix(in srgb, var(--node-color) 18%, var(--surface));
+  stroke: var(--node-color);
 }
 .qu-flow.color-category .flow-node svg {
-  color: var(--node);
+  color: var(--node-color);
 }
 .qu-flow.color-category .flow-node.trigger .flow-shape {
-  fill: color-mix(in srgb, var(--node) 30%, var(--surface));
+  fill: color-mix(in srgb, var(--node-color) 30%, var(--surface));
 }
 .qu-flow.color-category .flow-node.trigger text {
   color: var(--ink);

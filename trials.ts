@@ -1,6 +1,7 @@
 import type { Style } from "./styles";
 import {
   catalogVersion,
+  darkTests,
   newTests,
   pixelOptionId,
   tests,
@@ -37,7 +38,7 @@ export type Session = {
   // Frozen new-only continuation queue: study IDs captured when the user
   // chose "continue with new components only", plus the vote count at that
   // moment. Undo never crosses startVote while the scope is active.
-  newOnly?: { topics: Topic[]; startVote: number };
+  newOnly?: { topics: Topic[]; startVote: number; dark?: true };
 };
 // Kept at v1 so existing consumers resume saved sessions from the same key.
 export const sessionKey = "quirk.style-test.v1";
@@ -104,6 +105,7 @@ const v1ByTopic = new Map(v1Tests.map((t) => [t.topic, t]));
 // belong to the new-only continuation queue; legacy topics never enter it.
 const newTopics: Topic[] = newTests.map((t) => t.topic);
 const newTopicSet = new Set(newTopics);
+const darkTopics = darkTests.map(({ topic }) => topic);
 function canonicalTopic(vote: VoteV2): Topic {
   return testsById.get(vote.topicId)?.topic ?? vote.topic;
 }
@@ -183,7 +185,9 @@ export function migrateSession(input: unknown): Session {
       typeof scope.startVote === "number" && Number.isFinite(scope.startVote)
         ? Math.max(0, Math.min(votes.length, Math.floor(scope.startVote)))
         : votes.length;
-    session.newOnly = { topics, startVote };
+    session.newOnly = scope.dark
+      ? { topics: darkTopics, startVote, dark: true }
+      : { topics, startVote };
   }
   return session;
 }
@@ -205,6 +209,7 @@ export function mergeStyle(base: Style, option: Option): Style {
 }
 function scopeTopics(session: Session): Topic[] {
   if (!session.newOnly) return tests.map((t) => t.topic);
+  if (session.newOnly.dark) return darkTopics;
   const queue = session.newOnly.topics;
   if (!Array.isArray(queue)) return [];
   return [...new Set(queue)].filter((t) => newTopicSet.has(t));
@@ -213,7 +218,8 @@ function unfinishedNewTopics(
   session: Session,
   tracks = results(session).tracks,
 ): Topic[] {
-  if (!session.newOnly) return newTopics.filter((t) => tracks.get(t)?.pair);
+  if (!session.newOnly || session.newOnly.dark)
+    return newTopics.filter((t) => tracks.get(t)?.pair);
   const frozen = new Set(session.newOnly.topics ?? []);
   const remaining = scopeTopics(session).filter((t) => tracks.get(t)?.pair);
   for (const t of newTopics)
@@ -255,8 +261,33 @@ function resumeNewScope(migrated: Session): Session {
     review: false,
   };
 }
+export function remainingDark(session: Session): Topic[] {
+  const { tracks } = results(session);
+  return darkTopics.filter((topic) => tracks.get(topic)?.pair);
+}
+
+export function continueDark(session: Session): Session {
+  const migrated = migrateSession(session);
+  const remaining = remainingDark(migrated);
+  return {
+    ...migrated,
+    newOnly: {
+      topics: darkTopics,
+      startVote: migrated.newOnly?.dark
+        ? migrated.newOnly.startVote
+        : migrated.votes.length,
+      dark: true,
+    },
+    active: remaining.includes(migrated.active)
+      ? migrated.active
+      : (remaining[0] ?? darkTopics[0]),
+    review: !remaining.length,
+  };
+}
+
 export function continueNew(session: Session): Session {
   const migrated = migrateSession(session);
+  if (migrated.newOnly?.dark) delete migrated.newOnly;
   if (migrated.newOnly) return resumeNewScope(migrated);
   const unfinishedNew = unfinishedNewTopics(migrated);
   if (!unfinishedNew.length) {
@@ -281,6 +312,7 @@ export function allTopics(session: Session): Session {
   return migrated;
 }
 export function backToTest(session: Session): Session {
+  if (session.newOnly?.dark) return continueDark(session);
   const migrated = migrateSession(session);
   if (migrated.newOnly) return resumeNewScope(migrated);
   const scope = scopeTopics(migrated);

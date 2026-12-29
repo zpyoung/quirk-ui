@@ -1,6 +1,13 @@
 /* Studio chrome around the composition preview. Tokens come from the root style. */
 
 .qp-studio {
+  color-scheme: light;
+  --qp-studio-control: light-dark(
+    var(--surface),
+    var(--control, var(--surface))
+  );
+  --qp-studio-edge: light-dark(var(--ink), var(--line));
+  --qp-studio-raised: 2px 2px 0 var(--ink);
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -9,6 +16,11 @@
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font);
+}
+
+.qp-studio:has(> .qp-studio-stage > .qp-page[data-theme="dark"]) {
+  color-scheme: dark;
+  --qp-studio-raised: var(--shadow);
 }
 
 .qp-studio,
@@ -59,9 +71,9 @@
 
 .qp-studio-link-active {
   background: var(--accent);
-  border-color: var(--ink);
+  border-color: var(--qp-studio-edge);
   color: var(--on-accent);
-  box-shadow: 2px 2px 0 var(--ink);
+  box-shadow: var(--qp-studio-raised);
 }
 
 .qp-studio-link:focus-visible,
@@ -105,9 +117,9 @@
   min-height: 34px;
   max-width: 220px;
   padding: 7px 28px 7px 10px;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--qp-studio-edge);
   border-radius: var(--button-radius);
-  background: var(--surface);
+  background: var(--qp-studio-control);
   color: var(--ink);
   font: inherit;
   font-size: 13px;
@@ -135,13 +147,13 @@
   gap: 7px;
   min-height: 34px;
   padding: 7px 12px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--qp-studio-edge);
   border-radius: var(--button-radius);
-  background: var(--surface);
+  background: var(--qp-studio-control);
   color: var(--ink);
   font-size: 13px;
   font-weight: 700;
-  box-shadow: 2px 2px 0 var(--ink);
+  box-shadow: var(--qp-studio-raised);
 }
 
 .qp-studio-rules:hover,
@@ -222,7 +234,7 @@
   padding: 0;
   border: 1.5px solid var(--line);
   border-radius: var(--button-radius);
-  background: var(--surface);
+  background: var(--qp-studio-control);
   color: var(--ink);
 }
 
@@ -380,13 +392,13 @@
   width: 100%;
   min-height: 38px;
   padding: 8px 14px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--qp-studio-edge);
   border-radius: var(--button-radius);
   background: var(--accent);
   color: var(--on-accent);
   font-size: 13px;
   font-weight: 700;
-  box-shadow: 2px 2px 0 var(--ink);
+  box-shadow: var(--qp-studio-raised);
 }
 
 .qp-studio-copy:hover {

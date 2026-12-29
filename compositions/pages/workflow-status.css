@@ -170,7 +170,7 @@
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #9aa0aa;
+  background: light-dark(#9aa0aa, var(--muted));
 }
 
 .qp-ws-dot.is-running {
@@ -178,11 +178,11 @@
 }
 
 .qp-ws-dot.is-done {
-  background: #2f9e6e;
+  background: light-dark(#2f9e6e, var(--positive, #63d9a4));
 }
 
 .qp-ws-dot.is-paused {
-  background: #d98a1f;
+  background: light-dark(#d98a1f, var(--warning, #ffc36a));
 }
 
 /* Inspect column: selected step card above the activity log. */
@@ -276,8 +276,10 @@
   min-width: 0;
   min-height: 168px;
   overflow: hidden;
-  color: var(--bg);
-  background: var(--ink);
+  --qp-log-ink: light-dark(var(--bg), var(--ink));
+  --qp-log-positive: light-dark(#35c184, var(--positive, #63d9a4));
+  color: var(--qp-log-ink);
+  background: light-dark(var(--ink), var(--control, var(--bg)));
   border: var(--border);
   border-radius: var(--radius);
 }
@@ -319,7 +321,7 @@
   padding: 6px 0;
   font-size: 12.5px;
   line-height: 1.4;
-  border-top: 1px solid color-mix(in srgb, var(--bg) 16%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--qp-log-ink) 16%, transparent);
 }
 
 .qp-ws-logitem:first-child {
@@ -339,21 +341,22 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #9aa0aa;
+  background: light-dark(#9aa0aa, var(--muted));
   transform: translateY(-1px);
 }
 
 .qp-ws-logitem.is-started .qp-ws-logdot {
-  background: #3db8dd;
+  background: light-dark(#3db8dd, var(--accent));
 }
 
 .qp-ws-logitem.is-done .qp-ws-logdot,
 .qp-ws-logitem.is-finished .qp-ws-logdot {
-  background: #35c184;
+  background: var(--qp-log-positive);
 }
 
 .qp-ws-logitem.is-finished .qp-ws-logdot {
-  box-shadow: 0 0 0 3px color-mix(in srgb, #35c184 35%, transparent);
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--qp-log-positive) 35%, transparent);
 }
 
 /* The bottom log frees enough width to put the run summary beside the

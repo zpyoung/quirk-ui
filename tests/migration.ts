@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   catalogVersion,
+  darkTests,
   newTests,
   tests,
   v1Tests,
@@ -16,6 +17,7 @@ import {
   allTopics,
   backToTest,
   canUndo,
+  continueDark,
   continueNew,
   currentTrial,
   mergeStyle,
@@ -442,7 +444,7 @@ ok(
 eq(afterLast.newOnly, scoped.newOnly, "queue preserved through jumps");
 const unscopedWrapped = currentTrial({
   base: saved.base,
-  active: lastId,
+  active: tests.at(-1)!.topic,
   review: false,
   votes: [] as Session["votes"],
 }).vote(0);
@@ -646,7 +648,29 @@ eq(
   "backToTest stays in review when the scoped queue is caught up",
 );
 eq(caughtUpBack.active, completed.active);
-const allDoneUnscoped = allTopics(completed);
+const night = continueDark(completed);
+eq(night.active, darkTests[0].topic);
+eq(canUndo(night), false, "undo never reaches the previous round");
+const firstNight = currentTrial(night).vote(1);
+const restoredNight = migrateSession(JSON.parse(JSON.stringify(firstNight)));
+eq(currentTrial(restoredNight).trial.topic, darkTests[1].topic);
+eq(results(undo(restoredNight)).style, completedResults.style);
+eq(
+  tokens(results(firstNight).style),
+  tokens(completedResults.style),
+  "dark votes leave the light palette alone",
+);
+eq(
+  remainingNew(firstNight),
+  [],
+  "dark scope never repopulates component studies",
+);
+let finishedNight = firstNight;
+for (const _ of darkTests.slice(1))
+  finishedNight = currentTrial(finishedNight).vote(0);
+eq(finishedNight.review, true);
+eq(continueDark(finishedNight).review, true);
+const allDoneUnscoped = allTopics(finishedNight);
 const allDoneBack = backToTest(allDoneUnscoped);
 eq(
   allDoneBack.review,

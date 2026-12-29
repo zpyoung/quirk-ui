@@ -47,15 +47,14 @@
 }
 
 .q-ui .q-scatter-chart__grid-h {
-  stroke: color-mix(in srgb, var(--ink) 16%, transparent);
+  stroke: var(--chart-grid, color-mix(in srgb, var(--ink) 16%, transparent));
   stroke-width: 1;
 }
 
 .q-ui .q-scatter-chart__grid-v {
-  stroke: color-mix(in srgb, var(--ink) 16%, transparent);
+  stroke: var(--chart-grid, color-mix(in srgb, var(--ink) 8.8%, transparent));
   stroke-width: 1;
   stroke-dasharray: 3 5;
-  opacity: 0.55;
 }
 
 .q-ui .q-scatter-chart__axis {

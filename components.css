@@ -1,3 +1,6 @@
+.gallery {
+  --field-error: light-dark(#db5555, var(--danger, #ff91a6));
+}
 .gallery .panel > h2 {
   margin-bottom: var(--gap);
 }
@@ -8,7 +11,7 @@
 .gallery .settings-header select {
   border: 1px solid var(--line);
   border-radius: calc(var(--radius) * 0.72);
-  background: var(--surface);
+  background: light-dark(var(--surface), var(--control, var(--surface)));
   padding: calc(var(--gap) * 0.45) 12px;
   font-size: 13px;
   max-width: 100%;
@@ -47,7 +50,7 @@
   display: block;
   width: 14px;
   height: 14px;
-  background: white;
+  background: light-dark(white, var(--bg));
   border-radius: 50%;
 }
 .gallery .switch[aria-checked="true"] span {
@@ -65,7 +68,7 @@
   min-width: 0;
 }
 .gallery .sample-fields input[aria-invalid="true"] {
-  border-color: #db5555;
+  border-color: var(--field-error);
 }
 .gallery .badge,
 .gallery .notice {
@@ -82,15 +85,14 @@
   padding: 5px 10px;
   color: color-mix(in srgb, var(--status) 45%, var(--ink));
 }
-.gallery .success,
 .gallery .badge:first-child {
-  --status: #00ad72;
+  --status: light-dark(#00ad72, var(--positive, #63d9a4));
 }
 .gallery .badge:nth-child(2) {
-  --status: #eba011;
+  --status: light-dark(#eba011, var(--warning, #ffc36a));
 }
 .gallery .badge:nth-child(3) {
-  --status: #ef4450;
+  --status: light-dark(#ef4450, var(--danger, #ff91a6));
 }
 .gallery .badge:last-child {
   --status: var(--muted);
@@ -107,6 +109,9 @@
 }
 .gallery .notice button {
   margin-left: auto;
+}
+.gallery .notice > svg {
+  color: light-dark(var(--ink), var(--status));
 }
 .gallery p {
   color: var(--muted);
@@ -126,7 +131,7 @@
   overflow-wrap: anywhere;
 }
 .gallery .success {
-  --status: #00ad72;
+  --status: light-dark(#00ad72, var(--positive, #63d9a4));
 }
 
 .gallery .sample-fields label.field {
@@ -138,7 +143,7 @@
   font-weight: 550;
 }
 .gallery .sample-fields small {
-  color: color-mix(in srgb, #db5555 82%, var(--ink));
+  color: color-mix(in srgb, var(--field-error) 82%, var(--ink));
   font-size: 12px;
 }
 .gallery .sample-fields :is(input, select) {
@@ -150,7 +155,11 @@
   border: 1px solid transparent;
   border-bottom: 2px solid color-mix(in srgb, var(--accent) 60%, var(--line));
   border-radius: calc(var(--radius) * 0.45) calc(var(--radius) * 0.45) 0 0;
-  background: color-mix(in srgb, var(--ink) 7%, var(--surface));
+  background: color-mix(
+    in srgb,
+    var(--ink) 7%,
+    light-dark(var(--surface), var(--control, var(--surface)))
+  );
 }
 .gallery[data-field="underline"] .sample-fields :is(input, select) {
   border: none;
@@ -162,7 +171,7 @@
 }
 .gallery[data-field="filled"] .sample-fields input[aria-invalid="true"],
 .gallery[data-field="underline"] .sample-fields input[aria-invalid="true"] {
-  border-bottom-color: #db5555;
+  border-bottom-color: var(--field-error);
 }
 
 .gallery[data-label-position="beside"] .sample-fields {
@@ -209,11 +218,11 @@
 
 .gallery[data-badge="solid"] .badge {
   background: var(--status);
-  color: #fff;
+  color: light-dark(#fff, var(--on-tone, #0d1520));
   border: 1px solid transparent;
 }
 .gallery[data-badge="solid"] .badge:nth-child(2) {
-  color: #3d2703;
+  color: light-dark(#3d2703, var(--on-tone, #0d1520));
 }
 .gallery[data-badge="solid"] .badge:last-child {
   color: var(--bg);

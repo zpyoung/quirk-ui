@@ -15,7 +15,7 @@
   gap: 1px;
   min-width: 0;
   padding: 7px 11px 8px;
-  background: var(--subtle);
+  background: var(--control, var(--subtle));
   border: 1px solid transparent;
   border-bottom: 2px solid color-mix(in srgb, var(--accent) 55%, var(--line));
   border-radius: calc(var(--radius) * 0.45) calc(var(--radius) * 0.45) 0 0;
@@ -60,6 +60,10 @@
   background: transparent;
   color: inherit;
   font: inherit;
+}
+
+.q-ui .q-field__control::placeholder {
+  color: var(--q-placeholder, revert);
 }
 
 .q-ui .q-field__control:focus-visible {
@@ -148,7 +152,7 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: var(--surface);
+  background: light-dark(var(--surface), var(--muted));
   box-shadow: 0 1px 3px color-mix(in srgb, var(--ink) 28%, transparent);
   transition: transform 0.15s ease;
 }
@@ -159,6 +163,7 @@
 }
 
 .q-ui .q-switch__input:checked::before {
+  background: light-dark(var(--surface), var(--on-accent));
   transform: translateX(20px);
 }
 
@@ -249,7 +254,7 @@
 }
 
 .q-ui .q-segmented__input:checked + .q-segmented__text {
-  background: var(--surface);
+  background: var(--selection, var(--surface));
   color: var(--ink);
   font-weight: 600;
   box-shadow:

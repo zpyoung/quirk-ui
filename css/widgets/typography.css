@@ -75,7 +75,7 @@
 
 .q-ui .q-text[data-tone="warning"] {
   /* Same warning hue as the .q-warning tone in ui/styles.css. */
-  color: #945300;
+  color: var(--warning, #945300);
 }
 
 .q-ui .q-text[data-tone="danger"] {

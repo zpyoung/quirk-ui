@@ -24,8 +24,8 @@ import {
   QuirkProvider,
   Sidebar,
   Stack,
-  theme,
 } from "./ui";
+import { tokens, type Style } from "./styles";
 import Tasks from "./examples/Tasks";
 import Traffic from "./examples/Traffic";
 import Feedback from "./examples/Feedback";
@@ -86,11 +86,11 @@ export default function App() {
     </QuirkProvider>
   );
 }`;
-function snippet(id: string) {
+function snippet(id: string, dark: boolean) {
   const body = source[`./examples/${id}.tsx`]
     .replace("../ui", "@zpyoung/quirk-ui")
     .replace("export default function", "function");
-  return `${imports}\n${body}\nexport default function App() {\n  return <QuirkProvider><${id} /></QuirkProvider>;\n}`;
+  return `${imports}\n${body}\nexport default function App() {\n  return <QuirkProvider${dark ? ' theme="dark"' : ""}><${id} /></QuirkProvider>;\n}`;
 }
 
 type Labels = { [key in SnippetTarget]: string };
@@ -271,10 +271,14 @@ function ComponentPage({
   spec,
   target,
   onTarget,
+  dark,
+  palette,
 }: {
   spec: ComponentSpec;
   target: SnippetTarget;
   onTarget: (t: SnippetTarget) => void;
+  dark: boolean;
+  palette: Record<string, string>;
 }) {
   let code = "";
   let error = "";
@@ -283,7 +287,15 @@ function ComponentPage({
   } catch (caught) {
     error = caught instanceof Error ? caught.message : String(caught);
   }
-  const previewSrc = `/tests/fixture.html?target=${target}&name=${encodeURIComponent(spec.name)}`;
+  const previewParams = new URLSearchParams({
+    target,
+    name: spec.name,
+    theme: dark ? "dark" : "light",
+  });
+  for (const [key, value] of Object.entries(palette)) {
+    previewParams.set(key, value);
+  }
+  const previewSrc = `/tests/fixture.html?${previewParams}`;
   const propRows = Object.entries(spec.props).map(
     ([name, detail]) =>
       [
@@ -325,8 +337,8 @@ function ComponentPage({
               sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
             />
             <p className="lib-empty">
-              Rendered on its own by tests/fixture.html from the same registry
-              example data.
+              The preview runs in its own frame with the playground palette. The
+              sample code uses the package defaults unless you set a theme.
             </p>
           </Card>
         </Stack>
@@ -337,7 +349,10 @@ function ComponentPage({
               <p>{error}</p>
             </Card>
           ) : (
-            <Code text={code} label={codeLabels[target]} />
+            <>
+              <Code text={code} label={codeLabels[target]} />
+              <ThemeUsage target={target} />
+            </>
           )}
         </Stack>
       </div>
@@ -378,16 +393,16 @@ function ComponentPage({
     </Stack>
   );
 }
-function Tokens() {
+function Tokens({ palette }: { palette: Record<string, string> }) {
   return (
     <Stack>
       <div className="lib-swatches">
         {(["--bg", "--surface", "--ink", "--muted", "--accent"] as const).map(
           (key) => (
             <Card key={key}>
-              <div style={{ background: theme.tokens[key] }} />
+              <div style={{ background: `var(${key})` }} />
               <code>{key}</code>
-              {theme.tokens[key]}
+              {palette[key]}
             </Card>
           ),
         )}
@@ -395,7 +410,7 @@ function Tokens() {
       <Card>
         <Heading>Theme variables</Heading>
         <div className="lib-vars">
-          {Object.entries(theme.tokens).map(([key, value]) => (
+          {Object.entries(palette).map(([key, value]) => (
             <div key={key}>
               <code>{key}</code>
               <code>{value}</code>
@@ -436,6 +451,30 @@ const vanillaInstall = `pnpm add \\
   file:../artifacts/zpyoung-quirk-vanilla-0.2.0.tgz
 
 pnpm add -D vite@^7.1.7 typescript@^5.9.2`;
+function ThemeUsage({ target }: { target: SnippetTarget }) {
+  return (
+    <p className="lib-empty">
+      {target === "react" ? (
+        <>
+          For dark mode, use <code>{'<QuirkProvider theme="dark">'}</code>.
+        </>
+      ) : target === "vanilla" ? (
+        <>
+          For dark mode, mount into a host with{" "}
+          <code>{'class="q-ui" data-theme="dark"'}</code>. You can also pass{" "}
+          <code>{'{ theme: "dark" }'}</code> to <code>createQuirkProvider</code>
+          .
+        </>
+      ) : (
+        <>
+          For dark mode, add <code>{'data-theme="dark"'}</code> to the{" "}
+          <code>.q-ui</code> wrapper.
+        </>
+      )}
+    </p>
+  );
+}
+
 function GettingStarted({
   target,
   onTarget,
@@ -531,6 +570,7 @@ function GettingStarted({
               <code>[data-q-component]</code> markup on load.
             </p>
           )}
+          <ThemeUsage target={target} />
           <p className="lib-empty">
             All three versions render the same registry example data, so
             switching targets keeps the example (and the theme) unchanged.
@@ -569,7 +609,7 @@ function parseRoute(): Route {
   return { page: parts[1] ?? "overview", target: asTarget(parts[2]) };
 }
 
-export default function Library() {
+export default function Library({ style }: { style: Style }) {
   const [route, setRoute] = useState<Route>(parseRoute);
   useEffect(() => {
     const sync = () =>
@@ -601,8 +641,17 @@ export default function Library() {
       : current.id === "overview"
         ? "Component library"
         : current.name;
+  const palette = Object.fromEntries(
+    Object.entries(tokens(style)).flatMap(([key, value]) =>
+      value == null ? [] : [[key, String(value)] as const],
+    ),
+  );
   return (
-    <QuirkProvider className="lib">
+    <QuirkProvider
+      className="lib"
+      theme={style.dark ? "dark" : "light"}
+      tokens={palette}
+    >
       <Sidebar label="Library sections" className="lib-nav">
         {pages.map(({ id, name, Icon }, i) => (
           <div key={id}>
@@ -654,7 +703,13 @@ export default function Library() {
           </div>
           {route.page === "component" ? (
             spec ? (
-              <ComponentPage spec={spec} target={target} onTarget={goTarget} />
+              <ComponentPage
+                spec={spec}
+                target={target}
+                onTarget={goTarget}
+                dark={style.dark}
+                palette={palette}
+              />
             ) : (
               <Card>
                 <Heading>Unknown component</Heading>
@@ -664,12 +719,12 @@ export default function Library() {
           ) : example ? (
             <div className="lib-split">
               <example.Demo />
-              <Code text={snippet(example.id)} />
+              <Code text={snippet(example.id, style.dark)} />
             </div>
           ) : route.page === "setup" ? (
             <GettingStarted target={target} onTarget={goTarget} />
           ) : route.page === "theme" ? (
-            <Tokens />
+            <Tokens palette={palette} />
           ) : (
             <div className="lib-overview">
               {[examples[1], examples[4], examples[3], examples[2]].map(

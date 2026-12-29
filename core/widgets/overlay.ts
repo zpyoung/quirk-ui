@@ -140,22 +140,79 @@ function resolveContainer(
   return doc.body ?? doc.documentElement;
 }
 
-function copyThemeVars(anchor: HTMLElement, slot: HTMLElement): void {
-  const themed = anchor.closest?.(".q-ui") as HTMLElement | null;
-  if (!themed) return;
-  const view = anchor.ownerDocument.defaultView;
-  if (!view) return;
-  try {
-    const styles = view.getComputedStyle(themed);
-    for (let i = 0; styles.length > i; i++) {
-      const name = styles.item(i);
-      if (!name.startsWith("--")) continue;
-      const value = styles.getPropertyValue(name).trim();
-      if (value) slot.style.setProperty(name, value);
-    }
-  } catch {
-    /* detached anchor: host carries the default .q-ui theme */
+const themeTextProperties = [
+  "color",
+  "direction",
+  "font-family",
+  "font-size",
+  "font-style",
+  "font-weight",
+  "line-height",
+  "text-align",
+] as const;
+
+function bridgeTheme(
+  anchor: HTMLElement,
+  host: HTMLElement,
+  slot: HTMLElement,
+): (() => void) | undefined {
+  const root = anchor.closest(".q-ui");
+  if (!root) {
+    slot.classList.add("q-ui");
+    slot.dataset.theme = "light";
+    return;
   }
+  // The standard host lives inside the provider. Let CSS cascade through
+  // it, including changes while the layer is open.
+  const view = anchor.ownerDocument.defaultView;
+  if (root === host.parentElement || !view) return;
+  const mirrored = new Set<string>();
+  const sync = () => {
+    const source = view.getComputedStyle(root);
+    const inherited = view.getComputedStyle(host);
+    const sourceValue = (name: string) => source.getPropertyValue(name);
+
+    for (const name of mirrored) {
+      if (sourceValue(name) !== inherited.getPropertyValue(name)) continue;
+      slot.style.removeProperty(name);
+      mirrored.delete(name);
+    }
+
+    const mirror = (name: string): void => {
+      const value = sourceValue(name);
+      if (value === inherited.getPropertyValue(name)) return;
+      // Invalidate destination-only tokens so their var() fallbacks work as
+      // they do at the anchor (e.g. a light popup under a dark mount).
+      const override = value || "initial";
+      if (slot.style.getPropertyValue(name) !== override)
+        slot.style.setProperty(name, override);
+      mirrored.add(name);
+    };
+
+    mirror("color-scheme");
+    for (const name of themeTextProperties) mirror(name);
+    for (let i = 0; i < source.length; i++) {
+      const name = source.item(i);
+      if (name.startsWith("--")) mirror(name);
+    }
+    for (let i = 0; i < inherited.length; i++) {
+      const name = inherited.item(i);
+      if (name.startsWith("--") && !source.getPropertyValue(name)) mirror(name);
+    }
+  };
+
+  // Only cross-scope portals need a bridge. Observe both ancestry chains
+  // rather than scanning computed styles on every animation frame.
+  sync();
+  const observer = new view.MutationObserver(sync);
+  for (const start of [root, host]) {
+    for (let el: Element | null = start; el; el = el.parentElement) {
+      observer.observe(el, {
+        attributeFilter: ["style", "class", "data-theme", "dir"],
+      });
+    }
+  }
+  return () => observer.disconnect();
 }
 
 /**
@@ -189,7 +246,7 @@ export function acquireOverlay(
   slot.className = "q-overlay-slot";
   slot.dataset.qPart = "slot";
   host.appendChild(slot);
-  copyThemeVars(anchor, slot);
+  const stopThemeBridge = bridgeTheme(anchor, host, slot);
   const record: OverlayRecord = {
     anchor,
     element: slot,
@@ -225,11 +282,12 @@ export function acquireOverlay(
         }
       }
     }
+    stopThemeBridge?.();
     slot.remove();
     if (options.modal) unlockScroll(doc, state);
     if (records.size === 0) {
       host.remove();
-      state.hosts.delete(container);
+      if (state.hosts.get(container) === host) state.hosts.delete(container);
     }
     if (state.stack.length === 0) removeDocListeners(doc, state);
   };

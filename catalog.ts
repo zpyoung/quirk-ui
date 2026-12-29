@@ -1,4 +1,5 @@
-import { colors, fonts, presets, type Style } from "./styles";
+import { colors, fonts, presets, type DarkId, type Style } from "./styles";
+import { darkStudies } from "./dark";
 import {
   isStudyId,
   studies,
@@ -77,7 +78,11 @@ export type LegacyTopic =
   | "nodeColor"
   | "ports"
   | "edgeStyle";
-export type Topic = LegacyTopic | StudyId;
+export type Topic = LegacyTopic | StudyId | DarkId;
+
+export function isDarkTopic(topic: string): topic is DarkId {
+  return topic.startsWith("dark:");
+}
 export type TopicKind = "token" | "layout" | "control";
 export type Option = {
   id: string;
@@ -164,6 +169,9 @@ for (const item of studies) studyKinds[studyId(item)] = kindForStudy(item);
 export const topicKinds: { [key in Topic]: TopicKind } = {
   ...legacyTopicKinds,
   ...(studyKinds as { [key in StudyId]: TopicKind }),
+  ...Object.fromEntries(
+    darkStudies.map(({ topic }) => [topic, "token" as const]),
+  ),
 };
 export function kindForTopic(topic: Topic): TopicKind {
   return topicKinds[topic];
@@ -547,7 +555,7 @@ export const legacyGroups: { name: string; tests: Test[] }[] = [
     ],
   },
 ];
-export const catalogVersion = 4;
+export const catalogVersion = 5;
 const originalTests = legacyGroups.flatMap((group) => group.tests);
 // The v1 topic/option ordering is frozen in legacyGroups above. Migration
 // of positional v1 votes replays against v1Tests, so new studies are
@@ -582,8 +590,27 @@ export const newGroups: { name: string; tests: Test[] }[] = studyGroups.map(
     tests: group.studies.map((s) => testForStudy(s)),
   }),
 );
-export const groups = [...legacyGroups, ...newGroups];
+export const darkTests: Test[] = darkStudies.map(
+  ({ topic, title, question, sample, options }) => ({
+    id: topic,
+    topic,
+    title,
+    question,
+    sample,
+    kind: "token",
+    options: options.map(([id, label]) => ({
+      id,
+      label,
+      patch: { variants: { [topic]: id } },
+    })),
+  }),
+);
+export const groups = [
+  ...legacyGroups,
+  ...newGroups,
+  { name: "Dark mode", tests: darkTests },
+];
 export const newTests = newGroups.flatMap((group) => group.tests);
-export const tests = [...v1Tests, ...newTests];
+export const tests = [...v1Tests, ...newTests, ...darkTests];
 export const testsByTopic = new Map(tests.map((t) => [t.topic, t] as const));
 export const testsById = new Map(tests.map((t) => [t.id, t] as const));

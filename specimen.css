@@ -29,8 +29,8 @@
 .specimen > .primary {
   justify-self: center;
   width: min(180px, 100%);
-  height: var(--button-height,44px);
-  padding-block:0;
+  height: var(--button-height, 44px);
+  padding-block: 0;
   font-size: 14px;
 }
 .spec-row {
@@ -129,7 +129,7 @@
 .spec-selected {
   border: 1.5px solid var(--accent);
   border-radius: calc(var(--radius) * 0.7);
-  background: var(--wash);
+  background: light-dark(var(--wash), var(--selection, var(--wash)));
   padding: 14px;
 }
 .spec-selected span {
@@ -166,12 +166,13 @@
     repeating-radial-gradient(
       circle at 20% 130%,
       transparent 0 16px,
-      #ffffff42 17px 18px
+      light-dark(#ffffff42, color-mix(in srgb, var(--ink) 18%, transparent))
+        17px 18px
     ),
     linear-gradient(
       115deg,
       var(--accent),
-      color-mix(in srgb, var(--accent) 55%, #d6e2ff)
+      color-mix(in srgb, var(--accent) 55%, light-dark(#d6e2ff, var(--surface)))
     );
 }
 .campaign .pill {

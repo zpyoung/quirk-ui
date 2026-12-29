@@ -113,7 +113,7 @@ export function navCurrentValue(
   return String(raw);
 }
 
-/** Theme tokens from the saved quirk-style.json profile, applied by QuirkProvider. */
+/** Raw theme tokens from the saved quirk-style.json profile. */
 export const themeTokens: Record<string, string> = Object.fromEntries(
   Object.entries(styleProfile.tokens).map(
     ([key, value]) => [key, String(value)] as const,
@@ -150,19 +150,21 @@ export const baseSpecs = [
   spec({
     name: "QuirkProvider",
     description:
-      "Theme scope root. Renders a div.q-ui carrying the saved quirk-style tokens as CSS custom properties (overridable via style/tokens) so every descendant widget resolves its variables in React, vanilla and static HTML.",
+      "Theme scope for descendant widgets. The q-ui class supplies default CSS variables; tokens and style override them.",
     parts: ["root"],
     props: {
       ...containerProps,
+      theme:
+        "'light' | 'dark'; sets data-theme on the root. Use light to reset a nested dark scope.",
       tokens:
-        "record of CSS custom property name to value; merged over the saved theme tokens",
+        "record of CSS custom property names and values; overrides the theme, and inline style wins over tokens",
     },
     slots: ["children"],
     events: {},
     accessibility:
       "Plain div with the q-ui class; it adds no semantics or accessible name. Descendants keep their own names.",
     tokens: providerTokens,
-    preferences: [],
+    preferences: ["dark"],
     example: { children: "Team inbox" },
   }),
   spec({

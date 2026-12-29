@@ -9,6 +9,11 @@
   --q-radial-4: color-mix(in srgb, var(--accent) 55%, var(--positive));
   --q-radial-5: color-mix(in srgb, var(--accent) 50%, var(--danger));
   --q-radial-6: color-mix(in srgb, var(--ink) 45%, var(--surface));
+  --q-radial-pattern: color-mix(
+    in srgb,
+    light-dark(var(--ink), var(--on-tone, var(--surface))) 38%,
+    transparent
+  );
   display: flex;
   flex-direction: column;
   gap: var(--gap);
@@ -75,12 +80,12 @@
 
 .q-ui .q-radial__pat-line {
   fill: none;
-  stroke: color-mix(in srgb, var(--ink) 38%, transparent);
+  stroke: var(--q-radial-pattern);
   stroke-width: 1.4;
 }
 
 .q-ui .q-radial__pat-dots {
-  fill: color-mix(in srgb, var(--ink) 38%, transparent);
+  fill: var(--q-radial-pattern);
   stroke: none;
 }
 
@@ -170,14 +175,14 @@
   background-image: repeating-linear-gradient(
     45deg,
     transparent 0 3px,
-    rgb(255 255 255 / 0.45) 3px 4px
+    light-dark(rgb(255 255 255 / 0.45), var(--q-radial-pattern)) 3px 4px
   );
 }
 .q-ui .q-radial__swatch--2 {
   background-color: var(--q-radial-3);
   background-image: radial-gradient(
     circle,
-    rgb(255 255 255 / 0.55) 1.2px,
+    light-dark(rgb(255 255 255 / 0.55), var(--q-radial-pattern)) 1.2px,
     transparent 1.3px
   );
   background-size: 6px 6px;
@@ -187,7 +192,7 @@
   background-image: repeating-linear-gradient(
     0deg,
     transparent 0 3px,
-    rgb(255 255 255 / 0.45) 3px 4px
+    light-dark(rgb(255 255 255 / 0.45), var(--q-radial-pattern)) 3px 4px
   );
 }
 .q-ui .q-radial__swatch--4 {
@@ -196,12 +201,12 @@
     repeating-linear-gradient(
       45deg,
       transparent 0 3px,
-      rgb(255 255 255 / 0.4) 3px 4px
+      light-dark(rgb(255 255 255 / 0.4), var(--q-radial-pattern)) 3px 4px
     ),
     repeating-linear-gradient(
       -45deg,
       transparent 0 3px,
-      rgb(255 255 255 / 0.4) 3px 4px
+      light-dark(rgb(255 255 255 / 0.4), var(--q-radial-pattern)) 3px 4px
     );
 }
 .q-ui .q-radial__swatch--5 {
@@ -209,7 +214,7 @@
   background-image: repeating-linear-gradient(
     90deg,
     transparent 0 3px,
-    rgb(255 255 255 / 0.45) 3px 4px
+    light-dark(rgb(255 255 255 / 0.45), var(--q-radial-pattern)) 3px 4px
   );
 }
 

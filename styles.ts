@@ -1,4 +1,7 @@
 import type { StudyId } from "./lab/studies";
+import { darkPalette } from "./dark";
+
+export type DarkId = `dark:${string}`;
 
 export const fonts = {
   Inter: '"Inter Variable", sans-serif',
@@ -66,8 +69,12 @@ export type Style = {
   depth: number;
   dark: boolean;
   tone: number;
-  variants?: { [id in StudyId]?: string };
+  variants?: Partial<Record<StudyId | DarkId, string>>;
 };
+
+export function inMode(style: Style, dark: boolean): Style {
+  return style.dark === dark ? style : { ...style, dark };
+}
 export const presets: Style[] = [
   {
     name: "Studio",
@@ -204,46 +211,39 @@ const backgrounds = [
   "#e6f1ff",
   "#f3f7dc",
 ];
-const darks = [
-  "#151623",
-  "#241e18",
-  "#101e1b",
-  "#271a25",
-  "#181818",
-  "#211933",
-  "#0a203e",
-  "#202812",
-];
 export function tokens(s: Style) {
-  const { dark, tone, depth, radius, density, accent } = s;
-  const surface = dark ? "#22232b" : tone === 1 ? "#fffcf6" : "#fff";
-  const ink = dark ? "#fafafa" : tone === 1 ? "#30261e" : "#191a21";
+  const { dark, tone, depth, radius, density } = s;
+  const palette = dark ? darkPalette(s) : undefined;
+  const accent = palette?.["--accent"] ?? s.accent;
+  const surface = tone === 1 ? "#fffcf6" : "#fff";
+  const ink = tone === 1 ? "#30261e" : "#191a21";
   const solid = !s.buttonStyle || s.buttonStyle === "solid";
   const buttonInk = `color-mix(in srgb, var(--accent) 55%, var(--ink))`;
   const line =
-    s.divider === "strong"
-      ? "42%"
-      : s.divider === "visible"
-        ? "24%"
-        : dark
-          ? "15%"
-          : "10%";
-  const lightness = Array.from(
-    [1, 3, 5],
-    (p, i) =>
-      [0.2126, 0.7152, 0.0722][i] *
-      ((parseInt(accent.slice(p, p + 2), 16) / 255 + 0.055) / 1.055) ** 2.4,
-  ).reduce((a, b) => a + b);
+    s.divider === "strong" ? "42%" : s.divider === "visible" ? "24%" : "10%";
+  const lightness = dark
+    ? 0
+    : Array.from(
+        [1, 3, 5],
+        (p, i) =>
+          [0.2126, 0.7152, 0.0722][i] *
+          ((parseInt(accent.slice(p, p + 2), 16) / 255 + 0.055) / 1.055) ** 2.4,
+      ).reduce((a, b) => a + b);
   return {
-    "--bg": (dark ? darks : backgrounds)[tone],
-    "--surface": dark
-      ? `color-mix(in srgb, ${darks[tone]} 94%, white)`
-      : surface,
+    "--bg": backgrounds[tone],
+    "--surface": surface,
     "--ink": ink,
-    "--muted": dark ? "#bec0ca" : "#646671",
+    "--muted": "#646671",
     "--line": `color-mix(in srgb, var(--ink) ${line}, transparent)`,
     "--accent": accent,
     "--on-accent": lightness > 0.18 ? "#080808" : "white",
+    "--border": depth === 2 ? `2px solid ${ink}` : "1px solid var(--line)",
+    "--shadow": [
+      "none",
+      "0 2px 4px #10102206,0 1px 2px #10102205",
+      `4px 4px 0 ${ink}`,
+    ][depth],
+    ...palette,
     "--font": fonts[s.font],
     "--button-bg": solid
       ? accent
@@ -266,12 +266,6 @@ export function tokens(s: Style) {
     "--radius": radius + "px",
     "--button-radius": (s.buttonRadius ?? radius * 0.72) + "px",
     "--gap": [14, 21, 28][density] + "px",
-    "--border": depth === 2 ? `2px solid ${ink}` : "1px solid var(--line)",
-    "--shadow": [
-      "none",
-      "0 2px 4px #10102206,0 1px 2px #10102205",
-      `4px 4px 0 ${ink}`,
-    ][depth],
   };
 }
 
@@ -305,6 +299,15 @@ export const tokenNames: readonly string[] = [
   "--gap",
   "--border",
   "--shadow",
+  "--positive",
+  "--danger",
+  "--warning",
+  "--on-tone",
+  "--control",
+  "--selection",
+  "--chart-grid",
+  "--scrim",
+  "--flow-dot",
 ];
 
 export type LabelPosition = "above" | "beside" | "inside";

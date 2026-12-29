@@ -48,6 +48,16 @@ interface CurrentMount {
 }
 
 const VALID_TARGETS: Target[] = ["react", "vanilla", "html"];
+const params = new URLSearchParams(window.location.search);
+const requestedTheme = params.get("theme");
+const fixtureTheme =
+  requestedTheme === "dark" || requestedTheme === "light"
+    ? requestedTheme
+    : undefined;
+const fixtureTokens: Record<string, string> = {};
+params.forEach((value, key) => {
+  if (/^--[a-z][a-z0-9-]*$/.test(key)) fixtureTokens[key] = value;
+});
 const traceLog: NormalizedEvent[] = [];
 const handles: { [name: string]: unknown } = {};
 let current: CurrentMount | null = null;
@@ -331,6 +341,9 @@ export async function mountFixture(
 
   const baseProps: FixtureProps = {
     ...(spec.example as FixtureProps),
+    ...(canonical === "QuirkProvider" && fixtureTheme
+      ? { theme: fixtureTheme, tokens: fixtureTokens }
+      : {}),
     ...(req.props ?? {}),
     ...(req.options ?? {}),
   };
@@ -482,7 +495,11 @@ win.__quirkEvents = traceLog;
 win.__quirkTrace = traceLog;
 
 async function autoMount(): Promise<void> {
-  const params = new URLSearchParams(window.location.search);
+  const root = rootEl();
+  if (fixtureTheme) root.dataset.theme = fixtureTheme;
+  for (const [key, value] of Object.entries(fixtureTokens)) {
+    root.style.setProperty(key, value);
+  }
   const dir = params.get("dir");
   const lang = params.get("lang");
   if (dir) document.documentElement.setAttribute("dir", dir);

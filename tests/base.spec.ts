@@ -1,5 +1,16 @@
-import { expect } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
+import darkTheme from "../dark-theme.json" with { type: "json" };
+import savedStyle from "../quirk-style.json" with { type: "json" };
 import { scenario } from "./parity";
+
+function themeToken(root: Locator, name: string) {
+  return expect.poll(() =>
+    root.evaluate(
+      (el, token) => getComputedStyle(el).getPropertyValue(token).trim(),
+      name,
+    ),
+  );
+}
 
 scenario(
   "QuirkProvider",
@@ -17,6 +28,97 @@ scenario(
   },
   { children: "Team inbox" },
 );
+
+scenario(
+  "QuirkProvider",
+  "switches palettes and can reset to light inside a dark scope",
+  async ({ root, update }) => {
+    const provider = root.locator('[data-q-component="QuirkProvider"]');
+    await expect(provider).toHaveAttribute("data-theme", "dark");
+    await expect(provider).toHaveCSS("color-scheme", "dark");
+    await themeToken(provider, "--bg").toBe(darkTheme["--bg"]);
+
+    await root.evaluate((el) => el.setAttribute("data-theme", "dark"));
+    await update({ theme: "light" });
+    await expect(provider).toHaveCSS("color-scheme", "light");
+    await themeToken(provider, "--bg").toBe(savedStyle.tokens["--bg"]);
+
+    await update({ theme: "dark" });
+    await themeToken(provider, "--bg").toBe(darkTheme["--bg"]);
+  },
+  { theme: "dark" },
+);
+
+scenario(
+  "QuirkProvider",
+  "prefers style over tokens and drops replaced overrides",
+  async ({ root, update }) => {
+    const provider = root.locator('[data-q-component="QuirkProvider"]');
+    await themeToken(provider, "--bg").toBe("#1a2b3c");
+    await themeToken(provider, "--accent").toBe("#789abc");
+    await themeToken(provider, "--provider-custom").toBe("2rem");
+
+    await update({ style: {} });
+    await themeToken(provider, "--bg").toBe("#304050");
+
+    await update({ tokens: {} });
+    await themeToken(provider, "--bg").toBe(darkTheme["--bg"]);
+    await themeToken(provider, "--accent").toBe(darkTheme["--accent"]);
+    await themeToken(provider, "--provider-custom").toBe("");
+  },
+  {
+    theme: "dark",
+    tokens: {
+      "--bg": "#304050",
+      "--accent": "#789abc",
+      "--provider-custom": "2rem",
+    },
+    style: { "--bg": "#1a2b3c" },
+  },
+);
+
+test("QuirkProvider restores existing attributes and inline styles on update and destroy", async ({
+  page,
+}) => {
+  await page.goto("/tests/fixture.html");
+  const result = await page.evaluate(async () => {
+    // Import the Vite entry in the page so the factory runs against its DOM.
+    const vanillaPath = "/vanilla/index.ts";
+    const vanilla = await import(/* @vite-ignore */ vanillaPath);
+    const provider = document.createElement("div");
+    provider.id = "enhanced-provider";
+    provider.setAttribute("data-theme", "dark");
+    provider.setAttribute("style", "--bg: #273849 !important; --kept: 1rem");
+    document.body.append(provider);
+
+    const handle = vanilla.createQuirkProvider(
+      {
+        theme: "light",
+        tokens: { "--bg": "#abcdef", "--temporary": "1rem" },
+        style: "--bg: #987654",
+      },
+      provider,
+    );
+    const bg = getComputedStyle(provider).getPropertyValue("--bg").trim();
+    handle.update({ theme: undefined, tokens: {}, style: undefined });
+    const updatedTheme = provider.dataset.theme;
+    const updatedStyle = provider.getAttribute("style");
+
+    handle.update({ theme: "light", style: { "--temporary": "2rem" } });
+    handle.destroy();
+    return { bg, updatedTheme, updatedStyle };
+  });
+  const provider = page.locator("#enhanced-provider");
+  const originalStyle = "--bg: #273849 !important; --kept: 1rem";
+  expect(result).toEqual({
+    bg: "#987654",
+    updatedTheme: "dark",
+    updatedStyle: originalStyle,
+  });
+  await expect(provider).toHaveAttribute("data-theme", "dark");
+  await expect(provider).toHaveAttribute("style", originalStyle);
+  await expect(provider).not.toHaveAttribute("data-q-component");
+});
 
 scenario(
   "Stack",

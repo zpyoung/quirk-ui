@@ -6,6 +6,12 @@
   overflow: hidden;
   min-height: 100%;
 }
+.preview[data-theme="light"] {
+  color-scheme: light;
+}
+.preview[data-theme="dark"] {
+  color-scheme: dark;
+}
 .sheet,
 .settings {
   display: grid;
@@ -108,12 +114,19 @@
   font-size: 12px;
 }
 .growth span,
-.positive {
-  color: color-mix(in srgb, #00a674 70%, var(--ink));
-  font-weight: 600;
+.entry:not(.head) span.positive {
+  color: color-mix(
+    in srgb,
+    light-dark(#00a674, var(--positive, #63d9a4)) 70%,
+    var(--ink)
+  );
 }
 .growth span {
-  background: #11be8618;
+  font-weight: 600;
+  background: light-dark(
+    #11be8618,
+    color-mix(in srgb, var(--positive, #63d9a4) 15%, transparent)
+  );
   border-radius: calc(var(--radius) * 0.45);
   gap: 2px;
   padding: 3px 6px;
@@ -135,8 +148,8 @@
   color: var(--muted);
 }
 .period button[aria-pressed="true"] {
-  background: var(--surface);
-  box-shadow: 0 1px 4px #10102824;
+  background: light-dark(var(--surface), var(--selection, var(--surface)));
+  box-shadow: 0 1px 4px light-dark(#10102824, rgb(0 0 0 / 0.38));
   color: var(--ink);
 }
 .graph {
@@ -149,7 +162,7 @@
   border-radius: calc(var(--radius) * 0.6);
   padding: 9px 11px;
   position: relative;
-  background: var(--surface);
+  background: light-dark(var(--surface), var(--control, var(--surface)));
   min-width: 0;
 }
 .tools label {
@@ -211,10 +224,9 @@
 }
 .entry:not(.head) span:is(:first-child, :last-child) {
   font-weight: 550;
-  color: var(--ink);
 }
-.entry:not(.head) span.positive {
-  color: color-mix(in srgb, #00a674 70%, var(--ink));
+.entry:not(.head) span:is(:first-child, :last-child):not(.positive) {
+  color: var(--ink);
 }
 .head {
   font-size: 12px;

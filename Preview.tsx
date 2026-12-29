@@ -120,16 +120,10 @@ export default function Preview({
       (name + " " + cat).toLowerCase().includes(d.query.toLowerCase()) &&
       (d.filter === "All" || (cat === "Income") === (d.filter === "Income")),
   );
+  const theme = style.dark ? "dark" : "light";
+  const previewTokens = tokens(style) as CSSProperties;
   return (
-    <section
-      className="preview"
-      style={
-        {
-          ...tokens(style),
-          colorScheme: style.dark ? "dark" : "light",
-        } as CSSProperties
-      }
-    >
+    <section className="preview" data-theme={theme} style={previewTokens}>
       <div className="sheet">
         <div className="row">
           <h1>{scene === "Dashboard" ? "Overview" : scene}</h1>
@@ -340,7 +334,7 @@ export default function Preview({
                 </div>
               ))}
               {!rows.length && (
-                <div className="q-ui">
+                <div className="q-ui" data-theme={theme} style={previewTokens}>
                   <EmptyState
                     title="No matching transactions"
                     detail="Try a different search term or clear the filters."

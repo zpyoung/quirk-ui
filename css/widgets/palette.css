@@ -43,7 +43,7 @@
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: color-mix(in srgb, var(--ink) 45%, transparent);
+  background: var(--scrim, color-mix(in srgb, var(--ink) 45%, transparent));
 }
 
 .q-ui .q-command-palette__positioner {
@@ -172,7 +172,7 @@
 }
 
 .q-ui .q-command-palette__option[data-state="highlighted"] {
-  background: var(--tint);
+  background: var(--selection, var(--tint));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, var(--line));
 }
 

@@ -4,9 +4,10 @@
 
 /* --- Shared portal host (one per mount container) and layer slots --- */
 
-.q-ui .q-overlay-host {
+.q-ui.q-overlay-host {
   position: fixed;
   inset: 0;
+  z-index: var(--q-overlay-z, 1000);
   pointer-events: none;
   background: transparent;
 }
@@ -14,6 +15,10 @@
 .q-ui .q-overlay-slot {
   position: fixed;
   pointer-events: none;
+}
+
+.q-ui.q-overlay-slot {
+  background: transparent;
 }
 
 .q-ui .q-overlay-slot > * {

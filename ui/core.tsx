@@ -12,7 +12,6 @@ import {
   initials,
   navCurrentValue,
   resolveButtonType,
-  themeTokens,
   toneClass,
 } from "@zpyoung/quirk-core";
 import type { ButtonVariant, HeadingLevel, Tone } from "@zpyoung/quirk-core";
@@ -24,25 +23,24 @@ export type { ButtonVariant, HeadingLevel, Tone };
 type ContainerProps = ComponentPropsWithRef<"div">;
 
 export type QuirkProviderProps = ContainerProps & {
+  theme?: "light" | "dark";
   tokens?: Record<string, string>;
 };
 
-// Saved theme tokens apply inline (mirroring vanilla createQuirkProvider);
-// tokens merge over them and caller style wins last, so local overrides apply.
 export function QuirkProvider({
   className,
   style,
+  theme,
   tokens,
   ...props
 }: QuirkProviderProps) {
-  const mergedStyle = {
-    ...themeTokens,
-    ...(tokens ?? {}),
-    ...(style ?? {}),
-  } as CSSProperties;
+  const mergedStyle = tokens
+    ? ({ ...tokens, ...style } as CSSProperties)
+    : style;
   return (
     <div
       {...props}
+      {...(theme === undefined ? {} : { "data-theme": theme })}
       data-q-react=""
       data-q-component="QuirkProvider"
       data-q-part="root"

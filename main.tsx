@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowRight,
@@ -34,7 +34,8 @@ import "@fontsource/ibm-plex-mono/latin-400.css";
 import "@fontsource/lora/latin-400.css";
 import "@fontsource/lora/latin-700.css";
 import "./main.css";
-import { colors, fonts, presets, tokens, type Style } from "./styles";
+import { colors, fonts, inMode, presets, tokens, type Style } from "./styles";
+import { isDarkTopic } from "./catalog";
 import Preview, { useDemo, type Scene } from "./Preview";
 import Components, { initialGallery } from "./Components";
 import StyleTest, { SampleView } from "./StyleTest";
@@ -44,6 +45,7 @@ import {
   canUndo,
   continueNew,
   migrateSession,
+  remainingDark,
   remainingNew,
   results,
   sessionKey,
@@ -87,6 +89,7 @@ function group<T extends string | number | boolean>(
   );
 }
 const key = "quirk.playground.v1";
+const appearanceKey = "quirk.playground.appearance";
 function initial(): { pair: Style[]; saved: Style[] } {
   return (
     JSON.parse(localStorage.getItem(key) ?? "null") ?? {
@@ -104,9 +107,12 @@ function savedSession(): Session | null {
     return null;
   }
 }
-function compositionsStyle(): Style {
+const { tokens: canonicalTokens, ...canonicalProfile } = theme;
+const canonicalStyle = canonicalProfile as unknown as Style;
+
+function savedStyle(): Style {
   const saved = savedSession();
-  return saved ? results(saved).style : (theme as unknown as Style);
+  return saved ? results(saved).style : canonicalStyle;
 }
 function compositionNameFromHash(hash: string): string | null {
   const parts = hash.replace(/^#\/?/, "").split("/").filter(Boolean);
@@ -128,6 +134,18 @@ function App() {
   const [data, setData] = useState(initial);
   const { pair, saved } = data;
   useEffect(() => localStorage.setItem(key, JSON.stringify(data)), [data]);
+  const [dark, setDark] = useState(
+    () => localStorage.getItem(appearanceKey) === "dark",
+  );
+  function toggleAppearance() {
+    const next = !dark;
+    setDark(next);
+    localStorage.setItem(appearanceKey, next ? "dark" : "light");
+    setData((current) => ({
+      ...current,
+      pair: current.pair.map((s) => inMode(s, next)),
+    }));
+  }
   const [compare, setCompare] = useState(false);
   const [compositionName, setCompositionName] = useState(() =>
     compositionNameFromHash(location.hash),
@@ -136,7 +154,7 @@ function App() {
   const lastLibraryHash = useRef(
     isLibraryHash(location.hash) ? location.hash : "#library",
   );
-  const [studioStyle, setStudioStyle] = useState(() => compositionsStyle());
+  const [profileStyle, setProfileStyle] = useState(savedStyle);
   const [library, setLibrary] = useState(() => compositionName === null);
   const [test, setTest] = useState<Session | null>(null);
   useEffect(() => {
@@ -173,7 +191,7 @@ function App() {
           setLibrary(false);
           setTest(null);
           setCompare(false);
-          setStudioStyle(compositionsStyle());
+          setProfileStyle(savedStyle());
         }
         compositionRef.current = name;
         setCompositionName(name);
@@ -211,7 +229,7 @@ function App() {
     if (!target) return;
     if (isLibraryHash(location.hash)) lastLibraryHash.current = location.hash;
     if (compositionRef.current === null) {
-      setStudioStyle(compositionsStyle());
+      setProfileStyle(savedStyle());
     }
     compositionRef.current = target;
     setCompositionName(target);
@@ -231,6 +249,7 @@ function App() {
     compositionRef.current = null;
     setCompositionName(null);
     setLibrary(mode === "library");
+    if (mode === "library") setProfileStyle(savedStyle());
     if (mode === "test") {
       setCompare(false);
       setTest(savedSession() ?? start(style));
@@ -254,17 +273,33 @@ function App() {
   );
   const remove = (i: number) =>
     setData({ ...data, saved: saved.filter((_, n) => i !== n) });
-  function download(style: Style | typeof theme) {
+  const currentProfile = inMode(profileStyle, dark);
+  const darkPreferences = useMemo(() => {
+    const entries = Object.entries(profileStyle.variants ?? {}).filter(([id]) =>
+      isDarkTopic(id),
+    );
+    return entries.length ? Object.fromEntries(entries) : undefined;
+  }, [profileStyle.variants]);
+  function withDarkPreferences(s: Style): Style {
+    return darkPreferences
+      ? { ...s, variants: { ...darkPreferences, ...s.variants } }
+      : s;
+  }
+  function download(style: Style, libraryExport = false) {
     const a = document.createElement("a");
-    const profile =
-      "tokens" in style ? style : { ...style, tokens: tokens(style) };
+    const profile = {
+      ...style,
+      tokens:
+        libraryExport && !dark && profileStyle === canonicalStyle
+          ? canonicalTokens
+          : tokens(style),
+    };
     a.href =
       "data:application/json;charset=utf-8," +
       encodeURIComponent(JSON.stringify(profile, null, 2));
-    a.download =
-      style === theme
-        ? "quirk-style.json"
-        : `quirk-${style.name.toLowerCase()}.json`;
+    a.download = libraryExport
+      ? "quirk-style.json"
+      : `quirk-${style.name.toLowerCase()}.json`;
     a.click();
   }
   const choose = (i: number) => {
@@ -486,12 +521,14 @@ function App() {
   // test, while All topics above still opens the full list to browse.
   let hasUnfinishedWork = false;
   if (test?.review) {
-    hasUnfinishedWork = test.newOnly?.topics.length
-      ? remainingNew(test).length > 0
-      : [...results(test).tracks.values()].some((t) => t.pair);
+    hasUnfinishedWork = test.newOnly?.dark
+      ? remainingDark(test).length > 0
+      : test.newOnly?.topics.length
+        ? remainingNew(test).length > 0
+        : [...results(test).tracks.values()].some((t) => t.pair);
   }
   return (
-    <div className="app">
+    <div className="app" data-theme={dark ? "dark" : "light"}>
       <header>
         <div className="wordmark">
           <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
@@ -510,6 +547,15 @@ function App() {
             <circle cx="16" cy="16" r="4" fill="white" />
           </svg>
           Quirk UI <span>Playground</span>
+          <button
+            className="icon appearance-toggle"
+            aria-label="Dark mode"
+            aria-pressed={dark}
+            title="Dark mode"
+            onClick={toggleAppearance}
+          >
+            {dark ? <Sun /> : <Moon />}
+          </button>
         </div>
         {group(
           "View",
@@ -584,11 +630,21 @@ function App() {
                 </span>
               </button>
             )}
-            <CopyButton label="Copy setup" text={setup} />
+            <CopyButton
+              label="Copy setup"
+              text={
+                dark
+                  ? setup.replace(
+                      "<QuirkProvider>",
+                      '<QuirkProvider theme="dark">',
+                    )
+                  : setup
+              }
+            />
             <button
               className="btn black"
               aria-label="Export theme"
-              onClick={() => download(theme)}
+              onClick={() => download(currentProfile, true)}
             >
               <Download />
               <span>Export theme</span>
@@ -659,7 +715,7 @@ function App() {
             </button>
             <button
               className="btn black"
-              onClick={() => download(style)}
+              onClick={() => download(withDarkPreferences(style))}
               aria-label="Export style"
             >
               <Download />
@@ -672,19 +728,21 @@ function App() {
         <div className="compositions-shell">
           <Studio
             page={pageByName.get(compositionName) ?? pages[0]}
-            style={studioStyle}
+            style={currentProfile}
             openPage={openComposition}
           />
         </div>
       ) : library ? (
-        <Library />
+        <Library style={currentProfile} />
       ) : test ? (
         <StyleTest
           session={test}
+          dark={dark}
           update={setTest}
           base={style}
           download={download}
           apply={(result) => {
+            setProfileStyle(result);
             replace(result);
             switchMode("single");
           }}
@@ -695,7 +753,7 @@ function App() {
           <div className="workspace">
             <div className="toolbar">
               {narrow ? (
-                <Drawer
+                <Drawer.Root
                   open={open}
                   onOpenChange={(next) => {
                     // A close fired while the Drawer unmounts on resize
@@ -703,17 +761,28 @@ function App() {
                     // or returning to mobile would not restore it.
                     if (next || narrowRef.current) setOpen(next);
                   }}
-                  trigger={
-                    <>
-                      <PanelLeft />
-                      <span className="sr-only">Open controls</span>
-                    </>
-                  }
-                  title="Style presets"
                   edge="start"
                 >
-                  <div className="controls">{controls}</div>
-                </Drawer>
+                  <Drawer.Trigger>
+                    <PanelLeft />
+                    <span className="sr-only">Open controls</span>
+                  </Drawer.Trigger>
+                  <Drawer.Backdrop className="playground-backdrop" />
+                  <Drawer.Positioner>
+                    <Drawer.Content
+                      className="q-ui playground-drawer"
+                      data-theme={dark ? "dark" : "light"}
+                    >
+                      <Drawer.Header>
+                        <Drawer.Title>Style presets</Drawer.Title>
+                        <Drawer.Close />
+                      </Drawer.Header>
+                      <Drawer.Body>
+                        <div className="controls">{controls}</div>
+                      </Drawer.Body>
+                    </Drawer.Content>
+                  </Drawer.Positioner>
+                </Drawer.Root>
               ) : (
                 !open && (
                   <button
@@ -778,8 +847,10 @@ function App() {
               </button>
             </div>
             <div className={"canvas" + (compare ? " compare" : "")}>
-              {pair.map((s, i) =>
-                compare || i === active ? (
+              {pair.map((entry, i) => {
+                if (!compare && i !== active) return null;
+                const s = withDarkPreferences(entry);
+                return (
                   <article key={i} className={mobile ? "mobile" : ""}>
                     {compare && (
                       <button
@@ -809,8 +880,8 @@ function App() {
                       )}
                     </div>
                   </article>
-                ) : null,
-              )}
+                );
+              })}
             </div>
           </div>
         </main>

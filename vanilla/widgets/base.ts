@@ -6,7 +6,6 @@ import {
   navCurrentValue,
   resolveButtonType,
   resolveTone,
-  themeTokens,
   type ButtonType,
   type ButtonVariant,
   type HeadingLevel,
@@ -133,11 +132,11 @@ function applyStyle(el: HTMLElement, style: StyleValue | undefined): void {
 function applyAttrsFor(
   el: HTMLElement,
   opts: CommonOptions,
-  extraSkip: ReadonlySet<string>,
+  extraSkip?: ReadonlySet<string>,
 ): void {
   const values: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(opts)) {
-    if (HANDLED_KEYS.has(key) || extraSkip.has(key)) continue;
+    if (HANDLED_KEYS.has(key) || extraSkip?.has(key)) continue;
     if (/^on[A-Z]/.test(key)) continue;
     values[key] = value;
   }
@@ -307,6 +306,7 @@ function containerContent(
 }
 
 export interface QuirkProviderOptions extends CommonOptions {
+  theme?: "light" | "dark";
   tokens?: Record<string, string | number>;
 }
 export interface StackOptions extends CommonOptions {}
@@ -365,22 +365,22 @@ export function createQuirkProvider(
   const host = elementHost(el);
   const classState: ClassState = { extra: null };
   const managed = new Set(["q-ui"]);
-  const prevStyles = new Map<string, string>();
-  for (const key of Object.keys(themeTokens))
-    prevStyles.set(key, el.style.getPropertyValue(key));
+  const initialTheme = el.getAttribute("data-theme");
+  const initialStyle = el.getAttribute("style");
   const handle = mount(el, options, !element, (ctx) => {
     host.ensureTag("div");
-    ctx.onDestroy(() => {
-      host.cleanup();
-      const cur = host.current;
-      for (const [key, value] of prevStyles) {
-        if (value) cur.style.setProperty(key, value);
-        else cur.style.removeProperty(key);
-      }
-    });
+    ctx.onDestroy(host.cleanup);
     const attached = new Set<string>();
+    let stylesApplied = false;
+    let themeApplied = false;
     const render = () => {
-      const opts = ctx.options;
+      const {
+        theme,
+        "data-theme": dataTheme,
+        style,
+        tokens,
+        ...opts
+      } = ctx.options;
       const cur = host.current;
       cur.className = computedClass(
         classState,
@@ -389,19 +389,20 @@ export function createQuirkProvider(
         ["q-ui"],
         opts,
       );
-      applyAttrsFor(cur, opts, new Set());
-      const tokens: Record<string, string> = { ...themeTokens };
-      if (opts.tokens && typeof opts.tokens === "object") {
-        for (const [k, v] of Object.entries(opts.tokens))
-          if (v != null) tokens[k] = String(v);
-      }
-      if (opts.style && typeof opts.style === "object") {
-        for (const [k, v] of Object.entries(opts.style)) {
-          if (k.startsWith("--") && v != null) tokens[k] = String(v);
-        }
-      }
-      if (typeof opts.style === "string") applyStyle(cur, opts.style);
-      for (const [k, v] of Object.entries(tokens)) cur.style.setProperty(k, v);
+      if (stylesApplied) attrs(cur, { style: initialStyle });
+      stylesApplied = style != null || tokens != null;
+      if (tokens) applyStyle(cur, tokens);
+      if (typeof style === "string") cur.style.cssText += style;
+      else applyStyle(cur, style);
+
+      const selectedTheme = theme ?? dataTheme;
+      if (selectedTheme !== undefined || themeApplied)
+        attrs(cur, {
+          "data-theme":
+            selectedTheme === undefined ? initialTheme : selectedTheme,
+        });
+      themeApplied = selectedTheme !== undefined;
+      applyAttrsFor(cur, opts);
       setRoot(cur, "QuirkProvider");
       containerContent(cur, host.snapshot, opts.children);
       attachHandlers(ctx, host, attached, false);

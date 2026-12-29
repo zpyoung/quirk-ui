@@ -147,7 +147,7 @@
 }
 
 .qp-tm-row--selected {
-  background: var(--tint, #eef6f4);
+  background: var(--selection, var(--tint));
   box-shadow: inset 3px 0 0 var(--accent, #0f766e);
 }
 
@@ -284,7 +284,7 @@
 }
 
 .qp-tm-card--selected {
-  background: var(--tint, #eef6f4);
+  background: var(--selection, var(--tint));
   outline: 2px solid var(--accent, #0f766e);
   outline-offset: 1px;
 }
