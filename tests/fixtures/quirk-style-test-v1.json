@@ -1,0 +1,591 @@
+{
+  "base": {
+    "name": "Soft",
+    "font": "Manrope",
+    "accent": "#ba377b",
+    "radius": 24,
+    "density": 2,
+    "depth": 1,
+    "dark": false,
+    "tone": 3
+  },
+  "active": "edgeStyle",
+  "votes": [
+    {
+      "topic": "style",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "style",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "style",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "style",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "style",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "style",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "style",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "style",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "style",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "dark",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "tone",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "tone",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "tone",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "tone",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "tone",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "tone",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "tone",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "accent",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "accent",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "accent",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "accent",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "accent",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "accent",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "accent",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "accent",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "accent",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "accent",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "accent",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "accent",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "iconWeight",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "iconWeight",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "font",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "font",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "font",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "font",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "font",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "font",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "headingCase",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "headingCase",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "tracking",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "tracking",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "bodySize",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "bodySize",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "bodySize",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "leading",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "leading",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "density",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "density",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "divider",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "divider",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "depth",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "depth",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "radius",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "radius",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "radius",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "radius",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "radius",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "buttonStyle",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "buttonStyle",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "buttonIcon",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "buttonIcon",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "buttonSize",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "buttonSize",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "buttonSize",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "buttonRadius",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "buttonRadius",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "buttonRadius",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "buttonRadius",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "buttonRadius",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "field",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "field",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "labelPosition",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "labelPosition",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "tabs",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "tabs",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "switchShape",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "switchShape",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "badge",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "badge",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "badge",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "alert",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "alert",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "navigation",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "navigation",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "navActive",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "navActive",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "inboxLayout",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "unread",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "unread",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "avatar",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "avatar",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "chartKind",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "chartKind",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "chartKind",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "chartGrid",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "chartGrid",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "metricLayout",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "metricLayout",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "delta",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "delta",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "tableStyle",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "tableStyle",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "layout",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "connectors",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "connectors",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "grid",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "grid",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "nodeShape",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "nodeShape",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "nodeColor",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "nodeColor",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "ports",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "ports",
+      "pick": 1,
+      "retest": false
+    },
+    {
+      "topic": "edgeStyle",
+      "pick": 0,
+      "retest": false
+    },
+    {
+      "topic": "edgeStyle",
+      "pick": 1,
+      "retest": false
+    }
+  ],
+  "review": true
+}

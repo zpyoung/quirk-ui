@@ -21,7 +21,7 @@ import type { Study } from "../lab/types";
 
 const SESSION_KEY = "quirk.style-test.v1";
 const seedText = readFileSync(
-  new URL("../quirk-style-test.json", import.meta.url),
+  new URL("./fixtures/quirk-style-test-v1.json", import.meta.url),
   "utf8",
 );
 type SeedVote = { topic: string; pick: number | string; retest?: boolean };

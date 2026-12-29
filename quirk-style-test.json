@@ -1,4 +1,6 @@
 {
+  "version": 2,
+  "catalogVersion": 3,
   "base": {
     "name": "Soft",
     "font": "Manrope",
@@ -9,583 +11,1688 @@
     "dark": false,
     "tone": 3
   },
-  "active": "edgeStyle",
+  "active": "composition:release-dashboard",
   "votes": [
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "style",
+      "topicId": "style",
       "pick": 0,
+      "optionId": "Studio",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "style",
+      "topicId": "style",
       "pick": 1,
+      "optionId": "Studio",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "style",
+      "topicId": "style",
       "pick": 0,
+      "optionId": "Studio",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "style",
+      "topicId": "style",
       "pick": 0,
+      "optionId": "Mono",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "style",
+      "topicId": "style",
       "pick": 0,
+      "optionId": "Mono",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "style",
+      "topicId": "style",
       "pick": 1,
+      "optionId": "Mono",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "style",
+      "topicId": "style",
       "pick": 0,
+      "optionId": "Mono",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "style",
+      "topicId": "style",
       "pick": 1,
+      "optionId": "Mono",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "style",
+      "topicId": "style",
       "pick": 0,
+      "optionId": "Mono",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "dark",
+      "topicId": "dark",
       "pick": 0,
+      "optionId": "false",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "tone",
+      "topicId": "tone",
       "pick": 0,
+      "optionId": "0",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "tone",
+      "topicId": "tone",
       "pick": 0,
+      "optionId": "2",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "tone",
+      "topicId": "tone",
       "pick": 1,
+      "optionId": "3",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "tone",
+      "topicId": "tone",
       "pick": 1,
+      "optionId": "3",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "tone",
+      "topicId": "tone",
       "pick": 0,
+      "optionId": "3",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "tone",
+      "topicId": "tone",
       "pick": 1,
+      "optionId": "3",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "tone",
+      "topicId": "tone",
       "pick": 0,
+      "optionId": "3",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "accent",
+      "topicId": "accent",
       "pick": 1,
+      "optionId": "5055ed",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "accent",
+      "topicId": "accent",
       "pick": 0,
+      "optionId": "2563eb",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "accent",
+      "topicId": "accent",
       "pick": 1,
+      "optionId": "008363",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "accent",
+      "topicId": "accent",
       "pick": 1,
+      "optionId": "008363",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "accent",
+      "topicId": "accent",
       "pick": 1,
+      "optionId": "c22e75",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "accent",
+      "topicId": "accent",
       "pick": 1,
+      "optionId": "c22e75",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "accent",
+      "topicId": "accent",
       "pick": 1,
+      "optionId": "087e99",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "accent",
+      "topicId": "accent",
       "pick": 1,
+      "optionId": "087e99",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "accent",
+      "topicId": "accent",
       "pick": 0,
+      "optionId": "087e99",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "accent",
+      "topicId": "accent",
       "pick": 1,
+      "optionId": "087e99",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "accent",
+      "topicId": "accent",
       "pick": 0,
+      "optionId": "087e99",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "accent",
+      "topicId": "accent",
       "pick": 1,
+      "optionId": "087e99",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "iconWeight",
+      "topicId": "iconWeight",
       "pick": 1,
+      "optionId": "2",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "iconWeight",
+      "topicId": "iconWeight",
       "pick": 1,
+      "optionId": "2",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "font",
+      "topicId": "font",
       "pick": 0,
+      "optionId": "Inter",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "font",
+      "topicId": "font",
       "pick": 1,
+      "optionId": "Inter",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "font",
+      "topicId": "font",
       "pick": 0,
+      "optionId": "Inter",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "font",
+      "topicId": "font",
       "pick": 1,
+      "optionId": "Inter",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "font",
+      "topicId": "font",
       "pick": 0,
+      "optionId": "Inter",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "font",
+      "topicId": "font",
       "pick": 1,
+      "optionId": "Inter",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "headingCase",
+      "topicId": "headingCase",
       "pick": 0,
+      "optionId": "none",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "headingCase",
+      "topicId": "headingCase",
       "pick": 1,
+      "optionId": "none",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "tracking",
+      "topicId": "tracking",
       "pick": 0,
+      "optionId": "0-055",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "tracking",
+      "topicId": "tracking",
       "pick": 1,
+      "optionId": "0-055",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "bodySize",
+      "topicId": "bodySize",
       "pick": 1,
+      "optionId": "16",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "bodySize",
+      "topicId": "bodySize",
       "pick": 1,
+      "optionId": "16",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "bodySize",
+      "topicId": "bodySize",
       "pick": 0,
+      "optionId": "16",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "leading",
+      "topicId": "leading",
       "pick": 1,
+      "optionId": "1-55",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "leading",
+      "topicId": "leading",
       "pick": 1,
+      "optionId": "1-55",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "density",
+      "topicId": "density",
       "pick": 0,
+      "optionId": "0",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "density",
+      "topicId": "density",
       "pick": 1,
+      "optionId": "0",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "divider",
+      "topicId": "divider",
       "pick": 0,
+      "optionId": "faint",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "divider",
+      "topicId": "divider",
       "pick": 0,
+      "optionId": "strong",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "depth",
+      "topicId": "depth",
       "pick": 1,
+      "optionId": "1",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "depth",
+      "topicId": "depth",
       "pick": 0,
+      "optionId": "2",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "radius",
+      "topicId": "radius",
       "pick": 1,
+      "optionId": "18px",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "radius",
+      "topicId": "radius",
       "pick": 1,
+      "optionId": "15px",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "radius",
+      "topicId": "radius",
       "pick": 0,
+      "optionId": "13px",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "radius",
+      "topicId": "radius",
       "pick": 1,
+      "optionId": "12px",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "radius",
+      "topicId": "radius",
       "pick": 0,
+      "optionId": "12px",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "buttonStyle",
+      "topicId": "buttonStyle",
       "pick": 0,
+      "optionId": "solid",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "buttonStyle",
+      "topicId": "buttonStyle",
       "pick": 1,
+      "optionId": "solid",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "buttonIcon",
+      "topicId": "buttonIcon",
       "pick": 0,
+      "optionId": "start",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "buttonIcon",
+      "topicId": "buttonIcon",
       "pick": 1,
+      "optionId": "start",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "buttonSize",
+      "topicId": "buttonSize",
       "pick": 0,
+      "optionId": "32",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "buttonSize",
+      "topicId": "buttonSize",
       "pick": 1,
+      "optionId": "32",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "buttonSize",
+      "topicId": "buttonSize",
       "pick": 0,
+      "optionId": "32",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "buttonRadius",
+      "topicId": "buttonRadius",
       "pick": 1,
+      "optionId": "15px",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "buttonRadius",
+      "topicId": "buttonRadius",
       "pick": 1,
+      "optionId": "12px",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "buttonRadius",
+      "topicId": "buttonRadius",
       "pick": 0,
+      "optionId": "11px",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "buttonRadius",
+      "topicId": "buttonRadius",
       "pick": 1,
+      "optionId": "10px",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "buttonRadius",
+      "topicId": "buttonRadius",
       "pick": 0,
+      "optionId": "10px",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "field",
+      "topicId": "field",
       "pick": 1,
+      "optionId": "filled",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "field",
+      "topicId": "field",
       "pick": 1,
+      "optionId": "filled",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "labelPosition",
+      "topicId": "labelPosition",
       "pick": 0,
+      "optionId": "above",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "labelPosition",
+      "topicId": "labelPosition",
       "pick": 0,
+      "optionId": "inside",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "tabs",
+      "topicId": "tabs",
       "pick": 0,
+      "optionId": "segment",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "tabs",
+      "topicId": "tabs",
       "pick": 1,
+      "optionId": "segment",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "switchShape",
+      "topicId": "switchShape",
       "pick": 0,
+      "optionId": "round",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "switchShape",
+      "topicId": "switchShape",
       "pick": 1,
+      "optionId": "round",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "badge",
+      "topicId": "badge",
       "pick": 1,
+      "optionId": "solid",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "badge",
+      "topicId": "badge",
       "pick": 1,
+      "optionId": "solid",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "badge",
+      "topicId": "badge",
       "pick": 0,
+      "optionId": "solid",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "alert",
+      "topicId": "alert",
       "pick": 1,
+      "optionId": "stripe",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "alert",
+      "topicId": "alert",
       "pick": 1,
+      "optionId": "stripe",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "navigation",
+      "topicId": "navigation",
       "pick": 0,
+      "optionId": "side",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "navigation",
+      "topicId": "navigation",
       "pick": 1,
+      "optionId": "side",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "navActive",
+      "topicId": "navActive",
       "pick": 0,
+      "optionId": "tint",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "navActive",
+      "topicId": "navActive",
       "pick": 1,
+      "optionId": "tint",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "inboxLayout",
+      "topicId": "inboxLayout",
       "pick": 0,
+      "optionId": "rows",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "unread",
+      "topicId": "unread",
       "pick": 0,
+      "optionId": "dot",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "unread",
+      "topicId": "unread",
       "pick": 0,
+      "optionId": "stripe",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "avatar",
+      "topicId": "avatar",
       "pick": 1,
+      "optionId": "rounded",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "avatar",
+      "topicId": "avatar",
       "pick": 1,
+      "optionId": "rounded",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "chartKind",
+      "topicId": "chartKind",
       "pick": 0,
+      "optionId": "area",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "chartKind",
+      "topicId": "chartKind",
       "pick": 1,
+      "optionId": "area",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "chartKind",
+      "topicId": "chartKind",
       "pick": 0,
+      "optionId": "area",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "chartGrid",
+      "topicId": "chartGrid",
       "pick": 1,
+      "optionId": "both",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "chartGrid",
+      "topicId": "chartGrid",
       "pick": 1,
+      "optionId": "both",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "metricLayout",
+      "topicId": "metricLayout",
       "pick": 0,
+      "optionId": "tiles",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "metricLayout",
+      "topicId": "metricLayout",
       "pick": 1,
+      "optionId": "tiles",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "delta",
+      "topicId": "delta",
       "pick": 0,
+      "optionId": "tint",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "delta",
+      "topicId": "delta",
       "pick": 0,
+      "optionId": "text",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "tableStyle",
+      "topicId": "tableStyle",
       "pick": 0,
+      "optionId": "rules",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "tableStyle",
+      "topicId": "tableStyle",
       "pick": 1,
+      "optionId": "rules",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "layout",
+      "topicId": "layout",
       "pick": 0,
+      "optionId": "vertical",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "connectors",
+      "topicId": "connectors",
       "pick": 1,
+      "optionId": "elbow",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "connectors",
+      "topicId": "connectors",
       "pick": 1,
+      "optionId": "elbow",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "grid",
+      "topicId": "grid",
       "pick": 0,
+      "optionId": "dots",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "grid",
+      "topicId": "grid",
       "pick": 1,
+      "optionId": "dots",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "nodeShape",
+      "topicId": "nodeShape",
       "pick": 0,
+      "optionId": "card",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "nodeShape",
+      "topicId": "nodeShape",
       "pick": 1,
+      "optionId": "card",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "nodeColor",
+      "topicId": "nodeColor",
       "pick": 1,
+      "optionId": "category",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "nodeColor",
+      "topicId": "nodeColor",
       "pick": 1,
+      "optionId": "category",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "ports",
+      "topicId": "ports",
       "pick": 0,
+      "optionId": "all",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "ports",
+      "topicId": "ports",
       "pick": 1,
+      "optionId": "all",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "edgeStyle",
+      "topicId": "edgeStyle",
       "pick": 0,
+      "optionId": "solid",
       "retest": false
     },
     {
+      "version": 2,
+      "catalogVersion": 3,
       "topic": "edgeStyle",
+      "topicId": "edgeStyle",
       "pick": 1,
+      "optionId": "solid",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Box",
+      "topicId": "component:Box",
+      "pick": 0,
+      "optionId": "framed-surface",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Container",
+      "topicId": "component:Container",
+      "pick": 0,
+      "optionId": "edge-to-edge",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Flex",
+      "topicId": "component:Flex",
+      "pick": 0,
+      "optionId": "side-by-side",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Grid",
+      "topicId": "component:Grid",
+      "pick": 1,
+      "optionId": "fixed-three-columns",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Text",
+      "topicId": "component:Text",
+      "pick": 1,
+      "optionId": "full-text",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Separator",
+      "topicId": "component:Separator",
+      "pick": 1,
+      "optionId": "vertical-divider",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Link",
+      "topicId": "component:Link",
+      "pick": 0,
+      "optionId": "plain-underline",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:IconButton",
+      "topicId": "component:IconButton",
+      "pick": 0,
+      "optionId": "filled-primary",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Toggle",
+      "topicId": "component:Toggle",
+      "pick": 1,
+      "optionId": "pressed-filled",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Field",
+      "topicId": "component:Field",
+      "pick": 0,
+      "optionId": "inside-label-filled-box",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Textarea",
+      "topicId": "component:Textarea",
+      "pick": 0,
+      "optionId": "fixed-three-rows",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Checkbox",
+      "topicId": "component:Checkbox",
+      "pick": 1,
+      "optionId": "round-check-in-card",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:RadioGroup",
+      "topicId": "component:RadioGroup",
+      "pick": 0,
+      "optionId": "vertical-list-with-notes",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:NumberInput",
+      "topicId": "component:NumberInput",
+      "pick": 1,
+      "optionId": "plain-centered-field",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Slider",
+      "topicId": "component:Slider",
+      "pick": 0,
+      "optionId": "chunky-slider",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:RangeSlider",
+      "topicId": "component:RangeSlider",
+      "pick": 0,
+      "optionId": "broad-band-slider",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:TagsInput",
+      "topicId": "component:TagsInput",
+      "pick": 1,
+      "optionId": "square-tags-outlined-box",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:FileUpload",
+      "topicId": "component:FileUpload",
+      "pick": 1,
+      "optionId": "tall-drop-zone",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Combobox",
+      "topicId": "component:Combobox",
+      "pick": 0,
+      "optionId": "grouped-roomy",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Select",
+      "topicId": "component:Select",
+      "pick": 1,
+      "optionId": "compact-single-pick",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:DatePicker",
+      "topicId": "component:DatePicker",
+      "pick": 0,
+      "optionId": "round-soft-range-popup",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Calendar",
+      "topicId": "component:Calendar",
+      "pick": 1,
+      "optionId": "framed-square-calendar",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:RichTextEditor",
+      "topicId": "component:RichTextEditor",
+      "pick": 1,
+      "optionId": "compact-boxed-editor",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Breadcrumb",
+      "topicId": "component:Breadcrumb",
+      "pick": 0,
+      "optionId": "compact-chevrons",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Navbar",
+      "topicId": "component:Navbar",
+      "pick": 0,
+      "optionId": "underline-current",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Pagination",
+      "topicId": "component:Pagination",
+      "pick": 0,
+      "optionId": "compact-arrow-pages",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Timeline",
+      "topicId": "component:Timeline",
+      "pick": 1,
+      "optionId": "carded-events",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:TreeView",
+      "topicId": "component:TreeView",
+      "pick": 0,
+      "optionId": "compact-flat-tree",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Splitter",
+      "topicId": "component:Splitter",
+      "pick": 0,
+      "optionId": "side-by-side",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Carousel",
+      "topicId": "component:Carousel",
+      "pick": 0,
+      "optionId": "one-at-a-time",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Tabs",
+      "topicId": "component:Tabs",
+      "pick": 0,
+      "optionId": "segmented-track",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Accordion",
+      "topicId": "component:Accordion",
+      "pick": 1,
+      "optionId": "separate-cards",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Collapsible",
+      "topicId": "component:Collapsible",
+      "pick": 0,
+      "optionId": "tinted-box",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:CommandPalette",
+      "topicId": "component:CommandPalette",
+      "pick": 0,
+      "optionId": "wide-grouped",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Dialog",
+      "topicId": "component:Dialog",
+      "pick": 0,
+      "optionId": "centered-modal",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Drawer",
+      "topicId": "component:Drawer",
+      "pick": 0,
+      "optionId": "right-edge-panel",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Overlay",
+      "topicId": "component:Overlay",
+      "pick": 1,
+      "optionId": "wide-below-center",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Menu",
+      "topicId": "component:Menu",
+      "pick": 0,
+      "optionId": "tight-compact",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Popover",
+      "topicId": "component:Popover",
+      "pick": 1,
+      "optionId": "inline-field",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Tooltip",
+      "topicId": "component:Tooltip",
+      "pick": 0,
+      "optionId": "above-trigger",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Tour",
+      "topicId": "component:Tour",
+      "pick": 0,
+      "optionId": "anchored-below-target",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:EmptyState",
+      "topicId": "component:EmptyState",
+      "pick": 0,
+      "optionId": "centered-panel",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Spinner",
+      "topicId": "component:Spinner",
+      "pick": 1,
+      "optionId": "large-prominent",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Progress",
+      "topicId": "component:Progress",
+      "pick": 1,
+      "optionId": "chunky-stacked",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Skeleton",
+      "topicId": "component:Skeleton",
+      "pick": 0,
+      "optionId": "text-lines",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Status",
+      "topicId": "component:Status",
+      "pick": 0,
+      "optionId": "pill",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Toaster",
+      "topicId": "component:Toaster",
+      "pick": 1,
+      "optionId": "bottom-center-wide",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:LineChart",
+      "topicId": "component:LineChart",
+      "pick": 0,
+      "optionId": "line-straight-dots",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:BarChart",
+      "topicId": "component:BarChart",
+      "pick": 0,
+      "optionId": "bar-wide-square",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:Sparkline",
+      "topicId": "component:Sparkline",
+      "pick": 0,
+      "optionId": "spark-straight-bold",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:BarList",
+      "topicId": "component:BarList",
+      "pick": 0,
+      "optionId": "barlist-descending-full",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:BarSegment",
+      "topicId": "component:BarSegment",
+      "pick": 0,
+      "optionId": "barsegment-list-legend",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:RadarChart",
+      "topicId": "component:RadarChart",
+      "pick": 0,
+      "optionId": "radar-filled-fine-rings",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:ScatterChart",
+      "topicId": "component:ScatterChart",
+      "pick": 0,
+      "optionId": "scatter-hollow-large",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:PieChart",
+      "topicId": "component:PieChart",
+      "pick": 0,
+      "optionId": "pie-touching-side-legend",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "component:DonutChart",
+      "topicId": "component:DonutChart",
+      "pick": 1,
+      "optionId": "donut-thin-ring",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "composition:project-planning",
+      "topicId": "composition:project-planning",
+      "pick": 0,
+      "optionId": "table-first",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "composition:inbox-triage",
+      "topicId": "composition:inbox-triage",
+      "pick": 0,
+      "optionId": "header-bar-list",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "composition:sign-up",
+      "topicId": "composition:sign-up",
+      "pick": 0,
+      "optionId": "form-first",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "composition:analytics-report",
+      "topicId": "composition:analytics-report",
+      "pick": 1,
+      "optionId": "headline-first",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "composition:delivery-status",
+      "topicId": "composition:delivery-status",
+      "pick": 0,
+      "optionId": "lane-first",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "composition:search-filters",
+      "topicId": "composition:search-filters",
+      "pick": 0,
+      "optionId": "sidebar-filters",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "composition:document-review",
+      "topicId": "composition:document-review",
+      "pick": 0,
+      "optionId": "document-first",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 3,
+      "topic": "composition:release-dashboard",
+      "topicId": "composition:release-dashboard",
+      "pick": 0,
+      "optionId": "metrics-first",
       "retest": false
     }
   ],
-  "review": true
+  "review": true,
+  "newOnly": {
+    "topics": [
+      "component:Box",
+      "component:Container",
+      "component:Flex",
+      "component:Grid",
+      "component:Text",
+      "component:Separator",
+      "component:Link",
+      "component:IconButton",
+      "component:Toggle",
+      "component:Field",
+      "component:Textarea",
+      "component:Checkbox",
+      "component:RadioGroup",
+      "component:NumberInput",
+      "component:Slider",
+      "component:RangeSlider",
+      "component:TagsInput",
+      "component:FileUpload",
+      "component:Combobox",
+      "component:Select",
+      "component:DatePicker",
+      "component:Calendar",
+      "component:RichTextEditor",
+      "component:Breadcrumb",
+      "component:Navbar",
+      "component:Pagination",
+      "component:Timeline",
+      "component:TreeView",
+      "component:Splitter",
+      "component:Carousel",
+      "component:Tabs",
+      "component:Accordion",
+      "component:Collapsible",
+      "component:CommandPalette",
+      "component:Dialog",
+      "component:Drawer",
+      "component:Overlay",
+      "component:Menu",
+      "component:Popover",
+      "component:Tooltip",
+      "component:Tour",
+      "component:EmptyState",
+      "component:Spinner",
+      "component:Progress",
+      "component:Skeleton",
+      "component:Status",
+      "component:Toaster",
+      "component:LineChart",
+      "component:BarChart",
+      "component:Sparkline",
+      "component:BarList",
+      "component:BarSegment",
+      "component:RadarChart",
+      "component:ScatterChart",
+      "component:PieChart",
+      "component:DonutChart",
+      "composition:project-planning",
+      "composition:inbox-triage",
+      "composition:sign-up",
+      "composition:analytics-report",
+      "composition:delivery-status",
+      "composition:search-filters",
+      "composition:document-review",
+      "composition:release-dashboard"
+    ],
+    "startVote": 115
+  }
 }

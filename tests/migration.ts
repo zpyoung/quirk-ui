@@ -31,11 +31,12 @@ import {
 import { pairedPropsFor, tokenNames, tokens, type Style } from "../styles";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const fixtures = join(root, "tests", "fixtures");
 const saved = JSON.parse(
-  readFileSync(join(root, "quirk-style-test.json"), "utf8"),
+  readFileSync(join(fixtures, "quirk-style-test-v1.json"), "utf8"),
 ) as Session;
 const expectedSaved = JSON.parse(
-  readFileSync(join(root, "quirk-style.json"), "utf8"),
+  readFileSync(join(fixtures, "quirk-style-v1.json"), "utf8"),
 ) as Style & { tokens: ReturnType<typeof tokens> };
 
 let checks = 0;
@@ -47,6 +48,17 @@ function ok(value: unknown, message?: string) {
   assert.ok(value, message);
   checks++;
 }
+
+// The current profile must include every saved choice, not just the v1 tokens.
+const current = migrateSession(
+  JSON.parse(readFileSync(join(root, "quirk-style-test.json"), "utf8")),
+);
+const { style: currentStyle } = results(current);
+eq(
+  { ...currentStyle, tokens: tokens(currentStyle) },
+  JSON.parse(readFileSync(join(root, "quirk-style.json"), "utf8")),
+  "saved session replays to the exported profile, including study variants",
+);
 
 // --- Replay of the saved v1 session: 115 votes across 41 topics ---
 eq(saved.votes.length, 115, "saved v1 vote count");
@@ -941,5 +953,5 @@ eq(
 eq(pairedPropsFor(style).textField.field, style.field ?? "outline");
 
 console.log(
-  "migration.ts: " + checks + " checks passed (115 votes, 41 topics replayed)",
+  `migration.ts: ${checks} checks passed (${saved.votes.length} legacy votes, ${current.votes.length} current votes replayed)`,
 );
