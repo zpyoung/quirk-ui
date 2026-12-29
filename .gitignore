@@ -1,4 +1,13 @@
 node_modules/
 dist/
 *.tgz
+*.tsbuildinfo
 .playwright-cli/
+test-results/
+playwright-report/
+blob-report/
+pack/
+artifacts/
+core/generated.ts
+ui/generated.ts
+vanilla/generated.ts

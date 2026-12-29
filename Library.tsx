@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   ArrowUpRight,
   BookOpen,
+  Braces,
   ChartNoAxesCombined,
   Check,
   Code2,
@@ -31,7 +32,14 @@ import Feedback from "./examples/Feedback";
 import Messages from "./examples/Messages";
 import Process from "./examples/Process";
 import Actions from "./examples/Actions";
-import "./ui/styles.css";
+import { registry, type ComponentSpec } from "@zpyoung/quirk-core";
+import {
+  generateSnippet,
+  rootTag,
+  snippetTargets,
+  type SnippetTarget,
+} from "./scripts/snippets.mjs";
+import "./ui/dist/styles.css";
 import "./library.css";
 
 const examples = [
@@ -85,6 +93,64 @@ function snippet(id: string) {
   return `${imports}\n${body}\nexport default function App() {\n  return <QuirkProvider><${id} /></QuirkProvider>;\n}`;
 }
 
+type Labels = { [key in SnippetTarget]: string };
+const targetLabels: Labels = {
+  react: "React",
+  vanilla: "Vanilla JS",
+  html: "HTML",
+};
+const codeLabels: Labels = {
+  react: "React · TSX",
+  vanilla: "Vanilla JS · ESM",
+  html: "Static HTML",
+};
+
+function safeSnippet(
+  spec: ComponentSpec | undefined,
+  target: SnippetTarget,
+): string {
+  if (!spec) return "";
+  try {
+    return generateSnippet(spec, target);
+  } catch {
+    return "";
+  }
+}
+
+function dynamicFragmentExample(spec: ComponentSpec) {
+  return [
+    "",
+    "// Dynamic markup: initialize a fragment you created at runtime, then",
+    "// destroy it before removing its nodes so listeners are released once.",
+    "import { destroy, init } from '@zpyoung/quirk-vanilla';",
+    "",
+    "const fragment = document.createElement('div');",
+    `const markup = document.createElement('${rootTag(spec, spec.example)}');`,
+    `markup.dataset.qComponent = '${spec.name}';`,
+    "markup.dataset.qPart = 'root';",
+    "markup.dataset.qOptions = JSON.stringify(options);",
+    "fragment.append(markup);",
+    "const host = document.querySelector('#root');",
+    "if (!host) throw new Error('Quirk UI example: missing #root element');",
+    "host.append(fragment);",
+    "init(fragment);",
+    "// Later, when the fragment is no longer needed:",
+    "destroy(fragment);",
+    "fragment.remove();",
+    "handle.destroy();",
+    "",
+  ].join("\n");
+}
+
+const tabsSpec =
+  registry.find((item) => item.name === "Tabs") ??
+  registry.find((item) => item.name === "Button") ??
+  registry[0];
+const reactSetup = safeSnippet(tabsSpec, "react") || setup;
+const vanillaSetup = tabsSpec
+  ? safeSnippet(tabsSpec, "vanilla") + dynamicFragmentExample(tabsSpec)
+  : "";
+const htmlSetup = safeSnippet(tabsSpec, "html");
 export function CopyButton({ text, label }: { text: string; label: string }) {
   const [copied, setCopied] = useState(false);
   useEffect(() => {
@@ -108,12 +174,18 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
     </button>
   );
 }
-function Code({ text }: { text: string }) {
+function Code({
+  text,
+  label = "React · TSX",
+}: {
+  text: string;
+  label?: string;
+}) {
   return (
     <div className="lib-code">
       <div>
         <span>
-          <Code2 /> React · TSX
+          <Code2 /> {label}
         </span>
         <CopyButton label="Copy code" text={text} />
       </div>
@@ -121,6 +193,189 @@ function Code({ text }: { text: string }) {
         <code>{text}</code>
       </pre>
     </div>
+  );
+}
+
+function TargetSelector({
+  target,
+  onTarget,
+  available,
+}: {
+  target: SnippetTarget;
+  onTarget: (t: SnippetTarget) => void;
+  available?: readonly SnippetTarget[];
+}) {
+  return (
+    <div
+      className="lib-targets"
+      role="group"
+      aria-label="Implementation target"
+    >
+      {snippetTargets.map((t) => (
+        <button
+          key={t}
+          type="button"
+          className="btn"
+          aria-pressed={target === t}
+          disabled={available !== undefined && !available.includes(t)}
+          onClick={() => onTarget(t)}
+        >
+          {targetLabels[t]}
+        </button>
+      ))}
+    </div>
+  );
+}
+function ChipList({
+  items,
+  empty,
+}: {
+  items: readonly string[];
+  empty: string;
+}) {
+  if (items.length === 0) return <p className="lib-empty">{empty}</p>;
+  return (
+    <div className="lib-chips">
+      {items.map((item) => (
+        <code className="lib-chip" key={item}>
+          {item}
+        </code>
+      ))}
+    </div>
+  );
+}
+
+function SpecRows({ rows }: { rows: readonly (readonly [string, string])[] }) {
+  if (rows.length === 0) return <p className="lib-empty">None documented.</p>;
+  return (
+    <div>
+      {rows.map(([name, detail]) => (
+        <div className="lib-spec-row" key={name}>
+          <code>{name}</code>
+          <span>{detail}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function SpecCard({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <Card>
+      <Heading level={3}>{title}</Heading>
+      {children}
+    </Card>
+  );
+}
+function ComponentPage({
+  spec,
+  target,
+  onTarget,
+}: {
+  spec: ComponentSpec;
+  target: SnippetTarget;
+  onTarget: (t: SnippetTarget) => void;
+}) {
+  let code = "";
+  let error = "";
+  try {
+    code = generateSnippet(spec, target);
+  } catch (caught) {
+    error = caught instanceof Error ? caught.message : String(caught);
+  }
+  const previewSrc = `/tests/fixture.html?target=${target}&name=${encodeURIComponent(spec.name)}`;
+  const propRows = Object.entries(spec.props).map(
+    ([name, detail]) =>
+      [
+        name,
+        name in spec.defaults
+          ? `${detail} (default: ${JSON.stringify(spec.defaults[name])})`
+          : String(detail),
+      ] as const,
+  );
+  const eventRows = Object.entries(spec.events).map(
+    ([name, detail]) => [name, String(detail)] as const,
+  );
+  const lifecycle =
+    target === "react"
+      ? "Unmounting the component removes its listeners and owned nodes; React cleanup is automatic, so there is nothing to destroy by hand."
+      : target === "vanilla"
+        ? "Call handle.destroy() before removing the element. Destroying releases listeners and restores any element you passed in."
+        : "Call destroy(root) from quirk.js before removing the markup, then remove the nodes from the document.";
+  return (
+    <Stack>
+      <Card>
+        <Heading>{spec.name}</Heading>
+        <p>{spec.description}</p>
+        <TargetSelector
+          target={target}
+          onTarget={onTarget}
+          available={spec.targets}
+        />
+      </Card>
+      <div className="lib-split">
+        <Stack>
+          <Card>
+            <Heading level={3}>Isolated {targetLabels[target]} preview</Heading>
+            <iframe
+              key={previewSrc}
+              className="lib-frame"
+              title={`${spec.name} ${targetLabels[target]} preview`}
+              src={previewSrc}
+              sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+            />
+            <p className="lib-empty">
+              Rendered on its own by tests/fixture.html from the same registry
+              example data.
+            </p>
+          </Card>
+        </Stack>
+        <Stack>
+          {error ? (
+            <Card>
+              <Heading level={3}>No {targetLabels[target]} snippet</Heading>
+              <p>{error}</p>
+            </Card>
+          ) : (
+            <Code text={code} label={codeLabels[target]} />
+          )}
+        </Stack>
+      </div>
+      <div className="lib-spec-grid">
+        <SpecCard title="Props and options">
+          <SpecRows rows={propRows} />
+        </SpecCard>
+        <SpecCard title="Events">
+          <SpecRows rows={eventRows} />
+        </SpecCard>
+        <SpecCard title="Methods">
+          <ChipList items={spec.methods} empty="No imperative methods." />
+        </SpecCard>
+        <SpecCard title="Required parts">
+          <ChipList items={spec.parts} empty="No parts documented." />
+        </SpecCard>
+        <SpecCard title="Slots and states">
+          <ChipList
+            items={[...spec.slots, ...spec.states]}
+            empty="No slots or states."
+          />
+        </SpecCard>
+        <SpecCard title="Accessibility">
+          <p>{spec.accessibility}</p>
+        </SpecCard>
+        <SpecCard title="Form behavior">
+          <p>{spec.form}</p>
+        </SpecCard>
+        <SpecCard title="Style preferences and tokens">
+          <ChipList items={spec.preferences} empty="No style preferences." />
+          <ChipList items={spec.tokens} empty="No tokens." />
+        </SpecCard>
+        <SpecCard title="Lifecycle">
+          <p>{lifecycle}</p>
+          <p className="lib-empty">Targets: {spec.targets.join(", ")}</p>
+        </SpecCard>
+      </div>
+    </Stack>
   );
 }
 function Tokens() {
@@ -151,46 +406,138 @@ function Tokens() {
     </Stack>
   );
 }
-function GettingStarted() {
+function GettingStarted({
+  target,
+  onTarget,
+}: {
+  target: SnippetTarget;
+  onTarget: (t: SnippetTarget) => void;
+}) {
+  const text =
+    target === "react"
+      ? reactSetup
+      : target === "vanilla"
+        ? vanillaSetup
+        : htmlSetup;
   return (
     <div className="lib-split">
-      <Card>
-        <Heading>Use Quirk UI in a React 19 app</Heading>
-        <p>
-          Run <code>pnpm pack</code> in the Quirk UI repository. Install the
-          resulting package in your app with{" "}
-          <code>pnpm add ./zpyoung-quirk-ui-0.1.0.tgz lucide-react</code>,
-          adjusting the path to the archive.
-        </p>
-        <p>
-          Import the stylesheet once and wrap your interface in{" "}
-          <code>QuirkProvider</code>. The provider applies the saved theme
-          without changing the rest of the page.
-        </p>
-        <Heading level={3}>Building with an agent</Heading>
-        <p>
-          Use Stack and Inline for spacing, Card for grouped content, and one
-          primary Button per action group. Use the theme variables instead of
-          hardcoded colors, corners or shadows.
-        </p>
-      </Card>
-      <Code text={setup} />
+      <Stack>
+        <Card>
+          <Heading>Choose an implementation</Heading>
+          <TargetSelector target={target} onTarget={onTarget} />
+          {target === "react" && (
+            <p>
+              Run <code>pnpm pack:local</code> in the Quirk UI repository, then
+              install the core, css and ui tarballs together (ui depends on
+              core) with the React 19 peers and app tooling:
+              <code>
+                pnpm add ./artifacts/zpyoung-quirk-core-0.2.0.tgz
+                ./artifacts/zpyoung-quirk-css-0.2.0.tgz
+                ./artifacts/zpyoung-quirk-ui-0.2.0.tgz react@^19 react-dom@^19
+              </code>
+              <code>
+                pnpm add -D vite typescript @types/react @types/react-dom
+              </code>
+              . Import the stylesheet once and wrap your interface in{" "}
+              <code>QuirkProvider</code>.
+            </p>
+          )}
+          {target === "vanilla" && (
+            <p>
+              Run <code>pnpm pack:local</code> in the Quirk UI repository, then
+              install the core, css and vanilla tarballs together:
+              <code>
+                pnpm add ./artifacts/zpyoung-quirk-core-0.2.0.tgz
+                ./artifacts/zpyoung-quirk-css-0.2.0.tgz
+                ./artifacts/zpyoung-quirk-vanilla-0.2.0.tgz
+              </code>
+              <code>pnpm add -D vite typescript</code> if you bundle or
+              type-check the module. Import factories such as the one below from{" "}
+              <code>@zpyoung/quirk-vanilla</code> and its
+              <code>quirk.css</code> once. No React runtime is involved.
+            </p>
+          )}
+          {target === "html" && (
+            <p>
+              Run <code>pnpm pack:local</code> (or <code>pnpm build:ui</code>)
+              in the Quirk UI repository, then copy the contents of{" "}
+              <code>vanilla/dist</code> (<code>quirk.css</code>,
+              <code>quirk.js</code>, <code>chunks/</code> and{" "}
+              <code>fonts/</code>) next to the page and serve the directory with
+              any static file server. The bundle auto-initializes
+              <code>[data-q-component]</code> markup on load.
+            </p>
+          )}
+          <p className="lib-empty">
+            All three versions render the same registry example data, so
+            switching targets keeps the example (and the theme) unchanged.
+          </p>
+        </Card>
+        <Card>
+          <Heading level={3}>Building with an agent</Heading>
+          <p>
+            Use Stack and Inline for spacing, Card for grouped content, and one
+            primary Button per action group. Use the theme variables instead of
+            hardcoded colors, corners or shadows.
+          </p>
+        </Card>
+      </Stack>
+      <Code text={text} label={codeLabels[target]} />
     </div>
   );
 }
+type Route = { page: string; componentName?: string; target?: SnippetTarget };
 
-function currentPage() {
-  return location.hash.split("/")[1] ?? "overview";
+function asTarget(value: string | undefined): SnippetTarget | undefined {
+  return value === "react" || value === "vanilla" || value === "html"
+    ? value
+    : undefined;
 }
+
+function parseRoute(): Route {
+  const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
+  if (parts[1] === "component") {
+    return {
+      page: "component",
+      componentName: parts[2],
+      target: asTarget(parts[3]),
+    };
+  }
+  return { page: parts[1] ?? "overview", target: asTarget(parts[2]) };
+}
+
 export default function Library() {
-  const [page, setPage] = useState(currentPage);
+  const [route, setRoute] = useState<Route>(parseRoute);
   useEffect(() => {
-    const sync = () => setPage(currentPage());
+    const sync = () =>
+      setRoute((prev) => {
+        const next = parseRoute();
+        return { ...next, target: next.target ?? prev.target };
+      });
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
   }, []);
-  const example = examples.find((item) => item.id === page);
-  const current = pages.find((item) => item.id === page) ?? pages[0];
+  const target: SnippetTarget = route.target ?? "react";
+  const goTarget = (next: SnippetTarget) => {
+    setRoute((prev) => ({ ...prev, target: next }));
+    const hash =
+      route.page === "component" && route.componentName
+        ? `#library/component/${route.componentName}/${next}`
+        : `#library/${route.page}/${next}`;
+    history.replaceState(null, "", hash);
+  };
+  const spec =
+    route.page === "component"
+      ? registry.find((item) => item.name === route.componentName)
+      : undefined;
+  const example = examples.find((item) => item.id === route.page);
+  const current = pages.find((item) => item.id === route.page) ?? pages[0];
+  const heading =
+    route.page === "component"
+      ? (spec?.name ?? route.componentName ?? "Component")
+      : current.id === "overview"
+        ? "Component library"
+        : current.name;
   return (
     <QuirkProvider className="lib">
       <Sidebar label="Library sections" className="lib-nav">
@@ -203,37 +550,62 @@ export default function Library() {
             )}
             <NavItem
               href={`#library/${id}`}
-              aria-current={current.id === id ? "page" : undefined}
+              aria-current={route.page === id ? "page" : undefined}
               icon={<Icon />}
             >
               {name}
             </NavItem>
           </div>
         ))}
+        <div className="lib-kicker">Registry</div>
+        {registry.map((item) => (
+          <NavItem
+            key={item.name}
+            href={`#library/component/${item.name}/${target}`}
+            aria-current={
+              route.page === "component" && route.componentName === item.name
+                ? "page"
+                : undefined
+            }
+            icon={<Braces />}
+          >
+            {item.name}
+          </NavItem>
+        ))}
       </Sidebar>
-      <div className="lib-scroll" key={current.id}>
+      <div
+        className="lib-scroll"
+        key={route.page + "/" + (route.componentName ?? "")}
+      >
         <div className="lib-content">
           <div className="lib-title">
             <Inline>
-              <Heading level={1}>
-                {current.id === "overview" ? "Component library" : current.name}
-              </Heading>
-              <Badge tone="info">v0.1.0</Badge>
+              <Heading level={1}>{heading}</Heading>
+              <Badge tone="info">v0.2.0</Badge>
             </Inline>
-            {current.id === "overview" && (
+            {route.page === "overview" && (
               <a href="#library/setup">
                 Getting started <ArrowUpRight />
               </a>
             )}
           </div>
-          {example ? (
+          {route.page === "component" ? (
+            spec ? (
+              <ComponentPage spec={spec} target={target} onTarget={goTarget} />
+            ) : (
+              <Card>
+                <Heading>Unknown component</Heading>
+                <p>No registry entry named {route.componentName ?? ""}.</p>
+              </Card>
+            )
+          ) : example ? (
             <div className="lib-split">
               <example.Demo />
               <Code text={snippet(example.id)} />
             </div>
-          ) : current.id === "setup" ? (
-            <GettingStarted />
-          ) : current.id === "theme" ? (
+          ) : route.page === "setup" ? (
+            <GettingStarted target={target} onTarget={goTarget} />
+          ) : route.page === "theme" ? (
             <Tokens />
           ) : (
             <div className="lib-overview">

@@ -271,3 +271,57 @@ export function tokens(s: Style) {
     ][depth],
   };
 }
+
+// CSS tokens are the --* keys above. Structural/control preferences (field,
+// labelPosition, buttonStyle, layout, ...) are not tokens: they map to
+// component props or data attributes below and never enter tokens().
+export type TokenMap = ReturnType<typeof tokens>;
+export const tokenNames: readonly string[] = [
+  "--bg",
+  "--surface",
+  "--ink",
+  "--muted",
+  "--line",
+  "--accent",
+  "--on-accent",
+  "--font",
+  "--button-bg",
+  "--button-ink",
+  "--button-ring",
+  "--button-height",
+  "--button-icon",
+  "--button-icon-order",
+  "--icon-weight",
+  "--heading-case",
+  "--tracking",
+  "--body-size",
+  "--leading",
+  "--avatar-radius",
+  "--radius",
+  "--button-radius",
+  "--gap",
+  "--border",
+  "--shadow",
+];
+
+export type LabelPosition = "above" | "beside" | "inside";
+export type ButtonVariant = "primary" | "secondary" | "quiet";
+export function buttonVariantFor(s: Style): ButtonVariant {
+  return s.buttonStyle === "outline"
+    ? "secondary"
+    : s.buttonStyle === "soft"
+      ? "quiet"
+      : "primary";
+}
+export function labelPositionFor(s: Style): LabelPosition {
+  return s.labelPosition ?? "above";
+}
+export function pairedPropsFor(s: Style) {
+  return {
+    button: { variant: buttonVariantFor(s) },
+    textField: {
+      labelPosition: labelPositionFor(s),
+      field: s.field ?? "outline",
+    },
+  } as const;
+}

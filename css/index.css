@@ -1,0 +1,10 @@
+@import "../ui/styles.css";
+
+/* @zpyoung/quirk-css source entry. scripts/css.mjs flattens this entry
+   (generated .q-ui token defaults from quirk-style.json via
+   ui/styles.css -> css/dist/tokens.css, all ui/*.css, Inter @font-face)
+   plus every css/widgets/*.css file, rebases font URLs to ./fonts/,
+   copies the Inter license, validates tokens with PostCSS, and writes
+   css/dist/quirk.css (also ui/dist/styles.css and vanilla/dist/quirk.css).
+   Use the compiled dist file for static serving; do not import this
+   source entry from a browser. */

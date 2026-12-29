@@ -1,0 +1,92 @@
+name: Parity
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: parity-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CI: "true"
+
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Build
+        run: pnpm run build
+
+      - name: Check (types, registry, coverage gate)
+        run: |
+          pnpm run check
+          node tests/check-coverage.mjs
+
+      # Fresh archives exactly once, before any test runs: the release
+      # suite relies on present artifacts/ tarballs, and packing here
+      # (after Build, so pack never rebuilds) prevents stale archives
+      # and per-worker lazy packing races in clean CI.
+      - name: Pack (fresh local archives)
+        run: pnpm run pack:local
+
+      # Parity matrix (all specs except tests/release.spec.ts, which the
+      # chromium project ignores) with bounded CI workers.
+      - name: Test (Playwright parity matrix)
+        run: pnpm exec playwright test --project=chromium --workers=2
+
+      # Release unit fixtures, negative scenarios, packed-archive audits
+      # and browser consumers as a separate single-worker step, so the
+      # isolated-consumer installs/builds are not repeated per worker by
+      # the fullyParallel matrix above.
+      - name: Test (release consumers, single worker)
+        run: pnpm exec playwright test tests/release.spec.ts --project=release --workers=1 --timeout=900000
+
+      # --skip-build reuses the Build step above instead of rebuilding;
+      # the rehearsal still re-packs, audits, builds the isolated
+      # consumers once and browser-verifies them with --workers=1.
+      - name: Release (pack artifacts, skip build)
+        run: node scripts/release.mjs --skip-build
+
+      - name: Upload Playwright failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-failure-${{ github.run_id }}
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload release artifacts
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ github.run_id }}
+          path: artifacts/
+          if-no-files-found: ignore

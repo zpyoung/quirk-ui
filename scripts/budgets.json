@@ -1,0 +1,10 @@
+{
+  "description": "Release size budgets in bytes. Limits are review thresholds: the release rehearsal fails when a measured bundle exceeds them. Run `node scripts/release.mjs --update-budgets` after a verified build to record measured baselines and reset limits to 125% of baseline, then review the diff before committing.",
+  "limits": {
+    "singleControl": { "maxBytes": 1048576, "maxGzipBytes": 314572 },
+    "interactive": { "maxBytes": 1572864, "maxGzipBytes": 471859 },
+    "standaloneBundle": { "maxBytes": 2097152, "maxGzipBytes": 629145 },
+    "stylesCss": { "maxBytes": 524288, "maxGzipBytes": 131072 }
+  },
+  "baselines": {}
+}

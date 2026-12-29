@@ -225,6 +225,8 @@
 }
 
 .q-ui .q-segmented__text {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;

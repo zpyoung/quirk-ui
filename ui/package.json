@@ -1,0 +1,51 @@
+{
+  "name": "@zpyoung/quirk-ui",
+  "version": "0.2.0",
+  "description": "React 19 components for Quirk UI",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./theme.json": "./dist/theme.json",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "dependencies": {
+    "@zag-js/accordion": "1.50.0",
+    "@zag-js/carousel": "1.50.0",
+    "@zag-js/combobox": "1.50.0",
+    "@zag-js/date-picker": "1.50.0",
+    "@zag-js/dialog": "1.50.0",
+    "@zag-js/menu": "1.50.0",
+    "@zag-js/number-input": "1.50.0",
+    "@zag-js/popover": "1.50.0",
+    "@zag-js/react": "1.50.0",
+    "@zag-js/select": "1.50.0",
+    "@zag-js/slider": "1.50.0",
+    "@zag-js/splitter": "1.50.0",
+    "@zag-js/tabs": "1.50.0",
+    "@zag-js/toggle": "1.50.0",
+    "@zag-js/tooltip": "1.50.0",
+    "@zag-js/tour": "1.50.0",
+    "@zag-js/tree-view": "1.50.0",
+    "@zpyoung/quirk-core": "workspace:*",
+    "lucide-react": "^0.545.0"
+  }
+}
