@@ -1,25 +1,38 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   ArrowRight,
+  Bell,
+  Blocks,
+  Calendar,
+  ChartNoAxesCombined,
   Check,
   ChevronDown,
   Circle,
-  ChartNoAxesCombined,
+  Component,
   Download,
   Eye,
   EyeOff,
   Inbox as InboxIcon,
+  Keyboard,
   Layers,
+  LayoutGrid,
   MousePointerClick,
   Palette,
   RotateCcw,
   Route,
   ScanEye,
+  Search,
   SlidersHorizontal,
+  Sparkles,
   Type,
+  X,
 } from "lucide-react";
 import {
+  allTopics,
+  canUndo,
+  continueNew,
   currentTrial,
+  mergeStyle,
   start,
   undo,
   type Session,
@@ -36,13 +49,21 @@ import {
 } from "./styles";
 import Specimen from "./Specimen";
 import Flowchart from "./Flowchart";
-import { groups, samples, type Topic, type Sample } from "./catalog";
+import {
+  groups,
+  samples,
+  type LegacySample,
+  type Sample,
+  type Topic,
+} from "./catalog";
 import { ControlSample } from "./Components";
 import Inbox from "./Inbox";
 import Insights from "./Insights";
+import StudyPreview from "./lab/StudyPreview";
+import { isStudyId } from "./lab/studies";
 import "./test.css";
 
-const groupIcons: Record<string, typeof Type> = {
+const groupIcons = {
   "Look and feel": Palette,
   Typography: Type,
   Surfaces: Layers,
@@ -51,11 +72,29 @@ const groupIcons: Record<string, typeof Type> = {
   Inbox: InboxIcon,
   Analytics: ChartNoAxesCombined,
   Flowchart: Route,
+  Layout: LayoutGrid,
+  Charts: ChartNoAxesCombined,
+  Compositions: Blocks,
+  Components: Component,
+  Feedback: Bell,
+  Forms: Keyboard,
+  Inputs: Keyboard,
+  Pickers: Calendar,
+  Navigation: Route,
+  Layers: Layers,
+  Overlays: Layers,
+  Panels: Component,
+  Actions: MousePointerClick,
 };
-const allSamples = Object.keys(samples) as Sample[];
-const contexts: Sample[] = ["workspace", "inbox", "insights", "flowchart"];
+const fallbackGroupIcon = Sparkles;
+const sampleChoices = Object.keys(samples) as Sample[];
+const contexts: LegacySample[] = [
+  "workspace",
+  "inbox",
+  "insights",
+  "flowchart",
+];
 export type PreviewTarget = "react" | "vanilla" | "both";
-const pairedSamples: Sample[] = ["button", "fields"];
 
 function TargetSelector({
   value,
@@ -70,7 +109,10 @@ function TargetSelector({
       <select
         aria-label="Preview target"
         value={value}
-        onChange={(e) => onChange(e.target.value as PreviewTarget)}
+        onChange={(e) => {
+          onChange(e.target.value as PreviewTarget);
+          e.currentTarget.blur();
+        }}
       >
         <option value="react">React</option>
         <option value="vanilla">Vanilla</option>
@@ -158,15 +200,19 @@ function SamplePicker({
   onChange,
 }: {
   value: Sample;
-  choices: Sample[];
+  choices: readonly Sample[];
   onChange: (s: Sample) => void;
 }) {
   return (
     <label className="sample-picker">
       Preview
       <select
+        aria-label="Preview"
         value={value}
-        onChange={(e) => onChange(e.target.value as Sample)}
+        onChange={(e) => {
+          onChange(e.target.value as Sample);
+          e.currentTarget.blur();
+        }}
       >
         {choices.map((key) => (
           <option key={key} value={key}>
@@ -184,7 +230,7 @@ function SampleContent({
   target,
 }: {
   style: Style;
-  sample: Sample;
+  sample: LegacySample;
   target: PreviewTarget;
 }) {
   switch (sample) {
@@ -198,9 +244,11 @@ function SampleContent({
     case "fields":
       return <PairedPreview style={style} target={target} />;
     case "selection":
+      return <ControlSample style={style} section="Selection controls" />;
     case "badges":
+      return <ControlSample style={style} section="Badges" />;
     case "alerts":
-      return <ControlSample style={style} section={samples[sample]} />;
+      return <ControlSample style={style} section="Alerts" />;
     default:
       return <Specimen sample={sample} />;
   }
@@ -215,16 +263,21 @@ export function SampleView({
   sample: Sample;
   target?: PreviewTarget;
 }) {
+  const frameStyle = {
+    ...tokens(style),
+    colorScheme: style.dark ? "dark" : "light",
+  } as CSSProperties;
+  if (isStudyId(sample)) {
+    return (
+      <div className="preview sample-view" style={frameStyle}>
+        <div className="study-view">
+          <StudyPreview sample={sample} style={style} target={target} />
+        </div>
+      </div>
+    );
+  }
   return (
-    <div
-      className={"preview sample-view sample-" + sample}
-      style={
-        {
-          ...tokens(style),
-          colorScheme: style.dark ? "dark" : "light",
-        } as CSSProperties
-      }
-    >
+    <div className={"preview sample-view sample-" + sample} style={frameStyle}>
       <SampleContent style={style} sample={sample} target={target} />
     </div>
   );
@@ -244,37 +297,141 @@ export default function StyleTest({
   base: Style;
 }) {
   const [reveal, setReveal] = useState(false);
-  const { tracks, style, trial, retest, vote } = currentTrial(session);
-  const { active, review } = session;
-  const [preview, setPreview] = useState<Sample>("workspace");
-  const [context, setContext] = useState<Sample>("workspace");
+  const [previewChoice, setPreviewChoice] = useState<Sample | null>(null);
+  const [context, setContext] = useState<LegacySample>("workspace");
   const [target, setTarget] = useState<PreviewTarget>("both");
-  const chooseContext =
-    active === "style" || active === "tone" || active === "dark";
-  const sample = chooseContext ? context : trial.sample;
-  const sections = groups.map((group) => {
-    const items = group.tests.map((t) => tracks.get(t.topic)!);
-    return {
-      name: group.name,
-      items,
-      done: items.filter((item) => !item.pair).length,
-    };
-  });
-  const finished = sections.reduce((n, s) => n + s.done, 0);
-  const complete = finished === tracks.size;
-  const activeGroup = sections.find((s) =>
-    s.items.some((t) => t.topic === active),
-  )!.name;
-  const [expanded, setExpanded] = useState(activeGroup);
+  const [studyTarget, setStudyTarget] = useState<PreviewTarget>("react");
+  const [showAllResults, setShowAllResults] = useState(false);
+  const [query, setQuery] = useState("");
+  const navRef = useRef<HTMLElement>(null);
+
+  // trials.ts owns scope handling: currentTrial already picks the next
+  // in-scope topic and vote() advances within the scope. session.newOnly
+  // counts even when its queue is empty (caught up), so legacy topics
+  // never leak into a new-only run.
+  const { tracks, style, trial, retest, vote } = currentTrial(session);
+  const scopedTopics = session.newOnly
+    ? session.newOnly.topics.filter(
+        (topic, i, all) => all.indexOf(topic) === i && tracks.has(topic),
+      )
+    : null;
+  const scopedSet = scopedTopics ? new Set<Topic>(scopedTopics) : null;
+  const scopedTotal = scopedTopics?.length ?? 0;
+  const scopedRemaining = scopedTopics
+    ? scopedTopics.filter((topic) => tracks.get(topic)?.pair).length
+    : 0;
+  const scopedComplete = !!scopedTopics && scopedRemaining === 0;
+  const showResults =
+    session.review ||
+    (scopedComplete &&
+      (!scopedTopics?.length || !scopedTopics.includes(session.active)));
+
+  const allSections = groups
+    .map((group) => {
+      const items = group.tests.flatMap((t) => {
+        const item = tracks.get(t.topic);
+        return item ? [item] : [];
+      });
+      return {
+        name: group.name,
+        items,
+        done: items.filter((item) => !item.pair).length,
+      };
+    })
+    .filter((section) => section.items.length > 0);
+  const sections = scopedTopics
+    ? allSections.flatMap((section) => {
+        const items = section.items.filter((item) =>
+          scopedSet?.has(item.topic),
+        );
+        return items.length
+          ? [
+              {
+                name: section.name,
+                items,
+                done: items.filter((item) => !item.pair).length,
+              },
+            ]
+          : [];
+      })
+    : allSections;
+  const resultSections =
+    scopedTopics && !showAllResults ? sections : allSections;
+
+  const finishedAll = [...tracks.values()].filter((item) => !item.pair).length;
+  const completeAll = finishedAll === tracks.size;
+  const newRemainingCount = [...tracks.values()].filter(
+    (item) => item.pair && isStudyId(item.topic),
+  ).length;
+  // A frozen queue can finish while the catalog has since gained new
+  // topics outside it. Those still count globally, so the run is not
+  // actually caught up until they are picked up.
+  const hasNewOutsideScope =
+    !!scopedTopics && scopedRemaining === 0 && newRemainingCount > 0;
+  const progressDone = scopedTopics
+    ? scopedTotal - scopedRemaining
+    : finishedAll;
+  const progressTotal = scopedTopics ? scopedTotal : tracks.size;
+  const progressMax = Math.max(progressTotal, 1);
+
+  const activeTopic: Topic = session.review ? session.active : trial.topic;
+  const trimmedQuery = query.trim().toLowerCase();
+  const visibleSections = trimmedQuery
+    ? sections
+        .map((section) => ({
+          ...section,
+          items: section.items.filter(
+            (item) =>
+              item.title.toLowerCase().includes(trimmedQuery) ||
+              section.name.toLowerCase().includes(trimmedQuery),
+          ),
+        }))
+        .filter((section) => section.items.length > 0)
+    : sections;
+
+  const activeGroup =
+    allSections.find((section) =>
+      section.items.some(
+        (item) => item.topic === activeTopic || item.topic === session.active,
+      ),
+    )?.name ??
+    allSections[0]?.name ??
+    "";
+  const [expanded, setExpanded] = useState<string[]>(() => [activeGroup]);
   useEffect(() => {
-    setExpanded(activeGroup);
+    setExpanded((prev) =>
+      prev.includes(activeGroup) ? prev : [...prev, activeGroup],
+    );
   }, [activeGroup]);
+  useEffect(() => {
+    if (showResults) return;
+    navRef.current
+      ?.querySelector('[aria-current="step"]')
+      ?.scrollIntoView({ block: "nearest" });
+  }, [activeTopic, showResults, trimmedQuery, scopedTotal]);
+
   function go(topic: Topic) {
+    // All results can list topics outside the frozen new-only queue.
+    // Keeping newOnly would silently open a different scoped topic, so
+    // leave scoped mode first. Sidebar and jump lists only offer
+    // in-scope topics, so standard new-only navigation stays scoped.
+    if (scopedTopics && showAllResults && !scopedSet?.has(topic)) {
+      update({ ...allTopics(session), active: topic, review: false });
+      return;
+    }
     update({ ...session, active: topic, review: false });
   }
+
+  function enterNewOnly() {
+    setQuery("");
+    setShowAllResults(false);
+    update(continueNew(session));
+  }
+
   function decide(pick: PickSide) {
     update(vote(pick));
   }
+
   function reset() {
     if (
       !session.votes.length ||
@@ -284,6 +441,7 @@ export default function StyleTest({
     )
       update(start(base));
   }
+
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (
@@ -291,15 +449,19 @@ export default function StyleTest({
         e.ctrlKey ||
         e.altKey ||
         e.repeat ||
-        e.target instanceof HTMLSelectElement
+        e.target instanceof HTMLSelectElement ||
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement ||
+        (e.target instanceof HTMLElement && e.target.isContentEditable)
       )
         return;
       if (e.key === "Backspace") {
+        if (!canUndo(session)) return;
         e.preventDefault();
         update(undo(session));
         return;
       }
-      if (review) return;
+      if (showResults) return;
       if (e.key === "1" || e.key === "ArrowLeft") decide(0);
       else if (e.key === "2" || e.key === "ArrowRight") decide(1);
       else if (e.key === "=") decide("pass");
@@ -309,33 +471,82 @@ export default function StyleTest({
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   });
+
+  const trialIsStudy = isStudyId(trial.sample);
+  const chooseContext =
+    !trialIsStudy &&
+    (trial.topic === "style" ||
+      trial.topic === "tone" ||
+      trial.topic === "dark");
+  const pairSample: Sample = chooseContext ? context : trial.sample;
+  const isPairedLegacy = pairSample === "button" || pairSample === "fields";
+  const pairTarget: PreviewTarget = trialIsStudy ? studyTarget : target;
+  const lastVoteTopic = session.votes.at(-1)?.topic;
+  const preview: Sample =
+    previewChoice ??
+    (scopedTopics
+      ? (tracks.get(lastVoteTopic ?? trial.topic)?.sample ?? trial.sample)
+      : "workspace");
+  const previewIsStudy = isStudyId(preview);
+  const previewTarget: PreviewTarget = previewIsStudy ? studyTarget : target;
+  const previewIsPaired = preview === "button" || preview === "fields";
   const rounds =
     typeof trial.options === "number" ? null : trial.options.length - 1;
+
   return (
     <main className="style-test">
-      <nav className="subjects" aria-label="Test topics">
+      <nav className="subjects" aria-label="Test topics" ref={navRef}>
         <div className="test-progress">
           <h2>Style test</h2>
           <span>
-            {finished} / {tracks.size}
+            {progressDone} / {progressTotal}
           </span>
         </div>
         <div className="q-ui">
           <Progress
-            label="Completed topics"
-            value={finished}
-            max={tracks.size}
+            label={scopedTopics ? "Completed new topics" : "Completed topics"}
+            value={progressDone}
+            max={progressMax}
           />
         </div>
+        <label className="topic-search">
+          <Search />
+          <input
+            type="search"
+            aria-label="Search topics"
+            placeholder="Search topics"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          {query && (
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={() => setQuery("")}
+            >
+              <X />
+            </button>
+          )}
+        </label>
         <div className="topic-groups">
-          {sections.map(({ name, items, done }) => {
-            const Icon = groupIcons[name];
+          {visibleSections.map(({ name, items, done }) => {
+            const Icon =
+              name in groupIcons
+                ? groupIcons[name as keyof typeof groupIcons]
+                : fallbackGroupIcon;
+            const open = !!trimmedQuery || expanded.includes(name);
             return (
               <div key={name}>
                 <button
                   className="topic-heading"
-                  aria-expanded={expanded === name}
-                  onClick={() => setExpanded(expanded === name ? "" : name)}
+                  aria-expanded={open}
+                  onClick={() =>
+                    setExpanded((prev) =>
+                      prev.includes(name)
+                        ? prev.filter((entry) => entry !== name)
+                        : [...prev, name],
+                    )
+                  }
                 >
                   <Icon />
                   {name}
@@ -344,13 +555,15 @@ export default function StyleTest({
                   </small>
                   <ChevronDown />
                 </button>
-                {expanded === name &&
+                {open &&
                   items.map((t) => (
                     <button
                       key={t.topic}
                       className="topic-link"
                       aria-current={
-                        !review && active === t.topic ? "step" : undefined
+                        !showResults && activeTopic === t.topic
+                          ? "step"
+                          : undefined
                       }
                       onClick={() => go(t.topic)}
                     >
@@ -369,23 +582,32 @@ export default function StyleTest({
               </div>
             );
           })}
+          {visibleSections.length === 0 && (
+            <p className="topic-empty">
+              {trimmedQuery
+                ? "No topics match your search."
+                : "No new topics left."}
+            </p>
+          )}
         </div>
         <button className="restart" onClick={reset}>
           <RotateCcw />
           Start over
         </button>
       </nav>
-      <div className="test-scroll" key={review ? "results" : active}>
+
+      <div className="test-scroll" key={showResults ? "results" : activeTopic}>
         <div className="test-jump">
           <label>
             <select
               aria-label="Test topic"
-              value={review ? "results" : active}
-              onChange={(e) =>
-                e.target.value === "results"
-                  ? update({ ...session, review: true })
-                  : go(e.target.value as Topic)
-              }
+              value={showResults ? "results" : activeTopic}
+              onChange={(e) => {
+                const value = e.target.value;
+                e.currentTarget.blur();
+                if (value === "results") update({ ...session, review: true });
+                else go(value as Topic);
+              }}
             >
               {sections.map(({ name, items }) => (
                 <optgroup key={name} label={name}>
@@ -402,24 +624,65 @@ export default function StyleTest({
             <ChevronDown />
           </label>
           <span>
-            {finished} / {tracks.size}
+            {progressDone} / {progressTotal}
           </span>
           <button onClick={reset}>
             <RotateCcw />
             Start over
           </button>
         </div>
-        {review ? (
+        {(scopedTopics || newRemainingCount > 0) && (
+          <div className="scope-bar" role="status">
+            {scopedTopics && scopedRemaining === 0 && !hasNewOutsideScope ? (
+              <Check />
+            ) : (
+              <Sparkles />
+            )}
+            <p>
+              {scopedTopics && !hasNewOutsideScope
+                ? scopedRemaining === 0
+                  ? "New topics · caught up"
+                  : `New only · ${scopedRemaining} left`
+                : `${newRemainingCount} new topics waiting`}
+            </p>
+            {(!scopedTopics || hasNewOutsideScope) && (
+              <button className="btn black" onClick={enterNewOnly}>
+                Continue new only
+                <ArrowRight />
+              </button>
+            )}
+          </div>
+        )}
+        {showResults ? (
           <div className="test-results">
             <div className="test-heading">
-              <h1>{complete ? "Your style" : "Your style so far"}</h1>
+              <h1>
+                {completeAll || (scopedComplete && !hasNewOutsideScope)
+                  ? "Your style"
+                  : "Your style so far"}
+              </h1>
               <p>
-                {complete
-                  ? "Select a topic to test it again, or use these choices in the playground."
-                  : "Your picks override the starting style. Select any topic to keep testing."}
+                {completeAll
+                  ? "Pick a topic to go again, or export this style."
+                  : hasNewOutsideScope
+                    ? "More new topics are waiting. Your earlier picks are included."
+                    : scopedComplete
+                      ? "New topics done. Your earlier picks are included."
+                      : scopedTopics
+                        ? "Showing new topics. Earlier picks still count."
+                        : "Select any topic to keep testing."}
               </p>
             </div>
             <div className="result-actions">
+              {!!scopedTopics && (
+                <button
+                  className="btn"
+                  aria-pressed={showAllResults}
+                  onClick={() => setShowAllResults((v) => !v)}
+                >
+                  {showAllResults ? "New topics only" : "All results"}
+                </button>
+              )}
               <button className="btn black" onClick={() => apply(style)}>
                 Use this style <ArrowRight />
               </button>
@@ -430,7 +693,7 @@ export default function StyleTest({
             </div>
             <div className="result-grid">
               <div className="result-values">
-                {sections.map(({ name, items, done }) => (
+                {resultSections.map(({ name, items, done }) => (
                   <details key={name} open={name === activeGroup}>
                     <summary>
                       {name}{" "}
@@ -454,13 +717,22 @@ export default function StyleTest({
               <div className="result-sample">
                 <SamplePicker
                   value={preview}
-                  choices={allSamples}
-                  onChange={setPreview}
+                  choices={sampleChoices}
+                  onChange={setPreviewChoice}
                 />
-                {pairedSamples.includes(preview) && (
-                  <TargetSelector value={target} onChange={setTarget} />
+                {(previewIsStudy || previewIsPaired) && (
+                  <TargetSelector
+                    value={previewTarget}
+                    onChange={(next) =>
+                      previewIsStudy ? setStudyTarget(next) : setTarget(next)
+                    }
+                  />
                 )}
-                <SampleView sample={preview} style={style} target={target} />
+                <SampleView
+                  sample={preview}
+                  style={style}
+                  target={previewTarget}
+                />
               </div>
             </div>
           </div>
@@ -475,24 +747,17 @@ export default function StyleTest({
                 {rounds !== null && rounds > 1 && ` of ${rounds}`}
               </div>
               <h1>{trial.question}</h1>
-              <p>
-                {rounds === null
-                  ? "Each choice narrows the difference, down to a single pixel."
-                  : rounds > 1
-                    ? "Your pick goes up against the next option."
-                    : "Pick the version you prefer. Only one setting changes."}
-              </p>
             </div>
             <div
-              className={"test-pair pair-" + sample}
+              className={"test-pair pair-" + String(pairSample)}
               data-topic={trial.topic}
             >
               {trial.pair!.map((option, index) => (
                 <div className="test-option" key={index}>
                   <SampleView
-                    sample={sample}
-                    target={target}
-                    style={option.preset ?? { ...style, ...option.patch }}
+                    sample={pairSample}
+                    target={pairTarget}
+                    style={mergeStyle(style, option)}
                   />
                   <button
                     aria-label={`Choose ${index + 1}${reveal ? ": " + option.label : ""}`}
@@ -514,24 +779,24 @@ export default function StyleTest({
                 {reveal ? <EyeOff /> : <Eye />}
                 {reveal ? "Hide values" : "Show values"}
               </button>
-              {pairedSamples.includes(sample) && (
-                <TargetSelector value={target} onChange={setTarget} />
+              {(trialIsStudy || isPairedLegacy) && (
+                <TargetSelector
+                  value={pairTarget}
+                  onChange={(next) =>
+                    trialIsStudy ? setStudyTarget(next) : setTarget(next)
+                  }
+                />
               )}
               {chooseContext && (
                 <SamplePicker
                   value={context}
                   choices={contexts}
-                  onChange={setContext}
+                  onChange={(next) => setContext(next as LegacySample)}
                 />
               )}
               <button className="btn pass" onClick={() => decide("pass")}>
                 No preference <kbd>=</kbd>
               </button>
-              <span>
-                {trial.best
-                  ? "Keeps your last pick and moves on."
-                  : "Skips this topic."}
-              </span>
             </div>
           </div>
         )}

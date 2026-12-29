@@ -1,0 +1,101 @@
+/* Isolated preview document. This file is loaded only inside the lab
+   iframe, never in the parent playground document. */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 300px;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+#root,
+.lab-frame,
+.q-ui.lab-frame-theme {
+  min-height: 300px;
+  width: 100%;
+}
+
+.q-ui.lab-frame-theme {
+  box-sizing: border-box;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+@media (max-width: 480px) {
+  body,
+  #root,
+  .lab-frame,
+  .q-ui.lab-frame-theme {
+    min-height: 260px;
+  }
+}
+
+.lab-pane {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.lab-pane + .lab-pane {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.lab-pane-label {
+  font: 600 11px/1.4 var(--font);
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+
+.lab-scene {
+  display: grid;
+  gap: var(--gap);
+  width: 100%;
+  min-width: 0;
+}
+
+.lab-cell {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.lab-cell > [data-q-component] {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.lab-frame :is(img, svg, video) {
+  max-width: 100%;
+}
+
+.lab-missing {
+  padding: 24px 4px;
+  color: var(--muted);
+  font: 14px var(--font);
+}
+/* The preview is read-only and still. Pointer events are off for the
+   framed widgets and for anything portalled onto this document body. */
+.lab-frame,
+.lab-frame *,
+body > :not(#root),
+body > :not(#root) * {
+  pointer-events: none !important;
+}
+
+*,
+*::before,
+*::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}

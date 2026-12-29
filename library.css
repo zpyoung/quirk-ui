@@ -179,11 +179,38 @@
   background: #087e99;
   border-color: #087e99;
 }
-@media (max-width: 1050px) {
-  header .wordmark span {
+/* Above the 680px two-row layout: size the side tracks from their
+   content instead of equal 1fr shares. With 1fr + min-width: 0 the
+   flex:none groups shrank inside their tracks and overflowed into
+   the segment (wordmark/actions side) or past the right padding
+   (actions). Intrinsic tracks keep each group whole; the 1fr maxima
+   still split any spare space evenly, keeping the segment centered. */
+@media (min-width: 681px) {
+  .app:has(.lib) > header {
+    grid-template-columns: minmax(max-content, 1fr) max-content minmax(
+        max-content,
+        1fr
+      );
+  }
+  .app:has(.lib) > header .wordmark,
+  .app:has(.lib) > header .segment,
+  .app:has(.lib) > header .actions {
+    min-width: max-content;
+  }
+}
+/* Segment labels alone fit comfortably just above 680px; the icons
+   (which return at 751px under the rules below) crowd the header
+   until 805px, so drop them in that range only. */
+@media (min-width: 681px) and (max-width: 805px) {
+  .app:has(.lib) > header .segment svg {
     display: none;
   }
-  header .segment button {
+}
+@media (max-width: 1050px) {
+  .app:has(.lib) > header .wordmark span {
+    display: none;
+  }
+  .app:has(.lib) > header .segment button {
     padding-inline: 9px;
   }
   .lib {
@@ -201,7 +228,10 @@
   }
 }
 @media (max-width: 955px) {
-  header .actions span {
+  .app:has(.lib)
+    > header
+    .actions
+    span:not(.continue-label-full):not(.continue-label-short) {
     display: none;
   }
   .lib {
@@ -246,33 +276,33 @@
   .lib-code pre {
     max-height: 420px;
   }
-  header .segment button {
+  .app:has(.lib) > header .segment button {
     font-size: 12px;
     padding: 8px;
   }
-  header .segment svg {
+  .app:has(.lib) > header .segment svg {
     display: none;
   }
 }
 @media (max-width: 560px) {
-  .app > header {
+  .app:has(.lib) > header {
     grid-template-columns: 1fr auto;
     grid-template-rows: 44px auto;
     gap: 4px;
     height: auto;
     padding: 4px 10px 9px;
   }
-  header .segment {
+  .app:has(.lib) > header .segment {
     grid-row: 2;
     grid-column: 1/-1;
   }
-  header .segment button {
+  .app:has(.lib) > header .segment button {
     padding-inline: 5px;
   }
-  header .actions {
+  .app:has(.lib) > header .actions {
     gap: 4px;
   }
-  header .actions button {
+  .app:has(.lib) > header .actions button {
     padding: 7px 9px;
     font-size: 12px;
   }
@@ -280,9 +310,38 @@
     gap: 6px;
   }
 }
-@media (min-width: 390px) and (max-width: 560px) {
-  header .actions span {
-    display: inline;
+@media (max-width: 360px) {
+  .app:has(.lib) > header {
+    padding-inline: 8px;
+  }
+  .app:has(.lib) .wordmark {
+    font-size: 16px;
+    gap: 5px;
+  }
+  .app:has(.lib) > header .actions {
+    gap: 3px;
+  }
+  .app:has(.lib) > header .actions button {
+    padding: 7px;
+  }
+  .app:has(.lib) > header .actions .continue-new {
+    padding: 7px 8px;
+    font-size: 12px;
+    gap: 5px;
+  }
+}
+@media (max-width: 300px) {
+  .app:has(.lib) > header {
+    grid-template-rows: auto auto auto;
+    row-gap: 6px;
+    padding-bottom: 8px;
+  }
+  .app:has(.lib) > header .actions {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .app:has(.lib) > header .segment {
+    grid-row: 3;
   }
 }
 .lib-targets {

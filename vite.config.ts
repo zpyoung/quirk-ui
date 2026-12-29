@@ -48,6 +48,7 @@ export default defineConfig({
       input: {
         main: fileURLToPath(new URL("index.html", import.meta.url)),
         fixture: fileURLToPath(new URL("tests/fixture.html", import.meta.url)),
+        labPreview: fileURLToPath(new URL("lab/preview.html", import.meta.url)),
       },
     },
   },

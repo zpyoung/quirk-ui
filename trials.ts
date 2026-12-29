@@ -1,6 +1,7 @@
 import type { Style } from "./styles";
 import {
   catalogVersion,
+  newTests,
   pixelOptionId,
   tests,
   testsById,
@@ -33,6 +34,10 @@ export type Session = {
   review: boolean;
   version?: 2;
   catalogVersion?: number;
+  // Frozen new-only continuation queue: study IDs captured when the user
+  // chose "continue with new components only", plus the vote count at that
+  // moment. Undo never crosses startVote while the scope is active.
+  newOnly?: { topics: Topic[]; startVote: number };
 };
 // Kept at v1 so existing consumers resume saved sessions from the same key.
 export const sessionKey = "quirk.style-test.v1";
@@ -95,13 +100,16 @@ function evaluate(test: Test, choices: Choice[]) {
 
 const v1ByTopic = new Map(v1Tests.map((t) => [t.topic, t]));
 
+// catalog.ts owns the full catalog. Only the study topics in newTests
+// belong to the new-only continuation queue; legacy topics never enter it.
+const newTopics: Topic[] = newTests.map((t) => t.topic);
+const newTopicSet = new Set(newTopics);
 function canonicalTopic(vote: VoteV2): Topic {
-  return (testsById.get(vote.topicId)?.topic ?? vote.topic) as Topic;
+  return testsById.get(vote.topicId)?.topic ?? vote.topic;
 }
-
 // Migrate v1 positional votes using the frozen v1 ordering: replay each
-// topic's rounds exactly as v1 did and record the option picked in each
-// round. Already-v2 votes are normalized and preserved. Unknown topics
+// topic's rounds exactly as v1 did. Already-v2 votes are normalized and
+// preserved. Unknown topics
 // keep their vote (optionId null); unknown options replay as no-preference.
 export function migrateVotes(votes: readonly Vote[] = []): VoteV2[] {
   const legacyChoices = new Map<Topic, Choice[]>();
@@ -157,13 +165,134 @@ export function migrateSession(input: unknown): Session {
   if (!input || typeof input !== "object")
     throw new TypeError("Invalid style test session");
   const s = input as Session;
-  return {
+  const votes = migrateVotes(s.votes ?? []);
+  const session: Session = {
     version: 2,
     catalogVersion,
     base: s.base,
     active: s.active,
-    votes: migrateVotes(s.votes ?? []),
+    votes,
     review: !!s.review,
+  };
+  const scope = s.newOnly;
+  if (scope && Array.isArray(scope.topics)) {
+    const topics = scope.topics.filter(
+      (t): t is Topic => typeof t === "string",
+    );
+    const startVote =
+      typeof scope.startVote === "number" && Number.isFinite(scope.startVote)
+        ? Math.max(0, Math.min(votes.length, Math.floor(scope.startVote)))
+        : votes.length;
+    session.newOnly = { topics, startVote };
+  }
+  return session;
+}
+
+// Style may carry per-study variant picks under `variants`, keyed by study
+// ID. Merging is always by key so one pick never wipes unrelated decisions.
+// A preset candidate replaces the foundation fields but never wipes variant
+// decisions already recorded in the base style.
+export function mergeStyle(base: Style, option: Option): Style {
+  const merged = {
+    ...base.variants,
+    ...option.preset?.variants,
+    ...option.patch.variants,
+  };
+  const result = { ...base, ...option.preset, ...option.patch };
+  if (Object.keys(merged).length) result.variants = merged;
+  else delete result.variants;
+  return result;
+}
+function scopeTopics(session: Session): Topic[] {
+  if (!session.newOnly) return tests.map((t) => t.topic);
+  const queue = session.newOnly.topics;
+  if (!Array.isArray(queue)) return [];
+  return [...new Set(queue)].filter((t) => newTopicSet.has(t));
+}
+function unfinishedNewTopics(
+  session: Session,
+  tracks = results(session).tracks,
+): Topic[] {
+  if (!session.newOnly) return newTopics.filter((t) => tracks.get(t)?.pair);
+  const frozen = new Set(session.newOnly.topics ?? []);
+  const remaining = scopeTopics(session).filter((t) => tracks.get(t)?.pair);
+  for (const t of newTopics)
+    if (!frozen.has(t) && tracks.get(t)?.pair) remaining.push(t);
+  return remaining;
+}
+export function remainingNew(session: Session): Topic[] {
+  return unfinishedNewTopics(session);
+}
+function resumeNewScope(migrated: Session): Session {
+  const scope = migrated.newOnly!;
+  const { tracks } = results(migrated);
+  const remaining = unfinishedNewTopics(migrated, tracks);
+  if (!remaining.length) return { ...migrated, review: true };
+  const active = remaining.includes(migrated.active)
+    ? migrated.active
+    : remaining[0];
+  const frozenRemaining = scopeTopics(migrated).filter(
+    (t) => tracks.get(t)?.pair,
+  );
+  if (!frozenRemaining.length) {
+    return {
+      ...migrated,
+      newOnly: { topics: remaining, startVote: migrated.votes.length },
+      active,
+      review: false,
+    };
+  }
+  const frozen = new Set(scope.topics);
+  const gained = remaining.filter((t) => !frozen.has(t));
+  if (!gained.length) return { ...migrated, active, review: false };
+  return {
+    ...migrated,
+    newOnly: {
+      topics: [...scope.topics, ...gained],
+      startVote: scope.startVote,
+    },
+    active,
+    review: false,
+  };
+}
+export function continueNew(session: Session): Session {
+  const migrated = migrateSession(session);
+  if (migrated.newOnly) return resumeNewScope(migrated);
+  const unfinishedNew = unfinishedNewTopics(migrated);
+  if (!unfinishedNew.length) {
+    return {
+      ...migrated,
+      newOnly: { topics: [], startVote: migrated.votes.length },
+      review: true,
+    };
+  }
+  return {
+    ...migrated,
+    newOnly: { topics: unfinishedNew, startVote: migrated.votes.length },
+    active: unfinishedNew.includes(migrated.active)
+      ? migrated.active
+      : unfinishedNew[0],
+    review: false,
+  };
+}
+export function allTopics(session: Session): Session {
+  const migrated = migrateSession(session);
+  delete migrated.newOnly;
+  return migrated;
+}
+export function backToTest(session: Session): Session {
+  const migrated = migrateSession(session);
+  if (migrated.newOnly) return resumeNewScope(migrated);
+  const scope = scopeTopics(migrated);
+  const { tracks } = results(migrated);
+  const unfinished = scope.filter((t) => tracks.get(t)?.pair);
+  if (!unfinished.length) return { ...migrated, review: true };
+  return {
+    ...migrated,
+    active: unfinished.includes(migrated.active)
+      ? migrated.active
+      : unfinished[0],
+    review: false,
   };
 }
 
@@ -185,20 +314,39 @@ export function results(session: Session) {
       evaluate(test, choices.get(test.topic) ?? []),
     ]),
   );
-  // A whole-style choice sets the foundation; explicit decisions always override it.
-  const style = { ...(tracks.get("style")?.best?.preset ?? session.base) };
+  // All tracks are always exposed so merged results work in any scope.
+  // A whole-style choice sets the foundation; explicit decisions override
+  // it. Variant picks accumulate into one map by study ID instead of
+  // copying the variants object for every track.
+  const style: Style = {
+    ...(tracks.get("style")?.best?.preset ?? session.base),
+  };
+  const variants = { ...style.variants };
   for (const { best } of tracks.values()) {
-    if (best && !best.preset) Object.assign(style, best.patch);
+    if (!best || best.preset) continue;
+    Object.assign(style, best.patch);
+    if (best.patch.variants) Object.assign(variants, best.patch.variants);
   }
+  if (Object.keys(variants).length) style.variants = variants;
+  else delete style.variants;
   return { tracks, style };
 }
 
 export function currentTrial(session: Session) {
   const { tracks, style } = results(session);
   const votes = migrateVotes(session.votes ?? []);
+  const scope = scopeTopics(session);
+  const activeTest = testsByTopic.get(session.active);
+  const activeInScope =
+    activeTest !== undefined &&
+    (!session.newOnly || scope.includes(activeTest.topic));
+  const scopedFallback = session.newOnly
+    ? (scope[0] ?? newTopics[0])
+    : undefined;
   const current =
-    tracks.get(session.active) ??
-    tests.map((t) => tracks.get(t.topic)!).find((t) => t.pair) ??
+    (activeInScope ? tracks.get(activeTest.topic) : undefined) ??
+    scope.map((t) => tracks.get(t)!).find((t) => t.pair) ??
+    (scopedFallback ? tracks.get(scopedFallback) : undefined) ??
     tracks.get("style")!;
   const retest = !current.pair;
   const trial = retest ? evaluate(current, []) : current;
@@ -215,38 +363,37 @@ export function currentTrial(session: Session) {
     };
     const nextVotes = [...votes, nextVote];
     const updated = results({ ...session, votes: nextVotes }).tracks;
-    const index = tests.findIndex((t) => t.topic === trial.topic);
-    const next =
-      tests.slice(index).find((t) => updated.get(t.topic)!.pair) ??
-      tests.find((t) => updated.get(t.topic)!.pair);
+    const index = scope.indexOf(trial.topic);
+    const start = index >= 0 ? index : 0;
+    const ordered = [...scope.slice(start), ...scope.slice(0, start)];
+    const next = session.review
+      ? undefined
+      : ordered.find((t) => updated.get(t)?.pair);
     return {
       ...session,
       version: 2,
       catalogVersion,
       votes: nextVotes,
-      active: next?.topic ?? trial.topic,
+      active: next ?? trial.topic,
       review: !next,
     };
   }
   return { tracks, style, trial, retest, vote };
 }
 
+export function canUndo(session: Session): boolean {
+  const count = (session.votes ?? []).length;
+  if (count === 0) return false;
+  const startVote = session.newOnly?.startVote;
+  return typeof startVote !== "number" || count > startVote;
+}
 export function undo(session: Session): Session {
-  const votes = migrateVotes(session.votes ?? []);
-  const last = votes.at(-1);
-  if (!last)
-    return {
-      ...session,
-      version: 2,
-      catalogVersion,
-      votes,
-      review: !!session.review,
-    };
+  const migrated = migrateSession(session);
+  const last = migrated.votes.at(-1);
+  if (!last || !canUndo(migrated)) return migrated;
   return {
-    ...session,
-    version: 2,
-    catalogVersion,
-    votes: votes.slice(0, -1),
+    ...migrated,
+    votes: migrated.votes.slice(0, -1),
     active: last.topic,
     review: false,
   };

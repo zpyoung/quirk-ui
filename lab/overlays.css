@@ -1,0 +1,395 @@
+/* Layers study: opened surfaces for CommandPalette, Dialog, Drawer,
+   Overlay, Menu, Popover, Tooltip and Tour. Every rule is scoped by the
+   study/variant carried on .lab-cell or, for portalled surfaces, on body.
+   Sizes stay inside a short isolated frame at 320-820px wide. */
+
+/* --- CommandPalette: wide grouped modal vs narrow flat list --- */
+
+[data-study="CommandPalette"] .q-command-palette__positioner {
+  padding: 3dvh 12px 12px;
+}
+
+[data-study="CommandPalette"] .q-command-palette__dialog {
+  max-height: min(78dvh, 360px);
+}
+
+[data-study="CommandPalette"][data-variant="wide-grouped"]
+  .q-command-palette__dialog {
+  width: min(32rem, calc(100vw - 24px));
+}
+
+[data-study="CommandPalette"][data-variant="narrow-flat"]
+  .q-command-palette__dialog {
+  width: min(23rem, calc(100vw - 24px));
+}
+
+[data-study="CommandPalette"][data-variant="narrow-flat"]
+  .q-command-palette__group-label {
+  display: none;
+}
+
+[data-study="CommandPalette"][data-variant="narrow-flat"]
+  .q-command-palette__option {
+  padding: 11px 12px;
+}
+
+[data-study="CommandPalette"] .q-command-palette__listbox {
+  min-height: 0;
+}
+
+/* --- Dialog: centered modal vs bottom sheet --- */
+
+[data-study="Dialog"][data-variant="centered-modal"] .q-dialog__positioner {
+  padding: 12px;
+}
+
+[data-study="Dialog"][data-variant="centered-modal"] .q-dialog__content {
+  width: min(26rem, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+}
+
+[data-study="Dialog"][data-variant="bottom-sheet"] .q-dialog__positioner {
+  place-items: end center;
+  padding: 12px 12px 0;
+}
+
+[data-study="Dialog"][data-variant="bottom-sheet"] .q-dialog__content {
+  width: min(28rem, calc(100vw - 24px));
+  max-height: min(72dvh, 340px);
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+/* --- Drawer: right edge panel vs bottom sheet --- */
+
+[data-study="Drawer"] .q-drawer__content {
+  max-height: 100dvh;
+}
+
+[data-study="Drawer"][data-variant="right-edge-panel"] .q-drawer__content {
+  width: min(20rem, 88vw);
+  max-width: 88vw;
+  height: 100%;
+}
+
+[data-study="Drawer"][data-variant="drawer-bottom-sheet"] .q-drawer__content {
+  width: 100%;
+  height: auto;
+  max-height: min(70dvh, 340px);
+}
+
+[data-study="Drawer"] .q-drawer__body {
+  min-height: 0;
+}
+
+[data-study="Drawer"] .q-drawer__footer {
+  flex: none;
+}
+
+/* --- Overlay: narrow panel below-start vs wide panel below-center --- */
+
+[data-study="Overlay"] .q-overlay__panel {
+  max-width: calc(100vw - 24px);
+  max-height: min(56dvh, 300px);
+  overflow-y: auto;
+}
+
+[data-study="Overlay"][data-variant="narrow-below-start"] .q-overlay__panel {
+  --q-overlay-width: min(15rem, calc(100vw - 24px));
+}
+
+[data-study="Overlay"][data-variant="wide-below-center"] .q-overlay__panel {
+  --q-overlay-width: min(21rem, calc(100vw - 24px));
+}
+
+/* --- Menu, Popover, Tour: triggers sit near the top of the frame (the
+   frame otherwise centers them), so the opened card hangs below the
+   trigger instead of the popper flipping it offscreen. --- */
+
+body[data-study="Menu"] .lab-frame-theme,
+body[data-study="Popover"] .lab-frame-theme,
+body[data-study="Tour"] .lab-frame-theme {
+  justify-content: flex-start;
+}
+
+/* --- Menu: same File actions menu in both; tight vs roomy spacing --- */
+
+[data-study="Menu"] .q-menu__content {
+  max-width: calc(100vw - 24px);
+  max-height: min(calc(100dvh - 72px), 360px);
+  overflow-y: auto;
+}
+
+[data-study="Menu"][data-variant="tight-compact"] .q-menu__content {
+  min-width: 12rem;
+  gap: 1px;
+  padding: 4px;
+}
+
+[data-study="Menu"][data-variant="tight-compact"] .q-menu__item {
+  min-height: 1.75rem;
+  padding: 5px 9px;
+}
+
+[data-study="Menu"][data-variant="tight-compact"] .q-menu__separator {
+  margin: 3px 6px;
+}
+
+[data-study="Menu"][data-variant="tight-compact"] .q-menu__group {
+  gap: 1px;
+}
+
+[data-study="Menu"][data-variant="tight-compact"] .q-menu__group-label {
+  padding: 5px 9px 1px;
+}
+
+[data-study="Menu"][data-variant="roomy-spaced"] .q-menu__content {
+  min-width: 14rem;
+  gap: 4px;
+  padding: 8px;
+}
+
+[data-study="Menu"][data-variant="roomy-spaced"] .q-menu__item {
+  min-height: 2rem;
+  padding: 7px 12px;
+}
+
+[data-study="Menu"][data-variant="roomy-spaced"] .q-menu__separator {
+  height: 2px;
+  margin: 5px 8px;
+}
+
+[data-study="Menu"][data-variant="roomy-spaced"] .q-menu__group {
+  gap: 4px;
+}
+
+[data-study="Menu"][data-variant="roomy-spaced"] .q-menu__group-label {
+  padding: 8px 12px 3px;
+}
+
+/* The menu has no placement/flip props, so pin its real positioner below
+   the trigger, aligned to the trigger's start edge. This overrides the
+   popper's viewport flip/shift math inside the short frame. */
+[data-study="Menu"] .q-menu {
+  position: relative;
+}
+
+[data-study="Menu"] .q-menu > .q-menu__positioner {
+  position: absolute !important;
+  top: calc(100% + 8px) !important;
+  left: 0 !important;
+  transform: none !important;
+}
+
+/* --- Popover: same Share content and link-name field in both;
+   stacked field vs label and field on one row --- */
+
+[data-study="Popover"] .q-popover__content {
+  max-width: min(320px, calc(100vw - 24px));
+  max-height: min(calc(100dvh - 76px), 340px);
+  overflow-y: auto;
+}
+
+/* flip is off in props; pin the portalled positioner below the Share
+   trigger at the frame's start edge so neither variant can flip above
+   the frame or drift offscreen at narrow widths. (Single-pane frames
+   only; with both panes stacked the popper's own below-trigger
+   placement governs.) */
+body[data-study="Popover"]:has(.lab-pane:only-of-type) .q-popover__positioner {
+  position: fixed !important;
+  top: 64px !important;
+  left: 14px !important;
+  transform: none !important;
+}
+
+[data-study="Popover"] .q-popover__arrow {
+  display: none;
+}
+
+[data-study="Popover"][data-variant="stacked-field"] .q-popover__content {
+  width: min(15rem, calc(100vw - 24px));
+}
+
+[data-study="Popover"][data-variant="stacked-field"]
+  .q-popover__content
+  > .q-popover__field {
+  display: grid;
+  gap: 6px;
+}
+
+[data-study="Popover"][data-variant="inline-field"] .q-popover__content {
+  width: min(20rem, calc(100vw - 24px));
+}
+
+[data-study="Popover"][data-variant="inline-field"]
+  .q-popover__content
+  > .q-popover__field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+[data-study="Popover"][data-variant="inline-field"]
+  .q-popover__content
+  > .q-popover__field
+  > .q-popover__field-label {
+  flex: none;
+  white-space: nowrap;
+}
+
+[data-study="Popover"][data-variant="inline-field"]
+  .q-popover__content
+  > .q-popover__field
+  > .q-popover__field-control {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* --- Tooltip: above vs below (placement comes from the look props) --- */
+
+.lab-cell[data-study="Tooltip"],
+body[data-study="Tooltip"] .lab-cell {
+  padding-block: 3rem;
+  box-sizing: border-box;
+}
+
+[data-study="Tooltip"] .q-tooltip__content {
+  max-width: min(260px, calc(100vw - 24px));
+}
+
+/* --- Tour: anchored card vs centered card (placement from look props).
+   The frame starts the tour via its real trigger; the first step target
+   is the rendered "search" demo anchor. --- */
+
+/* Zag's popper writes inline `min-width: max-content`, which forces the
+   card to its unwrapped width (393px) past any max-width and offscreen
+   in a 298px pane (anchored x=12 spilling right, centered x=-47). Pin
+   the used width against that inline measurement. */
+[data-study="Tour"] .q-tour__positioner {
+  width: min(20rem, calc(100vw - 24px)) !important;
+  min-width: 0 !important;
+  max-width: calc(100vw - 24px) !important;
+  box-sizing: border-box;
+}
+
+/* Anchored steps: Zag's center fallback is translate3d(0, -100vh), and
+   its flip puts the card over the targets. Pin the real card below the
+   trigger/targets row instead, clear of the highlighted target. */
+[data-study="Tour"] .q-tour__positioner:not([data-placement="center"]) {
+  position: fixed !important;
+  top: 116px !important;
+  left: 12px !important;
+  transform: none !important;
+}
+
+[data-study="Tour"]
+  .q-tour__positioner:not([data-placement="center"])
+  .q-tour__content {
+  max-height: calc(100dvh - 132px);
+}
+
+/* Centered steps: a stand-alone card centered over the dimmed frame,
+   in clear contrast to the anchored card above. */
+[data-study="Tour"][data-variant="centered-card"]
+  .q-tour__positioner[data-placement="center"] {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  width: min(20rem, calc(100vw - 24px));
+  transform: translate(-50%, -50%) !important;
+}
+
+[data-study="Tour"] .q-tour__arrow {
+  display: none;
+}
+
+[data-study="Tour"] .q-tour__content {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+}
+
+[data-study="Tour"] .q-tour__header,
+[data-study="Tour"] .q-tour__footer,
+[data-study="Tour"] .q-tour__actions,
+[data-study="Tour"] .q-tour__title,
+[data-study="Tour"] .q-tour__description,
+[data-study="Tour"] .q-tour__progress {
+  min-width: 0;
+}
+
+[data-study="Tour"] .q-tour__title,
+[data-study="Tour"] .q-tour__description,
+[data-study="Tour"] .q-tour__progress {
+  overflow-wrap: break-word;
+}
+
+[data-study="Tour"] .q-tour__footer,
+[data-study="Tour"] .q-tour__actions {
+  flex-wrap: wrap;
+}
+
+[data-study="Tour"] .q-tour__targets {
+  position: relative;
+  z-index: 1;
+}
+
+/* Narrow panes (270-360px): both cards are near full-pane width, so the
+   anchored card's x=12 under the targets and the centered card would
+   land in almost the same place. Drop the centered card well below that
+   row and remove its target outline/spotlight so the options still read
+   differently; tighten padding/gaps so title, description and footer
+   actions wrap inside the card instead of clipping. Desktop (>480px)
+   keeps the centered card over the highlighted target. */
+@media (max-width: 480px) {
+  [data-study="Tour"][data-variant="centered-card"]
+    .q-tour__positioner[data-placement="center"] {
+    top: calc(50% + 56px) !important;
+  }
+
+  [data-study="Tour"][data-variant="centered-card"]
+    .q-tour__target[data-tour-highlighted] {
+    outline: none !important;
+  }
+
+  [data-study="Tour"][data-variant="centered-card"] .q-tour__spotlight {
+    display: none !important;
+  }
+
+  [data-study="Tour"] .q-tour__content {
+    padding: 12px;
+  }
+
+  [data-study="Tour"] .q-tour__footer {
+    gap: 6px;
+  }
+
+  [data-study="Tour"] .q-tour__actions {
+    gap: 6px;
+    justify-content: flex-end;
+  }
+
+  [data-study="Tour"] .q-tour__action {
+    padding: 5px 9px;
+  }
+}
+
+/* --- Motion is frozen in the isolated frame; drop entrance motion --- */
+
+[data-study="CommandPalette"] .q-command-palette__dialog,
+[data-study="Dialog"] .q-dialog__content,
+[data-study="Dialog"] .q-dialog__backdrop,
+[data-study="Drawer"] .q-drawer__content,
+[data-study="Menu"] .q-menu__content,
+[data-study="Popover"] .q-popover__content,
+[data-study="Tooltip"] .q-tooltip__content,
+[data-study="Tour"] .q-tour__content,
+[data-study="Tour"] .q-tour__backdrop,
+[data-study="Tour"] .q-tour__spotlight,
+[data-study="Tour"] .q-tour__positioner {
+  animation: none !important;
+  transition: none !important;
+}

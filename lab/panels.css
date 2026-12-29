@@ -1,0 +1,239 @@
+/* Panels lab: treatments scoped to the lab cell for each study/variant. */
+
+/* Splitter: same outer box either way, inspector pane tinted so the two
+   panes read apart at a glance. */
+.lab-cell[data-study="Splitter"] .q-splitter {
+  --q-splitter-handle-size: 22px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 292px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.lab-cell[data-study="Splitter"] .q-splitter__panel {
+  padding: 18px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.lab-cell[data-study="Splitter"] .q-splitter__panel:first-child {
+  background: var(--subtle);
+}
+
+.lab-cell[data-study="Splitter"]
+  .q-splitter[data-orientation="horizontal"]
+  .q-splitter__indicator {
+  width: 5px;
+  height: 38px;
+}
+
+.lab-cell[data-study="Splitter"]
+  .q-splitter[data-orientation="vertical"]
+  .q-splitter__indicator {
+  width: 38px;
+  height: 5px;
+}
+
+/* Carousel: one fixed viewport height for both densities; the two-up
+   variant tightens slide padding and type so both cards stay readable. */
+.lab-cell[data-study="Carousel"] .q-carousel {
+  --q-carousel-viewport-height: 236px;
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
+}
+
+.lab-cell[data-study="Carousel"][data-variant="one-at-a-time"]
+  .q-carousel__item {
+  padding: 24px 28px;
+}
+
+.lab-cell[data-study="Carousel"][data-variant="two-up"] .q-carousel__item {
+  padding: 16px 18px;
+  gap: 6px;
+}
+
+.lab-cell[data-study="Carousel"][data-variant="two-up"]
+  .q-carousel__slide-title {
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+
+.lab-cell[data-study="Carousel"][data-variant="two-up"]
+  .q-carousel__slide-text {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.lab-cell[data-study="Carousel"][data-variant="two-up"]
+  .q-carousel__slide-action {
+  margin-top: 4px;
+  padding: 5px 10px;
+  font-size: 0.8125rem;
+}
+
+/* Tabs: same list height and pane area either way; only the selected
+   treatment changes (segmented track vs accent pill). */
+.lab-cell[data-study="Tabs"] .q-tabs {
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+}
+
+.lab-cell[data-study="Tabs"] .q-tabs__list {
+  width: 100%;
+  min-height: 34px;
+  margin-bottom: 10px;
+}
+
+.lab-cell[data-study="Tabs"] .q-tabs__content {
+  min-height: 132px;
+  padding: var(--gap) 4px 2px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.lab-cell[data-study="Tabs"][data-variant="segmented-track"]
+  .q-tabs--segment
+  .q-tabs__list {
+  width: 100%;
+}
+
+.lab-cell[data-study="Tabs"][data-variant="accent-pills"]
+  .q-tabs--pill
+  .q-tabs__list {
+  width: 100%;
+}
+
+/* Accordion: identical state in both variants (both sections open, same
+   triggers and text). Only the grouping changes: one flat box divided by
+   hairlines, or each section in its own bordered card. */
+.lab-cell[data-study="Accordion"] .q-accordion {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+}
+
+.lab-cell[data-study="Accordion"] .q-accordion__trigger {
+  min-height: 48px;
+  padding: 12px 18px;
+  font-size: 15px;
+}
+
+.lab-cell[data-study="Accordion"] .q-accordion__content {
+  padding: 0 18px 16px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.lab-cell[data-study="Accordion"][data-variant="divided-list"] .q-accordion {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.lab-cell[data-study="Accordion"][data-variant="divided-list"]
+  .q-accordion__item
+  + .q-accordion__item {
+  border-top: 1px solid var(--line);
+}
+
+.lab-cell[data-study="Accordion"][data-variant="separate-cards"] .q-accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.lab-cell[data-study="Accordion"][data-variant="separate-cards"]
+  .q-accordion__item {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+/* Collapsible: both variants start open with the same box height. The
+   boxed variant keeps the bordered surface and tints the panel; the
+   plain variant drops the box and marks the text with an accent edge. */
+.lab-cell[data-study="Collapsible"] .q-collapsible {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 560px;
+  min-height: 204px;
+  margin-inline: auto;
+}
+
+.lab-cell[data-study="Collapsible"][data-variant="tinted-box"]
+  .q-collapsible__content {
+  margin: 0 12px 12px;
+  padding: 14px 16px;
+  border-radius: calc(var(--radius) * 0.6);
+  background: var(--subtle);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.lab-cell[data-study="Collapsible"][data-variant="plain-panel"] .q-collapsible {
+  border-color: transparent;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.lab-cell[data-study="Collapsible"][data-variant="plain-panel"]
+  .q-collapsible__trigger {
+  padding: 12px 2px;
+}
+
+.lab-cell[data-study="Collapsible"][data-variant="plain-panel"]
+  .q-collapsible__content {
+  margin-left: 2px;
+  padding: 2px 0 6px 14px;
+  border-left: 3px solid var(--accent);
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* Narrow cells: trim padding and type so labels and pane copy stay
+   readable at 320px without changing either treatment. */
+@media (max-width: 480px) {
+  .lab-cell[data-study="Splitter"] .q-splitter__panel {
+    padding: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .lab-cell[data-study="Carousel"][data-variant="two-up"] .q-carousel__item {
+    padding: 14px 12px;
+  }
+
+  .lab-cell[data-study="Tabs"] .q-tabs__trigger {
+    padding: 7px 8px;
+    font-size: 12px;
+  }
+
+  .lab-cell[data-study="Accordion"] .q-accordion__trigger {
+    padding: 12px 14px;
+  }
+
+  .lab-cell[data-study="Accordion"] .q-accordion__content {
+    padding: 0 14px 14px;
+  }
+}

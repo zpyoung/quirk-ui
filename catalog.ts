@@ -1,6 +1,18 @@
 import { colors, fonts, presets, type Style } from "./styles";
+import {
+  isStudyId,
+  studies,
+  studyById,
+  studyGroups,
+  studyId,
+  type StudyId,
+} from "./lab/studies";
+import { humanizedTitle, type Study } from "./lab/types";
 
-export const samples = {
+export { isStudyId, studies, studyById, studyGroups, studyId };
+export type { StudyId };
+
+const legacySamples = {
   workspace: "Workspace",
   inbox: "Inbox",
   insights: "Analytics",
@@ -15,8 +27,57 @@ export const samples = {
   badges: "Badges",
   alerts: "Alerts",
 } as const;
-export type Sample = keyof typeof samples;
-export type Topic = "style" | Exclude<keyof Style, "name">;
+export type LegacySample = keyof typeof legacySamples;
+export type Sample = LegacySample | StudyId;
+export const samples: { [key in Sample]: string } = {
+  ...legacySamples,
+  ...(Object.fromEntries(
+    studies.map((s) => [studyId(s), s.title || humanizedTitle(s.name)]),
+  ) as { [key in StudyId]: string }),
+};
+export type LegacyTopic =
+  | "style"
+  | "dark"
+  | "tone"
+  | "accent"
+  | "iconWeight"
+  | "font"
+  | "headingCase"
+  | "tracking"
+  | "bodySize"
+  | "leading"
+  | "density"
+  | "divider"
+  | "depth"
+  | "radius"
+  | "buttonStyle"
+  | "buttonIcon"
+  | "buttonSize"
+  | "buttonRadius"
+  | "field"
+  | "labelPosition"
+  | "tabs"
+  | "switchShape"
+  | "badge"
+  | "alert"
+  | "navigation"
+  | "navActive"
+  | "inboxLayout"
+  | "unread"
+  | "avatar"
+  | "chartKind"
+  | "chartGrid"
+  | "metricLayout"
+  | "delta"
+  | "tableStyle"
+  | "layout"
+  | "connectors"
+  | "grid"
+  | "nodeShape"
+  | "nodeColor"
+  | "ports"
+  | "edgeStyle";
+export type Topic = LegacyTopic | StudyId;
 export type TopicKind = "token" | "layout" | "control";
 export type Option = {
   id: string;
@@ -45,7 +106,7 @@ export function optionIdForValue(value: unknown): string {
 export function pixelOptionId(n: number): string {
   return n + "px";
 }
-export const topicKinds = {
+const legacyTopicKinds = {
   style: "token",
   dark: "token",
   tone: "token",
@@ -88,6 +149,22 @@ export const topicKinds = {
   ports: "layout",
   edgeStyle: "control",
 } as const;
+function kindForStudy(s: Study): "control" | "layout" {
+  if (s.parts) {
+    if (s.parts.length) return "layout";
+  }
+  return "control";
+}
+export function kindForStudyId(id: StudyId): "control" | "layout" {
+  const found = studyById.get(id);
+  return found ? kindForStudy(found) : "control";
+}
+export const studyKinds: { [key in StudyId]?: TopicKind } = {};
+for (const item of studies) studyKinds[studyId(item)] = kindForStudy(item);
+export const topicKinds: { [key in Topic]: TopicKind } = {
+  ...legacyTopicKinds,
+  ...(studyKinds as { [key in StudyId]: TopicKind }),
+};
 export function kindForTopic(topic: Topic): TopicKind {
   return topicKinds[topic];
 }
@@ -104,7 +181,7 @@ function choice<K extends keyof Style>(
   return {
     id: topic,
     topic,
-    kind: topicKinds[topic],
+    kind: kindForTopic(topic),
     title,
     sample,
     question,
@@ -120,7 +197,7 @@ function choice<K extends keyof Style>(
   };
 }
 
-export const groups: { name: string; tests: Test[] }[] = [
+export const legacyGroups: { name: string; tests: Test[] }[] = [
   {
     name: "Look and feel",
     tests: [
@@ -470,11 +547,11 @@ export const groups: { name: string; tests: Test[] }[] = [
     ],
   },
 ];
-export const catalogVersion = 2;
-const originalTests = groups.flatMap((group) => group.tests);
-// The v1 topic/option ordering is frozen above. Migration of positional v1
-// votes replays against v1Tests, so append any future topics after this
-// snapshot (and extend `tests`) without disturbing saved choices.
+export const catalogVersion = 3;
+const originalTests = legacyGroups.flatMap((group) => group.tests);
+// The v1 topic/option ordering is frozen in legacyGroups above. Migration
+// of positional v1 votes replays against v1Tests, so new studies are
+// appended after this snapshot (in `tests`) without disturbing saved choices.
 export const v1Tests = originalTests;
 export const v1TopicOrder = originalTests.map((t) => t.topic);
 export const v1OptionIds = Object.fromEntries(
@@ -483,6 +560,30 @@ export const v1OptionIds = Object.fromEntries(
     typeof t.options === "number" ? [] : t.options.map((o) => o.id),
   ]),
 );
-export const tests = originalTests;
-export const testsByTopic = new Map(originalTests.map((t) => [t.topic, t]));
-export const testsById = new Map(originalTests.map((t) => [t.id, t]));
+export function testForStudy(s: Study): Test {
+  const id = studyId(s);
+  return {
+    id,
+    topic: id,
+    kind: kindForStudy(s),
+    title: s.title || humanizedTitle(s.name),
+    sample: id,
+    question: s.question,
+    options: s.options.map((look) => ({
+      id: look.id,
+      label: look.label,
+      patch: { variants: { [id]: look.id } },
+    })),
+  };
+}
+export const newGroups: { name: string; tests: Test[] }[] = studyGroups.map(
+  (group) => ({
+    name: group.name,
+    tests: group.studies.map((s) => testForStudy(s)),
+  }),
+);
+export const groups = [...legacyGroups, ...newGroups];
+export const newTests = newGroups.flatMap((group) => group.tests);
+export const tests = [...v1Tests, ...newTests];
+export const testsByTopic = new Map(tests.map((t) => [t.topic, t] as const));
+export const testsById = new Map(tests.map((t) => [t.id, t] as const));

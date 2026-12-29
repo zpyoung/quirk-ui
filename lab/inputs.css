@@ -1,0 +1,415 @@
+/* Form elements studies. Every treatment is scoped to its lab cell. */
+
+/* --- Field --- */
+
+.lab-cell[data-study="Field"][data-variant="inside-label-filled-box"]
+  .q-field__box {
+  padding: 9px 12px 10px;
+}
+
+.lab-cell[data-study="Field"][data-variant="inside-label-filled-box"]
+  .q-field__label {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lab-cell[data-study="Field"][data-variant="above-label-outlined-box"]
+  .q-field {
+  gap: 7px;
+}
+
+.lab-cell[data-study="Field"][data-variant="above-label-outlined-box"]
+  .q-field__label {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.lab-cell[data-study="Field"][data-variant="above-label-outlined-box"]
+  .q-field__box {
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.lab-cell[data-study="Field"][data-variant="above-label-outlined-box"]
+  .q-field__control {
+  font-size: 14px;
+}
+
+/* --- Textarea --- */
+
+.lab-cell[data-study="Textarea"][data-variant="fixed-three-rows"]
+  .q-textarea__control {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.lab-cell[data-study="Textarea"][data-variant="tall-ruled-auto-grow"]
+  .q-field__box {
+  background-color: var(--surface);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 27px,
+    color-mix(in srgb, var(--line) 70%, transparent) 27px,
+    color-mix(in srgb, var(--line) 70%, transparent) 28px
+  );
+  border: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.lab-cell[data-study="Textarea"][data-variant="tall-ruled-auto-grow"]
+  .q-textarea__control {
+  font-size: 14px;
+  line-height: 28px;
+}
+
+/* --- Checkbox --- */
+
+.lab-cell[data-study="Checkbox"][data-variant="square-check"]
+  .q-checkbox__control {
+  width: 20px;
+  height: 20px;
+  border-width: 2px;
+  border-radius: 5px;
+}
+
+.lab-cell[data-study="Checkbox"][data-variant="square-check"]
+  .q-checkbox__control::before {
+  left: 6px;
+  top: 2px;
+  width: 6px;
+  height: 11px;
+  border-width: 0 2.5px 2.5px 0;
+}
+
+.lab-cell[data-study="Checkbox"][data-variant="square-check"]
+  .q-checkbox__control:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.lab-cell[data-study="Checkbox"][data-variant="round-check-in-card"]
+  .q-checkbox__label {
+  align-items: center;
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.lab-cell[data-study="Checkbox"][data-variant="round-check-in-card"]
+  .q-checkbox__control {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  border-width: 2px;
+  border-radius: 50%;
+}
+
+.lab-cell[data-study="Checkbox"][data-variant="round-check-in-card"]
+  .q-checkbox__control::before {
+  left: 8px;
+  top: 3px;
+  width: 6px;
+  height: 12px;
+  border-width: 0 3px 3px 0;
+}
+
+.lab-cell[data-study="Checkbox"][data-variant="round-check-in-card"]
+  .q-checkbox__control:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.lab-cell[data-study="Checkbox"][data-variant="round-check-in-card"]
+  .q-checkbox__control::after {
+  left: 5px;
+  right: 5px;
+}
+
+.lab-cell[data-study="Checkbox"][data-variant="round-check-in-card"]
+  .q-checkbox__text {
+  font-weight: 600;
+}
+
+.lab-cell[data-study="Checkbox"][data-variant="round-check-in-card"]
+  .q-checkbox__hint {
+  margin-inline-start: 14px;
+}
+
+/* --- RadioGroup --- */
+
+.lab-cell[data-study="RadioGroup"][data-variant="vertical-list-with-notes"]
+  .q-radio-group__control {
+  width: 20px;
+  height: 20px;
+}
+
+.lab-cell[data-study="RadioGroup"][data-variant="vertical-list-with-notes"]
+  .q-radio-group__control::after {
+  inset: 5px;
+}
+
+.lab-cell[data-study="RadioGroup"][data-variant="vertical-list-with-notes"]
+  .q-radio-group__text {
+  font-size: 14px;
+}
+
+.lab-cell[data-study="RadioGroup"][data-variant="vertical-list-with-notes"]
+  .q-radio-group__description {
+  margin-inline-start: 28px;
+}
+
+.lab-cell[data-study="RadioGroup"][data-variant="inline-pills"]
+  .q-radio-group__options {
+  gap: 8px;
+}
+
+.lab-cell[data-study="RadioGroup"][data-variant="inline-pills"]
+  .q-radio-group__option-label {
+  align-items: center;
+  padding: 8px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.lab-cell[data-study="RadioGroup"][data-variant="inline-pills"]
+  .q-radio-group__option:has(.q-radio-group__control:checked)
+  .q-radio-group__option-label {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.lab-cell[data-study="RadioGroup"][data-variant="inline-pills"]
+  .q-radio-group__option:has(.q-radio-group__control:checked)
+  .q-radio-group__text {
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.lab-cell[data-study="RadioGroup"][data-variant="inline-pills"]
+  .q-radio-group__option:has(.q-radio-group__control:checked)
+  .q-radio-group__control {
+  background: color-mix(in srgb, var(--on-accent) 18%, transparent);
+  border-color: var(--on-accent);
+}
+
+.lab-cell[data-study="RadioGroup"][data-variant="inline-pills"]
+  .q-radio-group__description {
+  display: none;
+}
+
+/* --- NumberInput --- */
+
+.lab-cell[data-study="NumberInput"][data-variant="steppers-beside-value"]
+  .q-number__stepper {
+  width: 34px;
+  min-width: 34px;
+}
+
+.lab-cell[data-study="NumberInput"][data-variant="steppers-beside-value"]
+  .q-number__input {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.lab-cell[data-study="NumberInput"][data-variant="plain-centered-field"]
+  .q-number__control {
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.lab-cell[data-study="NumberInput"][data-variant="plain-centered-field"]
+  .q-number__input {
+  padding: 6px;
+  font-size: 20px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* --- Slider --- */
+
+.lab-cell[data-study="Slider"][data-variant="chunky-slider"] .q-slider__track {
+  height: 12px;
+}
+
+.lab-cell[data-study="Slider"][data-variant="chunky-slider"] .q-slider__thumb {
+  width: 30px;
+  height: 30px;
+  background: var(--accent);
+  border: 2px solid var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.lab-cell[data-study="Slider"][data-variant="chunky-slider"]
+  .q-slider__value-text {
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.lab-cell[data-study="Slider"][data-variant="slim-slider"] .q-slider__track {
+  height: 4px;
+  background: color-mix(in srgb, var(--ink) 14%, var(--surface));
+}
+
+.lab-cell[data-study="Slider"][data-variant="slim-slider"] .q-slider__range {
+  background: color-mix(in srgb, var(--accent) 60%, var(--surface));
+}
+
+.lab-cell[data-study="Slider"][data-variant="slim-slider"] .q-slider__thumb {
+  width: 18px;
+  height: 18px;
+  background: var(--surface);
+  border: 3px solid var(--accent);
+  box-shadow: none;
+}
+
+.lab-cell[data-study="Slider"][data-variant="slim-slider"]
+  .q-slider__value-text {
+  padding: 2px 9px;
+  background: var(--tint);
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 12px;
+}
+
+/* --- RangeSlider --- */
+
+.lab-cell[data-study="RangeSlider"][data-variant="broad-band-slider"]
+  .q-slider__track {
+  height: 14px;
+}
+
+.lab-cell[data-study="RangeSlider"][data-variant="broad-band-slider"]
+  .q-slider__thumb {
+  width: 30px;
+  height: 30px;
+  background: var(--accent);
+  border: 2px solid var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.lab-cell[data-study="RangeSlider"][data-variant="broad-band-slider"]
+  .q-slider__value-text {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.lab-cell[data-study="RangeSlider"][data-variant="slim-band-slider"]
+  .q-slider__track {
+  height: 5px;
+  background: color-mix(in srgb, var(--ink) 14%, var(--surface));
+}
+
+.lab-cell[data-study="RangeSlider"][data-variant="slim-band-slider"]
+  .q-slider__range {
+  background: color-mix(in srgb, var(--accent) 45%, var(--surface));
+}
+
+.lab-cell[data-study="RangeSlider"][data-variant="slim-band-slider"]
+  .q-slider__thumb {
+  width: 18px;
+  height: 18px;
+  background: var(--surface);
+  border: 3px solid var(--accent);
+  box-shadow: none;
+}
+
+.lab-cell[data-study="RangeSlider"][data-variant="slim-band-slider"]
+  .q-slider__value-text {
+  padding: 2px 9px;
+  background: var(--tint);
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 12px;
+}
+
+/* --- TagsInput --- */
+
+.lab-cell[data-study="TagsInput"][data-variant="pill-tags-filled-box"]
+  .q-tags-input__tag {
+  padding: 3px 6px 3px 11px;
+}
+
+.lab-cell[data-study="TagsInput"][data-variant="pill-tags-filled-box"]
+  .q-tags-input__remove {
+  width: 22px;
+  height: 22px;
+}
+
+.lab-cell[data-study="TagsInput"][data-variant="square-tags-outlined-box"]
+  .q-tags-input__box {
+  padding: 9px 11px 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.lab-cell[data-study="TagsInput"][data-variant="square-tags-outlined-box"]
+  .q-tags-input__tag {
+  padding: 3px 5px 3px 9px;
+  background: var(--subtle);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+.lab-cell[data-study="TagsInput"][data-variant="square-tags-outlined-box"]
+  .q-tags-input__remove {
+  border-radius: 4px;
+}
+
+/* --- FileUpload --- */
+
+.lab-cell[data-study="FileUpload"][data-variant="compact-drop-zone"]
+  .q-upload__dropzone {
+  gap: 8px;
+  padding: 14px;
+}
+
+.lab-cell[data-study="FileUpload"][data-variant="compact-drop-zone"]
+  .q-upload__trigger {
+  min-height: 34px;
+  border-radius: 999px;
+}
+
+.lab-cell[data-study="FileUpload"][data-variant="tall-drop-zone"]
+  .q-upload__dropzone {
+  gap: 12px;
+  padding: 30px 16px;
+  background: var(--tint);
+  border: 2px dashed color-mix(in srgb, var(--accent) 65%, var(--line));
+  border-radius: calc(var(--radius) * 1.4);
+}
+
+.lab-cell[data-study="FileUpload"][data-variant="tall-drop-zone"]
+  .q-upload__drop-text {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.lab-cell[data-study="FileUpload"][data-variant="tall-drop-zone"]
+  .q-upload__trigger {
+  min-height: 38px;
+  padding: 0 18px;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: calc(var(--radius) * 0.5);
+  color: var(--accent);
+}

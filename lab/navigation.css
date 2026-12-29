@@ -1,0 +1,739 @@
+/* Wayfinding lab studies. Every rule is scoped to its study cell (or to
+   the body carrying the same study, for menu portals), and to the real
+   widget parts from css/widgets/navigation.css, navbar.css and tree.css. */
+
+/* ------------------------------- Breadcrumb ------------------------------ */
+
+/* Compact: collapsed trail, chevron separators, plain bold current page. */
+.q-ui
+  .lab-cell[data-study="Breadcrumb"][data-variant="compact-chevrons"]
+  .q-breadcrumb {
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.q-ui
+  .lab-cell[data-study="Breadcrumb"][data-variant="compact-chevrons"]
+  .q-breadcrumb__list {
+  gap: 2px 4px;
+}
+.q-ui
+  .lab-cell[data-study="Breadcrumb"][data-variant="compact-chevrons"]
+  .q-breadcrumb__item {
+  gap: 4px;
+}
+.q-ui
+  .lab-cell[data-study="Breadcrumb"][data-variant="compact-chevrons"]
+  .q-breadcrumb__item
+  a,
+.q-ui
+  .lab-cell[data-study="Breadcrumb"][data-variant="compact-chevrons"]
+  .q-breadcrumb__link {
+  padding: 1px 2px;
+  border-radius: 4px;
+  text-decoration: none;
+}
+.q-ui
+  .lab-cell[data-study="Breadcrumb"][data-variant="compact-chevrons"]
+  .q-breadcrumb__current {
+  padding: 1px 2px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.q-ui
+  .lab-cell[data-study="Breadcrumb"][data-variant="compact-chevrons"]
+  .q-breadcrumb__separator
+  .q-separator {
+  display: none;
+}
+.q-ui
+  .lab-cell[data-study="Breadcrumb"][data-variant="compact-chevrons"]
+  .q-breadcrumb__separator::after {
+  content: "›";
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1;
+}
+.q-ui
+  .lab-cell[data-study="Breadcrumb"][data-variant="compact-chevrons"]
+  .q-breadcrumb__ellipsis {
+  padding: 1px 4px;
+  letter-spacing: 0.08em;
+}
+
+/* Wide: every step shown as a pill, solid pill for the current page. */
+.q-ui
+  .lab-cell[data-study="Breadcrumb"][data-variant="stepped-pills"]
+  .q-breadcrumb {
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+.q-ui
+  .lab-cell[data-study="Breadcrumb"][data-variant="stepped-pills"]
+  .q-breadcrumb__list {
+  gap: 6px 8px;
+}
+.q-ui
+  .lab-cell[data-study="Breadcrumb"][data-variant="stepped-pills"]
+  .q-breadcrumb__item {
+  gap: 8px;
+}
+.q-ui
+  .lab-cell[data-study="Breadcrumb"][data-variant="stepped-pills"]
+  .q-breadcrumb__item
+  a,
+.q-ui
+  .lab-cell[data-study="Breadcrumb"][data-variant="stepped-pills"]
+  .q-breadcrumb__link {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.q-ui
+  .lab-cell[data-study="Breadcrumb"][data-variant="stepped-pills"]
+  .q-breadcrumb__current {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+.q-ui
+  .lab-cell[data-study="Breadcrumb"][data-variant="stepped-pills"]
+  .q-breadcrumb__separator
+  .q-separator {
+  display: none;
+}
+.q-ui
+  .lab-cell[data-study="Breadcrumb"][data-variant="stepped-pills"]
+  .q-breadcrumb__separator::after {
+  content: "→";
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1;
+}
+.q-ui
+  .lab-cell[data-study="Breadcrumb"][data-variant="stepped-pills"]
+  .q-breadcrumb__ellipsis {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border: 1px dashed var(--line);
+  border-radius: 999px;
+  background: var(--subtle);
+}
+
+/* -------------------------------- Navbar --------------------------------- */
+
+/* Compact: short bar, underlined current link, plain text action. */
+.q-ui
+  .lab-cell[data-study="Navbar"][data-variant="underline-current"]
+  .q-navbar {
+  --q-navbar-height: 42px;
+  min-block-size: 42px;
+  padding-inline: 10px;
+  gap: 8px;
+  font-size: 13px;
+}
+.q-ui
+  .lab-cell[data-study="Navbar"][data-variant="underline-current"]
+  .q-navbar
+  .q-nav-item {
+  padding: 6px 8px;
+  font-size: 13px;
+  border-radius: 4px;
+}
+.q-ui
+  .lab-cell[data-study="Navbar"][data-variant="underline-current"]
+  .q-navbar
+  .q-nav-item.q-navbar__brand {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.q-ui
+  .lab-cell[data-study="Navbar"][data-variant="underline-current"]
+  .q-navbar
+  .q-nav-item[aria-current]:not([aria-current="false"]) {
+  background: transparent;
+  box-shadow: inset 0 -3px var(--accent);
+  border-radius: 4px 4px 0 0;
+  color: var(--ink);
+  font-weight: 700;
+}
+.q-ui
+  .lab-cell[data-study="Navbar"][data-variant="underline-current"]
+  .q-navbar__list {
+  gap: 2px;
+}
+.q-ui
+  .lab-cell[data-study="Navbar"][data-variant="underline-current"]
+  .q-navbar__overflow
+  > * {
+  padding: 6px 8px;
+  border-radius: 4px;
+  font-size: 13px;
+}
+.q-ui
+  .lab-cell[data-study="Navbar"][data-variant="underline-current"]
+  .q-navbar__actions
+  .q-navbar__action {
+  color: var(--accent);
+  font-weight: 650;
+}
+body[data-study="Navbar"][data-variant="underline-current"] .q-menu__item {
+  font-size: 13px;
+}
+
+/* Wide: taller bar, outlined pills, filled current pill and action. */
+.q-ui .lab-cell[data-study="Navbar"][data-variant="pill-current"] .q-navbar {
+  --q-navbar-height: 54px;
+  min-block-size: 54px;
+  padding-inline: 14px;
+  gap: 10px;
+  font-size: 14px;
+}
+.q-ui
+  .lab-cell[data-study="Navbar"][data-variant="pill-current"]
+  .q-navbar
+  .q-nav-item {
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 600;
+}
+.q-ui
+  .lab-cell[data-study="Navbar"][data-variant="pill-current"]
+  .q-navbar
+  .q-nav-item.q-navbar__brand {
+  border-color: transparent;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 700;
+}
+.q-ui
+  .lab-cell[data-study="Navbar"][data-variant="pill-current"]
+  .q-navbar
+  .q-nav-item[aria-current]:not([aria-current="false"]) {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+.q-ui
+  .lab-cell[data-study="Navbar"][data-variant="pill-current"]
+  .q-navbar__list {
+  gap: 6px;
+}
+.q-ui
+  .lab-cell[data-study="Navbar"][data-variant="pill-current"]
+  .q-navbar__overflow
+  > * {
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 600;
+}
+.q-ui
+  .lab-cell[data-study="Navbar"][data-variant="pill-current"]
+  .q-navbar__overflow[data-state="current"]
+  > * {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.q-ui
+  .lab-cell[data-study="Navbar"][data-variant="pill-current"]
+  .q-navbar__actions
+  .q-navbar__action {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+body[data-study="Navbar"][data-variant="pill-current"] .q-menu__item {
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+/* Responsive navbar: below the widget drawer breakpoint the lab keeps the
+   real nav visible and wraps it under the brand instead of hiding links
+   behind the drawer trigger, so the current-link treatment stays visible
+   at phone widths. */
+@media (max-width: 640px) {
+  .q-ui .lab-cell[data-study="Navbar"] .q-navbar {
+    flex-wrap: wrap;
+    padding-block: 8px;
+  }
+  .q-ui .lab-cell[data-study="Navbar"] .q-navbar__nav {
+    display: flex;
+    order: 3;
+    flex-basis: 100%;
+  }
+  .q-ui .lab-cell[data-study="Navbar"] .q-navbar__list {
+    flex-wrap: wrap;
+  }
+  .q-ui .lab-cell[data-study="Navbar"] .q-navbar__mobile {
+    display: none;
+  }
+}
+
+/* ------------------------------- Pagination ------------------------------ */
+
+/* Compact: small squares, arrow-only previous/next, quiet summary. */
+.q-ui
+  .lab-cell[data-study="Pagination"][data-variant="compact-arrow-pages"]
+  .q-pagination {
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+.q-ui
+  .lab-cell[data-study="Pagination"][data-variant="compact-arrow-pages"]
+  .q-pagination__list {
+  gap: 4px;
+}
+.q-ui
+  .lab-cell[data-study="Pagination"][data-variant="compact-arrow-pages"]
+  .q-pagination__control {
+  min-width: 30px;
+  height: 30px;
+  padding-inline: 6px;
+  border-radius: 7px;
+  font-size: 12.5px;
+}
+.q-ui
+  .lab-cell[data-study="Pagination"][data-variant="compact-arrow-pages"]
+  .q-pagination__previous,
+.q-ui
+  .lab-cell[data-study="Pagination"][data-variant="compact-arrow-pages"]
+  .q-pagination__next {
+  font-size: 0;
+}
+.q-ui
+  .lab-cell[data-study="Pagination"][data-variant="compact-arrow-pages"]
+  .q-pagination__previous::before {
+  content: "‹";
+  font-size: 17px;
+  line-height: 1;
+}
+.q-ui
+  .lab-cell[data-study="Pagination"][data-variant="compact-arrow-pages"]
+  .q-pagination__next::before {
+  content: "›";
+  font-size: 17px;
+  line-height: 1;
+}
+.q-ui
+  .lab-cell[data-study="Pagination"][data-variant="compact-arrow-pages"]
+  .q-pagination__ellipsis {
+  min-width: 18px;
+  height: 30px;
+  font-size: 12.5px;
+}
+.q-ui
+  .lab-cell[data-study="Pagination"][data-variant="compact-arrow-pages"]
+  .q-pagination__summary {
+  margin-block-start: 6px;
+  font-size: 11.5px;
+}
+
+/* Wide: tall pills, full Previous/Next words, wider page window. */
+.q-ui
+  .lab-cell[data-study="Pagination"][data-variant="spacious-labelled-pages"]
+  .q-pagination {
+  font-size: 14px;
+  line-height: 1.3;
+}
+.q-ui
+  .lab-cell[data-study="Pagination"][data-variant="spacious-labelled-pages"]
+  .q-pagination__list {
+  gap: 6px;
+}
+.q-ui
+  .lab-cell[data-study="Pagination"][data-variant="spacious-labelled-pages"]
+  .q-pagination__control {
+  min-width: 40px;
+  height: 40px;
+  padding-inline: 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.q-ui
+  .lab-cell[data-study="Pagination"][data-variant="spacious-labelled-pages"]
+  .q-pagination__previous,
+.q-ui
+  .lab-cell[data-study="Pagination"][data-variant="spacious-labelled-pages"]
+  .q-pagination__next {
+  padding-inline: 18px;
+}
+.q-ui
+  .lab-cell[data-study="Pagination"][data-variant="spacious-labelled-pages"]
+  .q-pagination__control.q-pagination__current,
+.q-ui
+  .lab-cell[data-study="Pagination"][data-variant="spacious-labelled-pages"]
+  .q-pagination__control[aria-current="page"] {
+  font-weight: 700;
+}
+.q-ui
+  .lab-cell[data-study="Pagination"][data-variant="spacious-labelled-pages"]
+  .q-pagination__ellipsis {
+  min-width: 24px;
+  height: 40px;
+  font-size: 14px;
+}
+.q-ui
+  .lab-cell[data-study="Pagination"][data-variant="spacious-labelled-pages"]
+  .q-pagination__summary {
+  margin-block-start: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* -------------------------------- Timeline ------------------------------- */
+
+/* Compact: tight rows, thin solid connector, small tone markers. */
+.q-ui
+  .lab-cell[data-study="Timeline"][data-variant="compact-line"]
+  .q-timeline {
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.q-ui
+  .lab-cell[data-study="Timeline"][data-variant="compact-line"]
+  .q-timeline__list {
+  gap: 10px;
+}
+.q-ui
+  .lab-cell[data-study="Timeline"][data-variant="compact-line"]
+  .q-timeline__item {
+  grid-template-columns: 0.65rem minmax(0, 1fr);
+  column-gap: 8px;
+}
+.q-ui
+  .lab-cell[data-study="Timeline"][data-variant="compact-line"]
+  .q-timeline__item::before {
+  inset-inline-start: calc(0.325rem - 0.5px);
+  top: 14px;
+  bottom: -10px;
+  width: 1px;
+  background: var(--line);
+}
+.q-ui
+  .lab-cell[data-study="Timeline"][data-variant="compact-line"]
+  .q-timeline__marker {
+  width: 8px;
+  height: 8px;
+  margin-block-start: 4px;
+  margin-inline-start: 0;
+  border-width: 1px;
+  box-shadow: none;
+}
+.q-ui
+  .lab-cell[data-study="Timeline"][data-variant="compact-line"]
+  .q-timeline__content {
+  gap: 2px;
+}
+.q-ui
+  .lab-cell[data-study="Timeline"][data-variant="compact-line"]
+  .q-timeline__heading {
+  font-size: 13px;
+  line-height: 1.3;
+}
+.q-ui
+  .lab-cell[data-study="Timeline"][data-variant="compact-line"]
+  .q-timeline__time {
+  font-size: 11.5px;
+}
+.q-ui
+  .lab-cell[data-study="Timeline"][data-variant="compact-line"]
+  .q-timeline__body {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.q-ui
+  .lab-cell[data-study="Timeline"][data-variant="compact-line"]
+  .q-timeline__body
+  p {
+  margin: 0;
+}
+.q-ui
+  .lab-cell[data-study="Timeline"][data-variant="compact-line"]
+  .q-timeline__status
+  .q-status {
+  padding: 1px 7px;
+  font-size: 11px;
+}
+.q-ui
+  .lab-cell[data-study="Timeline"][data-variant="compact-line"]
+  .q-timeline__action {
+  min-height: 28px;
+  padding-inline: 10px;
+  font-size: 12.5px;
+}
+
+/* Wide: carded events, dashed connector, ringed tone markers. */
+.q-ui
+  .lab-cell[data-study="Timeline"][data-variant="carded-events"]
+  .q-timeline {
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.q-ui
+  .lab-cell[data-study="Timeline"][data-variant="carded-events"]
+  .q-timeline__list {
+  gap: 14px;
+}
+.q-ui
+  .lab-cell[data-study="Timeline"][data-variant="carded-events"]
+  .q-timeline__item {
+  grid-template-columns: 1.15rem minmax(0, 1fr);
+  column-gap: 12px;
+}
+.q-ui
+  .lab-cell[data-study="Timeline"][data-variant="carded-events"]
+  .q-timeline__item::before {
+  inset-inline-start: calc(0.575rem - 1px);
+  top: 24px;
+  bottom: -14px;
+  width: 2px;
+  background-color: transparent;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--line) 0,
+    var(--line) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+}
+.q-ui
+  .lab-cell[data-study="Timeline"][data-variant="carded-events"]
+  .q-timeline__marker {
+  width: 14px;
+  height: 14px;
+  margin-block-start: 3px;
+  margin-inline-start: 0;
+  border: 3px solid var(--surface);
+  box-shadow: 0 0 0 2px var(--line);
+}
+.q-ui
+  .lab-cell[data-study="Timeline"][data-variant="carded-events"]
+  .q-timeline__content {
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) * 0.8);
+  background: var(--surface);
+}
+.q-ui
+  .lab-cell[data-study="Timeline"][data-variant="carded-events"]
+  .q-timeline__heading {
+  font-size: 15px;
+  line-height: 1.3;
+}
+.q-ui
+  .lab-cell[data-study="Timeline"][data-variant="carded-events"]
+  .q-timeline__time {
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+}
+.q-ui
+  .lab-cell[data-study="Timeline"][data-variant="carded-events"]
+  .q-timeline__body {
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.q-ui
+  .lab-cell[data-study="Timeline"][data-variant="carded-events"]
+  .q-timeline__body
+  p {
+  margin: 0;
+}
+.q-ui
+  .lab-cell[data-study="Timeline"][data-variant="carded-events"]
+  .q-timeline__status
+  .q-status {
+  padding: 3px 10px;
+  font-size: 12.5px;
+}
+.q-ui
+  .lab-cell[data-study="Timeline"][data-variant="carded-events"]
+  .q-timeline__action {
+  min-height: 34px;
+  padding-inline: 14px;
+  font-size: 13.5px;
+}
+
+/* -------------------------------- TreeView ------------------------------- */
+
+/* Compact: short rows, narrow indent, no guides, tinted selection. */
+.q-ui
+  .lab-cell[data-study="TreeView"][data-variant="compact-flat-tree"]
+  .q-tree-view {
+  --tree-view-indent: 12px;
+  gap: 3px;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.q-ui
+  .lab-cell[data-study="TreeView"][data-variant="compact-flat-tree"]
+  .q-tree-view__label {
+  font-size: 12.5px;
+}
+.q-ui
+  .lab-cell[data-study="TreeView"][data-variant="compact-flat-tree"]
+  .q-tree-view__tree {
+  padding: 3px;
+}
+.q-ui
+  .lab-cell[data-study="TreeView"][data-variant="compact-flat-tree"]
+  .q-tree-view__branch-control,
+.q-ui
+  .lab-cell[data-study="TreeView"][data-variant="compact-flat-tree"]
+  .q-tree-view__item {
+  min-height: 25px;
+  gap: 4px;
+  padding-block: 2px;
+  padding-inline-start: calc(
+    6px + (var(--depth, 1) - 1) * var(--tree-view-indent)
+  );
+  border-radius: 5px;
+  font-size: 12.5px;
+}
+.q-ui
+  .lab-cell[data-study="TreeView"][data-variant="compact-flat-tree"]
+  .q-tree-view__branch-trigger {
+  width: 14px;
+  height: 14px;
+  font-size: 11px;
+}
+.q-ui
+  .lab-cell[data-study="TreeView"][data-variant="compact-flat-tree"]
+  .q-tree-view__branch-guide {
+  display: none;
+}
+.q-ui
+  .lab-cell[data-study="TreeView"][data-variant="compact-flat-tree"]
+  .q-tree-view__branch-control[data-selected],
+.q-ui
+  .lab-cell[data-study="TreeView"][data-variant="compact-flat-tree"]
+  .q-tree-view__item[data-selected] {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  box-shadow: inset 3px 0 var(--accent);
+  font-weight: 650;
+}
+
+/* Wide: tall rows, deep indent, dashed guides, solid selection. */
+.q-ui
+  .lab-cell[data-study="TreeView"][data-variant="roomy-guided-tree"]
+  .q-tree-view {
+  --tree-view-indent: 26px;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.q-ui
+  .lab-cell[data-study="TreeView"][data-variant="roomy-guided-tree"]
+  .q-tree-view__label {
+  font-size: 14px;
+}
+.q-ui
+  .lab-cell[data-study="TreeView"][data-variant="roomy-guided-tree"]
+  .q-tree-view__tree {
+  padding: 6px;
+}
+.q-ui
+  .lab-cell[data-study="TreeView"][data-variant="roomy-guided-tree"]
+  .q-tree-view__branch-control,
+.q-ui
+  .lab-cell[data-study="TreeView"][data-variant="roomy-guided-tree"]
+  .q-tree-view__item {
+  min-height: 36px;
+  gap: 8px;
+  padding-block: 6px;
+  padding-inline-start: calc(
+    10px + (var(--depth, 1) - 1) * var(--tree-view-indent)
+  );
+  border-radius: 8px;
+  font-size: 14px;
+}
+.q-ui
+  .lab-cell[data-study="TreeView"][data-variant="roomy-guided-tree"]
+  .q-tree-view__branch-guide {
+  border-left: 2px dashed var(--line);
+  opacity: 1;
+}
+.q-ui
+  .lab-cell[data-study="TreeView"][data-variant="roomy-guided-tree"]
+  .q-tree-view__branch-control[data-selected],
+.q-ui
+  .lab-cell[data-study="TreeView"][data-variant="roomy-guided-tree"]
+  .q-tree-view__item[data-selected] {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+.q-ui
+  .lab-cell[data-study="TreeView"][data-variant="roomy-guided-tree"]
+  .q-tree-view__item-indicator {
+  color: var(--on-accent);
+}
+.q-ui
+  .lab-cell[data-study="TreeView"][data-variant="roomy-guided-tree"]
+  .q-tree-view__branch-control[data-selected]
+  .q-tree-view__branch-trigger,
+.q-ui
+  .lab-cell[data-study="TreeView"][data-variant="roomy-guided-tree"]
+  .q-tree-view__item[data-selected]
+  .q-tree-view__branch-trigger {
+  color: var(--on-accent);
+}
+
+/* Narrow screens: keep both densities legible without overflow. */
+@media (max-width: 560px) {
+  .q-ui
+    .lab-cell[data-study="Breadcrumb"][data-variant="stepped-pills"]
+    .q-breadcrumb__item
+    a,
+  .q-ui
+    .lab-cell[data-study="Breadcrumb"][data-variant="stepped-pills"]
+    .q-breadcrumb__link,
+  .q-ui
+    .lab-cell[data-study="Breadcrumb"][data-variant="stepped-pills"]
+    .q-breadcrumb__current {
+    padding: 5px 9px;
+  }
+  .q-ui
+    .lab-cell[data-study="Pagination"][data-variant="spacious-labelled-pages"]
+    .q-pagination__control {
+    min-width: 36px;
+    height: 38px;
+    padding-inline: 11px;
+  }
+  .q-ui
+    .lab-cell[data-study="Timeline"][data-variant="carded-events"]
+    .q-timeline__content {
+    padding: 10px 12px;
+  }
+  .q-ui
+    .lab-cell[data-study="TreeView"][data-variant="roomy-guided-tree"]
+    .q-tree-view {
+    --tree-view-indent: 20px;
+  }
+}

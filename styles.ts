@@ -1,3 +1,5 @@
+import type { StudyId } from "./lab/studies";
+
 export const fonts = {
   Inter: '"Inter Variable", sans-serif',
   Manrope: '"Manrope Variable", sans-serif',
@@ -64,6 +66,7 @@ export type Style = {
   depth: number;
   dark: boolean;
   tone: number;
+  variants?: { [id in StudyId]?: string };
 };
 export const presets: Style[] = [
   {

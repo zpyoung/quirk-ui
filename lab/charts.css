@@ -1,0 +1,397 @@
+/* Charts lab treatments. Every rule is scoped to its study cell. */
+
+/* LineChart: thick straight line with ringed dots vs thin stepped line. */
+.lab-cell[data-study="LineChart"][data-variant="line-straight-dots"]
+  .q-series__line {
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lab-cell[data-study="LineChart"][data-variant="line-straight-dots"]
+  .q-series__dot {
+  stroke-width: 3.5;
+}
+.lab-cell[data-study="LineChart"][data-variant="line-straight-dots"]
+  .q-series__halo {
+  opacity: 0.28;
+}
+.lab-cell[data-study="LineChart"][data-variant="line-straight-dots"]
+  .q-series__grid-v {
+  opacity: 0.3;
+}
+.lab-cell[data-study="LineChart"][data-variant="line-straight-dots"]
+  .q-series__grid-h {
+  stroke-width: 1.3;
+}
+.lab-cell[data-study="LineChart"][data-variant="line-stepped-clean"]
+  .q-series__line {
+  stroke-width: 2;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+.lab-cell[data-study="LineChart"][data-variant="line-stepped-clean"]
+  .q-series__dot,
+.lab-cell[data-study="LineChart"][data-variant="line-stepped-clean"]
+  .q-series__halo {
+  display: none;
+}
+.lab-cell[data-study="LineChart"][data-variant="line-stepped-clean"]
+  .q-series__grid-v {
+  opacity: 0.9;
+  stroke-dasharray: 2 4;
+}
+.lab-cell[data-study="LineChart"][data-variant="line-stepped-clean"]
+  .q-series__axis-label {
+  font-weight: 600;
+}
+
+/* BarChart: wide square bars vs narrow rounded bars. */
+.lab-cell[data-study="BarChart"][data-variant="bar-wide-square"]
+  .q-series__bar {
+  rx: 0;
+  transform: scaleX(0.94);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.lab-cell[data-study="BarChart"][data-variant="bar-wide-square"]
+  .q-series__baseline {
+  stroke-width: 2.5;
+}
+.lab-cell[data-study="BarChart"][data-variant="bar-wide-square"]
+  .q-series__grid-v {
+  opacity: 0.3;
+}
+.lab-cell[data-study="BarChart"][data-variant="bar-wide-square"]
+  .q-series__axis-label {
+  font-size: 12px;
+  font-weight: 600;
+}
+.lab-cell[data-study="BarChart"][data-variant="bar-narrow-rounded"]
+  .q-series__bar {
+  rx: 7px;
+  transform: scaleX(0.55);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.lab-cell[data-study="BarChart"][data-variant="bar-narrow-rounded"]
+  .q-series__bar--active {
+  stroke-width: 1.6;
+}
+.lab-cell[data-study="BarChart"][data-variant="bar-narrow-rounded"]
+  .q-series__grid-v {
+  display: none;
+}
+.lab-cell[data-study="BarChart"][data-variant="bar-narrow-rounded"]
+  .q-series__axis-label {
+  color: var(--muted);
+}
+
+/* Sparkline: thick straight path with a ringed end dot vs thin stepped. */
+.lab-cell[data-study="Sparkline"][data-variant="spark-straight-bold"]
+  .q-series__sparkline-path {
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lab-cell[data-study="Sparkline"][data-variant="spark-straight-bold"]
+  .q-series__sparkline-end {
+  r: 6px;
+  stroke: var(--surface);
+  stroke-width: 2.5;
+}
+.lab-cell[data-study="Sparkline"][data-variant="spark-straight-bold"]
+  .q-series__summary {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.lab-cell[data-study="Sparkline"][data-variant="spark-stepped-thin"]
+  .q-series__sparkline-path {
+  stroke-width: 1.7;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+.lab-cell[data-study="Sparkline"][data-variant="spark-stepped-thin"]
+  .q-series__sparkline-end {
+  display: none;
+}
+.lab-cell[data-study="Sparkline"][data-variant="spark-stepped-thin"]
+  .q-series__summary {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+/* BarList: ranked rows with chunky squared tracks vs slim ascending rows. */
+.lab-cell[data-study="BarList"][data-variant="barlist-descending-full"]
+  .q-bar-list__list {
+  gap: calc(var(--gap) * 0.55);
+}
+.lab-cell[data-study="BarList"][data-variant="barlist-descending-full"]
+  .q-bar-list__row {
+  padding: 8px 10px;
+}
+.lab-cell[data-study="BarList"][data-variant="barlist-descending-full"]
+  .q-bar-list__track {
+  height: 14px;
+  border-radius: 4px;
+}
+.lab-cell[data-study="BarList"][data-variant="barlist-descending-full"]
+  .q-bar-list__fill {
+  border-radius: 4px;
+}
+.lab-cell[data-study="BarList"][data-variant="barlist-descending-full"]
+  .q-bar-list__rank {
+  color: var(--ink);
+  font-weight: 700;
+}
+.lab-cell[data-study="BarList"][data-variant="barlist-ascending-compact"]
+  .q-bar-list__list {
+  gap: 2px;
+}
+.lab-cell[data-study="BarList"][data-variant="barlist-ascending-compact"]
+  .q-bar-list__row {
+  grid-template-columns: minmax(0, 1.3fr) minmax(4rem, 2fr) auto;
+  padding: 3px 8px;
+}
+.lab-cell[data-study="BarList"][data-variant="barlist-ascending-compact"]
+  .q-bar-list__rank {
+  display: none;
+}
+.lab-cell[data-study="BarList"][data-variant="barlist-ascending-compact"]
+  .q-bar-list__track {
+  height: 6px;
+}
+.lab-cell[data-study="BarList"][data-variant="barlist-ascending-compact"]
+  .q-bar-list__title {
+  margin-bottom: calc(var(--gap) * 0.35);
+}
+
+/* BarSegment: tall bar with a ruled legend list vs slim bar with chips. */
+.lab-cell[data-study="BarSegment"][data-variant="barsegment-list-legend"]
+  .q-bar-segment__track {
+  height: 38px;
+}
+.lab-cell[data-study="BarSegment"][data-variant="barsegment-list-legend"]
+  .q-bar-segment__legend {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 0;
+  margin-top: calc(var(--gap) * 0.5);
+}
+.lab-cell[data-study="BarSegment"][data-variant="barsegment-list-legend"]
+  .q-bar-segment__legend-item {
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 6px 4px;
+  width: 100%;
+}
+.lab-cell[data-study="BarSegment"][data-variant="barsegment-list-legend"]
+  .q-bar-segment__swatch {
+  border-radius: 3px;
+  height: 14px;
+  width: 14px;
+}
+.lab-cell[data-study="BarSegment"][data-variant="barsegment-chip-legend"]
+  .q-bar-segment__track {
+  border-radius: 999px;
+  height: 20px;
+}
+.lab-cell[data-study="BarSegment"][data-variant="barsegment-chip-legend"]
+  .q-bar-segment__segment:not(:last-child) {
+  border-right: 3px solid var(--surface);
+}
+.lab-cell[data-study="BarSegment"][data-variant="barsegment-chip-legend"]
+  .q-bar-segment__legend-item {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+.lab-cell[data-study="BarSegment"][data-variant="barsegment-chip-legend"]
+  .q-bar-segment__swatch {
+  border-radius: 50%;
+}
+
+/* RadarChart: filled webs with fine rings vs outlines between bold rings. */
+.lab-cell[data-study="RadarChart"] .q-radar-chart__plot {
+  max-width: 270px;
+}
+.lab-cell[data-study="RadarChart"] .q-radar-chart__legend-item {
+  font-size: 0.8rem;
+  padding: 4px 10px;
+}
+.lab-cell[data-study="RadarChart"] .q-radar-chart__table {
+  font-size: 0.78rem;
+}
+.lab-cell[data-study="RadarChart"] .q-radar-chart__table th,
+.lab-cell[data-study="RadarChart"] .q-radar-chart__table td {
+  padding: 4px 8px;
+}
+.lab-cell[data-study="RadarChart"] .q-radar-chart__table caption {
+  padding: 4px 8px 2px;
+}
+.lab-cell[data-study="RadarChart"][data-variant="radar-filled-fine-rings"]
+  .q-radar-chart__series {
+  fill-opacity: 0.22;
+  stroke-width: 2;
+}
+.lab-cell[data-study="RadarChart"][data-variant="radar-filled-fine-rings"]
+  .q-radar-chart__dot {
+  r: 4px;
+  stroke-width: 3;
+}
+.lab-cell[data-study="RadarChart"][data-variant="radar-outlined-bold-rings"]
+  .q-radar-chart__series {
+  fill-opacity: 0;
+  stroke-width: 3.2;
+}
+.lab-cell[data-study="RadarChart"][data-variant="radar-outlined-bold-rings"]
+  .q-radar-chart__dot {
+  fill: var(--surface);
+  r: 5px;
+  stroke-width: 2.6;
+}
+.lab-cell[data-study="RadarChart"][data-variant="radar-outlined-bold-rings"]
+  .q-radar-chart__ring {
+  opacity: 0.85;
+  stroke-dasharray: 5 4;
+  stroke-width: 1.6;
+}
+.lab-cell[data-study="RadarChart"][data-variant="radar-outlined-bold-rings"]
+  .q-radar-chart__axis-label {
+  fill: var(--ink);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+/* ScatterChart: large hollow markers on a full grid vs small solid markers. */
+.lab-cell[data-study="ScatterChart"][data-variant="scatter-hollow-large"]
+  .q-scatter-chart__marker {
+  fill: var(--surface);
+  stroke-width: 2.6;
+  transform: scale(1.45);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.lab-cell[data-study="ScatterChart"][data-variant="scatter-hollow-large"]
+  .q-scatter-chart__marker--active {
+  fill: var(--accent);
+}
+.lab-cell[data-study="ScatterChart"][data-variant="scatter-hollow-large"]
+  .q-scatter-chart__grid-h {
+  stroke-width: 1.3;
+}
+.lab-cell[data-study="ScatterChart"][data-variant="scatter-hollow-large"]
+  .q-scatter-chart__grid-v {
+  opacity: 0.9;
+}
+.lab-cell[data-study="ScatterChart"][data-variant="scatter-hollow-large"]
+  .q-scatter-chart__legend-swatch {
+  border-width: 2.5px;
+  transform: scale(1.3);
+}
+.lab-cell[data-study="ScatterChart"][data-variant="scatter-solid-small"]
+  .q-scatter-chart__marker {
+  fill: var(--accent);
+  stroke: var(--ink);
+  stroke-width: 1;
+  transform: scale(0.85);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.lab-cell[data-study="ScatterChart"][data-variant="scatter-solid-small"]
+  .q-scatter-chart__marker--active {
+  fill: var(--ink);
+}
+.lab-cell[data-study="ScatterChart"][data-variant="scatter-solid-small"]
+  .q-scatter-chart__grid-h {
+  opacity: 0.5;
+  stroke-dasharray: 4 4;
+}
+.lab-cell[data-study="ScatterChart"][data-variant="scatter-solid-small"]
+  .q-scatter-chart__grid-v {
+  display: none;
+}
+.lab-cell[data-study="ScatterChart"][data-variant="scatter-solid-small"]
+  .q-scatter-chart__axis-label {
+  opacity: 0.75;
+}
+
+/* PieChart: touching slices beside the legend vs separated slices above it. */
+.lab-cell[data-study="PieChart"][data-variant="pie-touching-side-legend"]
+  .q-radial__slice,
+.lab-cell[data-study="PieChart"][data-variant="pie-touching-side-legend"]
+  .q-radial__slice--selected {
+  stroke-width: 0;
+}
+.lab-cell[data-study="PieChart"][data-variant="pie-touching-side-legend"]
+  .q-radial__plot {
+  flex-basis: 230px;
+}
+.lab-cell[data-study="PieChart"][data-variant="pie-separated-below-legend"]
+  .q-radial__body {
+  align-items: stretch;
+  flex-direction: column;
+}
+.lab-cell[data-study="PieChart"][data-variant="pie-separated-below-legend"]
+  .q-radial__plot {
+  flex: none;
+  margin-inline: auto;
+  width: min(190px, 100%);
+}
+.lab-cell[data-study="PieChart"][data-variant="pie-separated-below-legend"]
+  .q-radial__slice {
+  stroke: var(--surface);
+  stroke-width: 5;
+}
+.lab-cell[data-study="PieChart"][data-variant="pie-separated-below-legend"]
+  .q-radial__slice--selected {
+  stroke: var(--ink);
+  stroke-width: 5;
+}
+.lab-cell[data-study="PieChart"][data-variant="pie-separated-below-legend"]
+  .q-radial__legend {
+  flex: none;
+  min-width: 0;
+  width: 100%;
+}
+.lab-cell[data-study="PieChart"][data-variant="pie-separated-below-legend"]
+  .q-radial__legend-item {
+  border: 1px solid var(--line);
+  margin-bottom: 4px;
+}
+
+/* DonutChart: fat ring with a small centre vs thin ring with a large centre. */
+.lab-cell[data-study="DonutChart"][data-variant="donut-fat-ring"]
+  .q-radial__slice {
+  stroke-width: 1.5;
+}
+.lab-cell[data-study="DonutChart"][data-variant="donut-fat-ring"]
+  .q-radial__plot {
+  flex-basis: 210px;
+}
+.lab-cell[data-study="DonutChart"][data-variant="donut-fat-ring"]
+  .q-radial__center-value {
+  font-size: 1rem;
+}
+.lab-cell[data-study="DonutChart"][data-variant="donut-fat-ring"]
+  .q-radial__center-label {
+  font-size: 0.72rem;
+}
+.lab-cell[data-study="DonutChart"][data-variant="donut-thin-ring"]
+  .q-radial__slice {
+  stroke: var(--surface);
+  stroke-width: 4;
+}
+.lab-cell[data-study="DonutChart"][data-variant="donut-thin-ring"]
+  .q-radial__plot {
+  flex-basis: 250px;
+}
+.lab-cell[data-study="DonutChart"][data-variant="donut-thin-ring"]
+  .q-radial__center-value {
+  font-size: 1.65rem;
+}
+.lab-cell[data-study="DonutChart"][data-variant="donut-thin-ring"]
+  .q-radial__center-label {
+  font-size: 0.95rem;
+}

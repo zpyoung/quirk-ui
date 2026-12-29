@@ -1,0 +1,847 @@
+/* Pickers & editor lab: treatments scoped to the lab cell for each
+   study/variant. Popup parts also scoped to the page body, which carries
+   the same data-study/data-variant when a popup is portalled out. */
+
+/* Anchored open popups (Combobox / Select / DatePicker): the lab frame
+   centres its pane, which left the control mid-frame — Zag then flipped
+   the taller roomy popup above the field (positioner y=-119 in a 510px
+   frame), clipping the first group, and the DatePicker popup ran past
+   the bottom. Pin the pane to the top instead (body carries
+   data-study in the frame document) and keep the frame tall enough
+   here as well as in the frame itself, so the popup opens directly
+   below the control with room to spare and never flips over it.
+   Hints sit exactly where these popups open, so they are not shown
+   for these studies (the DatePicker registry example supplies one
+   even when the study omits it); the inline Calendar keeps its hint
+   below the grid. */
+body[data-study="Combobox"] .lab-frame-theme,
+body[data-study="Select"] .lab-frame-theme,
+body[data-study="DatePicker"] .lab-frame-theme {
+  justify-content: flex-start;
+  min-height: 300px;
+}
+
+body[data-study="Select"] .lab-frame-theme,
+body[data-study="DatePicker"] .lab-frame-theme {
+  min-height: 460px;
+}
+
+.lab-cell[data-study="Combobox"] .q-choice__hint,
+.lab-cell[data-study="Select"] .q-choice__hint,
+.lab-cell[data-study="DatePicker"] .q-dates__hint {
+  display: none;
+}
+
+.lab-cell[data-study="Combobox"] .q-choice__positioner,
+.lab-cell[data-study="Select"] .q-choice__positioner,
+body[data-study="Combobox"] .q-choice__positioner,
+body[data-study="Select"] .q-choice__positioner {
+  max-width: calc(100vw - 16px);
+}
+
+/* ------------------------------------------------ Combobox */
+
+/* Open on purpose (defaultOpen) so the grouped list is the comparison. */
+.lab-cell[data-study="Combobox"] .q-choice {
+  width: 100%;
+  max-width: 360px;
+  margin-inline: auto;
+}
+
+.lab-cell[data-study="Combobox"][data-variant="grouped-roomy"] .q-choice {
+  --q-choice-radius: 14px;
+}
+
+.lab-cell[data-study="Combobox"][data-variant="grouped-roomy"]
+  .q-choice__label {
+  font-size: 13px;
+}
+
+.lab-cell[data-study="Combobox"][data-variant="grouped-roomy"]
+  .q-choice__control {
+  padding: 6px 8px 6px 14px;
+}
+
+.lab-cell[data-study="Combobox"][data-variant="grouped-roomy"]
+  .q-choice__content,
+body[data-study="Combobox"][data-variant="grouped-roomy"] .q-choice__content {
+  padding: 6px;
+  border-radius: 16px;
+}
+
+.lab-cell[data-study="Combobox"][data-variant="grouped-roomy"] .q-choice__list,
+body[data-study="Combobox"][data-variant="grouped-roomy"] .q-choice__list {
+  gap: 4px;
+}
+
+.lab-cell[data-study="Combobox"][data-variant="grouped-roomy"]
+  .q-choice__group-label,
+body[data-study="Combobox"][data-variant="grouped-roomy"]
+  .q-choice__group-label {
+  padding: 6px 10px 2px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: color-mix(in srgb, var(--accent) 70%, var(--ink));
+}
+
+.lab-cell[data-study="Combobox"][data-variant="grouped-roomy"]
+  .q-choice__group:not(:first-child),
+body[data-study="Combobox"][data-variant="grouped-roomy"]
+  .q-choice__group:not(:first-child) {
+  border-top: 1px solid var(--line);
+  margin-top: 4px;
+  padding-top: 2px;
+}
+
+.lab-cell[data-study="Combobox"][data-variant="grouped-roomy"] .q-choice__item,
+body[data-study="Combobox"][data-variant="grouped-roomy"] .q-choice__item {
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: 15px;
+}
+
+.lab-cell[data-study="Combobox"][data-variant="grouped-roomy"]
+  .q-choice__item[data-state="checked"],
+body[data-study="Combobox"][data-variant="grouped-roomy"]
+  .q-choice__item[data-state="checked"] {
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+
+.lab-cell[data-study="Combobox"][data-variant="grouped-roomy"]
+  .q-choice__item[data-highlighted],
+body[data-study="Combobox"][data-variant="grouped-roomy"]
+  .q-choice__item[data-highlighted] {
+  background: color-mix(in srgb, var(--accent) 20%, var(--surface));
+}
+
+.lab-cell[data-study="Combobox"][data-variant="dense-flat"] .q-choice {
+  --q-choice-radius: 6px;
+}
+
+.lab-cell[data-study="Combobox"][data-variant="dense-flat"] .q-choice__control {
+  padding: 3px 5px 3px 10px;
+}
+
+.lab-cell[data-study="Combobox"][data-variant="dense-flat"] .q-choice__input {
+  padding: 3px 2px;
+  font-size: 13px;
+}
+
+.lab-cell[data-study="Combobox"][data-variant="dense-flat"] .q-choice__content,
+body[data-study="Combobox"][data-variant="dense-flat"] .q-choice__content {
+  padding: 2px;
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.lab-cell[data-study="Combobox"][data-variant="dense-flat"] .q-choice__list,
+body[data-study="Combobox"][data-variant="dense-flat"] .q-choice__list {
+  gap: 0;
+}
+
+.lab-cell[data-study="Combobox"][data-variant="dense-flat"]
+  .q-choice__group-label,
+body[data-study="Combobox"][data-variant="dense-flat"] .q-choice__group-label {
+  padding: 5px 8px 1px;
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--muted);
+}
+
+.lab-cell[data-study="Combobox"][data-variant="dense-flat"] .q-choice__item,
+body[data-study="Combobox"][data-variant="dense-flat"] .q-choice__item {
+  padding: 5px 8px;
+  border-radius: 4px;
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+.lab-cell[data-study="Combobox"][data-variant="dense-flat"]
+  .q-choice__item[data-state="checked"],
+body[data-study="Combobox"][data-variant="dense-flat"]
+  .q-choice__item[data-state="checked"] {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* ------------------------------------------------ Select */
+
+/* Open on purpose (defaultOpen); single pick in both variants. */
+.lab-cell[data-study="Select"] .q-choice {
+  width: 100%;
+  max-width: 360px;
+  margin-inline: auto;
+}
+
+.lab-cell[data-study="Select"][data-variant="roomy-single-pick"] .q-choice {
+  --q-choice-radius: 12px;
+}
+
+.lab-cell[data-study="Select"][data-variant="roomy-single-pick"]
+  .q-choice__label {
+  font-size: 13px;
+}
+
+.lab-cell[data-study="Select"][data-variant="roomy-single-pick"]
+  .q-choice__control {
+  padding: 6px 8px 6px 14px;
+}
+
+.lab-cell[data-study="Select"][data-variant="roomy-single-pick"]
+  .q-choice__select-trigger {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.lab-cell[data-study="Select"][data-variant="roomy-single-pick"]
+  .q-choice__indicator {
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--accent);
+}
+
+.lab-cell[data-study="Select"][data-variant="roomy-single-pick"]
+  .q-choice__content,
+body[data-study="Select"][data-variant="roomy-single-pick"] .q-choice__content {
+  padding: 6px;
+  border-radius: 14px;
+}
+
+.lab-cell[data-study="Select"][data-variant="roomy-single-pick"]
+  .q-choice__group-label,
+body[data-study="Select"][data-variant="roomy-single-pick"]
+  .q-choice__group-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px 3px;
+  font-size: 11px;
+  letter-spacing: 0.07em;
+  color: color-mix(in srgb, var(--accent) 65%, var(--ink));
+}
+
+.lab-cell[data-study="Select"][data-variant="roomy-single-pick"]
+  .q-choice__group-label::before,
+body[data-study="Select"][data-variant="roomy-single-pick"]
+  .q-choice__group-label::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.lab-cell[data-study="Select"][data-variant="roomy-single-pick"]
+  .q-choice__item,
+body[data-study="Select"][data-variant="roomy-single-pick"] .q-choice__item {
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-size: 15px;
+}
+
+.lab-cell[data-study="Select"][data-variant="roomy-single-pick"]
+  .q-choice__item[data-state="checked"],
+body[data-study="Select"][data-variant="roomy-single-pick"]
+  .q-choice__item[data-state="checked"] {
+  background: var(--tint);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.lab-cell[data-study="Select"][data-variant="compact-single-pick"] .q-choice {
+  --q-choice-radius: 5px;
+}
+
+.lab-cell[data-study="Select"][data-variant="compact-single-pick"]
+  .q-choice__control {
+  padding: 3px 5px 3px 10px;
+}
+
+.lab-cell[data-study="Select"][data-variant="compact-single-pick"]
+  .q-choice__select-trigger {
+  font-size: 13px;
+}
+
+.lab-cell[data-study="Select"][data-variant="compact-single-pick"]
+  .q-choice__content,
+body[data-study="Select"][data-variant="compact-single-pick"]
+  .q-choice__content {
+  padding: 2px;
+  border-radius: 5px;
+  box-shadow: none;
+}
+
+.lab-cell[data-study="Select"][data-variant="compact-single-pick"]
+  .q-choice__group-label,
+body[data-study="Select"][data-variant="compact-single-pick"]
+  .q-choice__group-label {
+  padding: 6px 8px 2px;
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  text-transform: none;
+  color: var(--muted);
+}
+
+.lab-cell[data-study="Select"][data-variant="compact-single-pick"]
+  .q-choice__item,
+body[data-study="Select"][data-variant="compact-single-pick"] .q-choice__item {
+  padding: 5px 8px;
+  border-radius: 3px;
+  font-size: 13px;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--line) 55%, transparent);
+}
+
+.lab-cell[data-study="Select"][data-variant="compact-single-pick"]
+  .q-choice__item[data-state="checked"],
+body[data-study="Select"][data-variant="compact-single-pick"]
+  .q-choice__item[data-state="checked"] {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* ------------------------------------------------ DatePicker */
+
+/* Both variants: same range mode (2028-02-14 to 2028-02-21), same
+   February 2028 month via defaultOpen + defaultFocusedValue; only the
+   popup chrome and day-marker geometry differ.
+   Overlay visibility verified against css/widgets/dates.css:
+   .q-dates__positioner[hidden], .q-dates__content[hidden] and
+   .q-dates__view[hidden] are display:none !important there, so no rule
+   below sets display/visibility/opacity on positioner or content.
+   Days use width:100% (capped) + aspect-ratio, so seven columns never
+   exceed their table column at 320px and weekday/month labels cannot
+   overlap neighbouring days. */
+.lab-cell[data-study="DatePicker"] .q-dates {
+  width: min(340px, 100%);
+  margin-inline: auto;
+}
+
+.lab-cell[data-study="DatePicker"] .q-dates__positioner[hidden],
+.lab-cell[data-study="DatePicker"] .q-dates__content[hidden],
+.lab-cell[data-study="DatePicker"] .q-dates__view[hidden],
+body[data-study="DatePicker"] .q-dates__positioner[hidden],
+body[data-study="DatePicker"] .q-dates__content[hidden],
+body[data-study="DatePicker"] .q-dates__view[hidden] {
+  display: none !important;
+}
+
+.lab-cell[data-study="DatePicker"] .q-dates__positioner,
+body[data-study="DatePicker"] .q-dates__positioner {
+  max-width: calc(100vw - 16px);
+}
+
+.lab-cell[data-study="DatePicker"][data-variant="round-soft-range-popup"]
+  .q-dates__label {
+  font-size: 12px;
+}
+
+.lab-cell[data-study="DatePicker"][data-variant="round-soft-range-popup"]
+  .q-dates__control {
+  padding: 8px 8px 8px 13px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) * 0.7);
+}
+
+.lab-cell[data-study="DatePicker"][data-variant="round-soft-range-popup"]
+  .q-dates__view-control,
+body[data-study="DatePicker"][data-variant="round-soft-range-popup"]
+  .q-dates__view-control {
+  padding: 2px 0;
+}
+
+.lab-cell[data-study="DatePicker"][data-variant="round-soft-range-popup"]
+  .q-dates__content,
+body[data-study="DatePicker"][data-variant="round-soft-range-popup"]
+  .q-dates__content {
+  width: min(308px, calc(100vw - 28px));
+  padding: 12px;
+  border-radius: 16px;
+}
+
+.lab-cell[data-study="DatePicker"][data-variant="round-soft-range-popup"]
+  .q-dates__view-trigger,
+body[data-study="DatePicker"][data-variant="round-soft-range-popup"]
+  .q-dates__view-trigger {
+  min-width: 0;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: var(--tint);
+}
+
+.lab-cell[data-study="DatePicker"][data-variant="round-soft-range-popup"]
+  .q-dates__prev,
+.lab-cell[data-study="DatePicker"][data-variant="round-soft-range-popup"]
+  .q-dates__next,
+body[data-study="DatePicker"][data-variant="round-soft-range-popup"]
+  .q-dates__prev,
+body[data-study="DatePicker"][data-variant="round-soft-range-popup"]
+  .q-dates__next {
+  flex: none;
+  border-radius: 50%;
+  background: var(--subtle);
+}
+
+.lab-cell[data-study="DatePicker"][data-variant="round-soft-range-popup"]
+  .q-dates__weekday,
+body[data-study="DatePicker"][data-variant="round-soft-range-popup"]
+  .q-dates__weekday {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.lab-cell[data-study="DatePicker"][data-variant="round-soft-range-popup"]
+  .q-dates__cell,
+body[data-study="DatePicker"][data-variant="round-soft-range-popup"]
+  .q-dates__cell {
+  width: 100%;
+  max-width: 36px;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-size: 14px;
+}
+
+.lab-cell[data-study="DatePicker"][data-variant="round-soft-range-popup"]
+  .q-dates__cell[data-selected],
+body[data-study="DatePicker"][data-variant="round-soft-range-popup"]
+  .q-dates__cell[data-selected] {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.lab-cell[data-study="DatePicker"][data-variant="round-soft-range-popup"]
+  .q-dates__cell[data-in-range]:not([data-selected]),
+body[data-study="DatePicker"][data-variant="round-soft-range-popup"]
+  .q-dates__cell[data-in-range]:not([data-selected]) {
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  border-radius: 50%;
+}
+
+.lab-cell[data-study="DatePicker"][data-variant="round-soft-range-popup"]
+  .q-dates__cell[data-range-start],
+body[data-study="DatePicker"][data-variant="round-soft-range-popup"]
+  .q-dates__cell[data-range-start],
+.lab-cell[data-study="DatePicker"][data-variant="round-soft-range-popup"]
+  .q-dates__cell[data-range-end],
+body[data-study="DatePicker"][data-variant="round-soft-range-popup"]
+  .q-dates__cell[data-range-end] {
+  border-radius: 50%;
+}
+
+.lab-cell[data-study="DatePicker"][data-variant="square-banded-range-popup"]
+  .q-dates__label {
+  font-size: 12px;
+}
+
+.lab-cell[data-study="DatePicker"][data-variant="square-banded-range-popup"]
+  .q-dates__control {
+  padding: 7px 6px 7px 11px;
+  background: var(--subtle);
+  border: 1px solid transparent;
+  border-bottom: 3px solid var(--accent);
+  border-radius: calc(var(--radius) * 0.45) calc(var(--radius) * 0.45) 0 0;
+}
+
+.lab-cell[data-study="DatePicker"][data-variant="square-banded-range-popup"]
+  .q-dates__content,
+body[data-study="DatePicker"][data-variant="square-banded-range-popup"]
+  .q-dates__content {
+  width: min(300px, calc(100vw - 28px));
+  padding: 10px;
+  border-radius: 9px;
+  box-shadow: none;
+}
+
+.lab-cell[data-study="DatePicker"][data-variant="square-banded-range-popup"]
+  .q-dates__view-control,
+body[data-study="DatePicker"][data-variant="square-banded-range-popup"]
+  .q-dates__view-control {
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--subtle);
+}
+
+.lab-cell[data-study="DatePicker"][data-variant="square-banded-range-popup"]
+  .q-dates__prev,
+.lab-cell[data-study="DatePicker"][data-variant="square-banded-range-popup"]
+  .q-dates__next,
+body[data-study="DatePicker"][data-variant="square-banded-range-popup"]
+  .q-dates__prev,
+body[data-study="DatePicker"][data-variant="square-banded-range-popup"]
+  .q-dates__next {
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.lab-cell[data-study="DatePicker"][data-variant="square-banded-range-popup"]
+  .q-dates__view-trigger,
+body[data-study="DatePicker"][data-variant="square-banded-range-popup"]
+  .q-dates__view-trigger {
+  min-width: 0;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+
+.lab-cell[data-study="DatePicker"][data-variant="square-banded-range-popup"]
+  .q-dates__weekday,
+body[data-study="DatePicker"][data-variant="square-banded-range-popup"]
+  .q-dates__weekday {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lab-cell[data-study="DatePicker"][data-variant="square-banded-range-popup"]
+  .q-dates__cell,
+body[data-study="DatePicker"][data-variant="square-banded-range-popup"]
+  .q-dates__cell {
+  width: 100%;
+  max-width: 34px;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 5px;
+  font-size: 13px;
+}
+
+.lab-cell[data-study="DatePicker"][data-variant="square-banded-range-popup"]
+  .q-dates__cell-wrap,
+body[data-study="DatePicker"][data-variant="square-banded-range-popup"]
+  .q-dates__cell-wrap {
+  padding: 0;
+}
+
+.lab-cell[data-study="DatePicker"][data-variant="square-banded-range-popup"]
+  .q-dates__cell[data-in-range]:not([data-selected]),
+body[data-study="DatePicker"][data-variant="square-banded-range-popup"]
+  .q-dates__cell[data-in-range]:not([data-selected]) {
+  background: color-mix(in srgb, var(--accent) 26%, var(--surface));
+  border-radius: 0;
+}
+
+.lab-cell[data-study="DatePicker"][data-variant="square-banded-range-popup"]
+  .q-dates__cell[data-selected],
+body[data-study="DatePicker"][data-variant="square-banded-range-popup"]
+  .q-dates__cell[data-selected] {
+  border-radius: 5px;
+}
+
+.lab-cell[data-study="DatePicker"][data-variant="square-banded-range-popup"]
+  .q-dates__cell[data-range-start],
+body[data-study="DatePicker"][data-variant="square-banded-range-popup"]
+  .q-dates__cell[data-range-start] {
+  border-radius: 5px 0 0 5px;
+}
+
+.lab-cell[data-study="DatePicker"][data-variant="square-banded-range-popup"]
+  .q-dates__cell[data-range-end],
+body[data-study="DatePicker"][data-variant="square-banded-range-popup"]
+  .q-dates__cell[data-range-end] {
+  border-radius: 0 5px 5px 0;
+}
+
+/* ------------------------------------------------ Calendar */
+
+/* Inline grid in both variants, no popup/positioner (source Calendar
+   content is never hidden). Both sides: same range mode
+   (2028-02-14 to 2028-02-21) in February 2028; only the calendar
+   chrome and day-marker geometry differ. Days use width:100%
+   (capped) + aspect-ratio so the 7-column grid fits its column at
+   320px and weekday/month labels cannot overlap neighbouring days. */
+.lab-cell[data-study="Calendar"] .q-dates {
+  width: min(330px, 100%);
+  margin-inline: auto;
+}
+
+.lab-cell[data-study="Calendar"][data-variant="plain-round-calendar"]
+  .q-dates__label {
+  color: var(--ink);
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+.lab-cell[data-study="Calendar"][data-variant="plain-round-calendar"]
+  .q-dates__content {
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.lab-cell[data-study="Calendar"][data-variant="plain-round-calendar"]
+  .q-dates__view-trigger {
+  min-width: 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.lab-cell[data-study="Calendar"][data-variant="plain-round-calendar"]
+  .q-dates__view-control {
+  padding: 2px 0;
+}
+
+.lab-cell[data-study="Calendar"][data-variant="plain-round-calendar"]
+  .q-dates__prev,
+.lab-cell[data-study="Calendar"][data-variant="plain-round-calendar"]
+  .q-dates__next {
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.lab-cell[data-study="Calendar"][data-variant="plain-round-calendar"]
+  .q-dates__weekday {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.lab-cell[data-study="Calendar"][data-variant="plain-round-calendar"]
+  .q-dates__cell {
+  width: 100%;
+  max-width: 38px;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-size: 13px;
+}
+
+.lab-cell[data-study="Calendar"][data-variant="plain-round-calendar"]
+  .q-dates__cell[data-selected] {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.lab-cell[data-study="Calendar"][data-variant="plain-round-calendar"]
+  .q-dates__cell[data-in-range]:not([data-selected]) {
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  border-radius: 50%;
+}
+
+.lab-cell[data-study="Calendar"][data-variant="plain-round-calendar"]
+  .q-dates__cell[data-range-start],
+.lab-cell[data-study="Calendar"][data-variant="plain-round-calendar"]
+  .q-dates__cell[data-range-end] {
+  border-radius: 50%;
+}
+
+.lab-cell[data-study="Calendar"][data-variant="framed-square-calendar"]
+  .q-dates__label {
+  color: var(--ink);
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+.lab-cell[data-study="Calendar"][data-variant="framed-square-calendar"]
+  .q-dates__content {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.lab-cell[data-study="Calendar"][data-variant="framed-square-calendar"]
+  .q-dates__view-control {
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--subtle);
+}
+
+.lab-cell[data-study="Calendar"][data-variant="framed-square-calendar"]
+  .q-dates__prev,
+.lab-cell[data-study="Calendar"][data-variant="framed-square-calendar"]
+  .q-dates__next {
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.lab-cell[data-study="Calendar"][data-variant="framed-square-calendar"]
+  .q-dates__view-trigger {
+  min-width: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--tint);
+}
+
+.lab-cell[data-study="Calendar"][data-variant="framed-square-calendar"]
+  .q-dates__weekday {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lab-cell[data-study="Calendar"][data-variant="framed-square-calendar"]
+  .q-dates__cell {
+  width: 100%;
+  max-width: 36px;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.lab-cell[data-study="Calendar"][data-variant="framed-square-calendar"]
+  .q-dates__cell-wrap {
+  padding: 0;
+}
+
+.lab-cell[data-study="Calendar"][data-variant="framed-square-calendar"]
+  .q-dates__cell[data-in-range]:not([data-selected]) {
+  background: color-mix(in srgb, var(--accent) 26%, var(--surface));
+  border-radius: 0;
+}
+
+.lab-cell[data-study="Calendar"][data-variant="framed-square-calendar"]
+  .q-dates__cell[data-selected] {
+  border-radius: 6px;
+}
+
+.lab-cell[data-study="Calendar"][data-variant="framed-square-calendar"]
+  .q-dates__cell[data-range-start] {
+  border-radius: 6px 0 0 6px;
+}
+
+.lab-cell[data-study="Calendar"][data-variant="framed-square-calendar"]
+  .q-dates__cell[data-range-end] {
+  border-radius: 0 6px 6px 0;
+}
+
+/* ------------------------------------------------ RichTextEditor */
+
+/* Filled document in both variants (heading, paragraph, list, link). */
+.lab-cell[data-study="RichTextEditor"] .q-editor {
+  width: 100%;
+  max-width: 520px;
+  margin-inline: auto;
+}
+
+.lab-cell[data-study="RichTextEditor"][data-variant="roomy-writing-surface"]
+  .q-editor__label {
+  color: var(--ink);
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+.lab-cell[data-study="RichTextEditor"][data-variant="roomy-writing-surface"]
+  .q-editor__toolbar {
+  gap: 6px;
+  padding: 2px 2px 9px;
+  border: 0;
+  background: transparent;
+}
+
+.lab-cell[data-study="RichTextEditor"][data-variant="roomy-writing-surface"]
+  .q-editor__toolbar-button {
+  min-width: 36px;
+  height: 32px;
+  border-color: transparent;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 13px;
+}
+
+.lab-cell[data-study="RichTextEditor"][data-variant="roomy-writing-surface"]
+  .q-editor__content,
+.lab-cell[data-study="RichTextEditor"][data-variant="roomy-writing-surface"]
+  .q-editor
+  .ProseMirror {
+  min-height: 9.5rem;
+  padding: 18px 20px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.lab-cell[data-study="RichTextEditor"][data-variant="roomy-writing-surface"]
+  .q-editor
+  h2 {
+  font-size: 1.35em;
+  letter-spacing: -0.01em;
+}
+
+.lab-cell[data-study="RichTextEditor"][data-variant="roomy-writing-surface"]
+  .q-editor
+  p {
+  margin-bottom: 0.9em;
+}
+
+.lab-cell[data-study="RichTextEditor"][data-variant="roomy-writing-surface"]
+  .q-editor
+  a {
+  text-underline-offset: 3px;
+}
+
+.lab-cell[data-study="RichTextEditor"][data-variant="compact-boxed-editor"]
+  .q-editor__toolbar {
+  gap: 4px;
+  padding: 6px;
+  border-radius: 8px 8px 0 0;
+}
+
+.lab-cell[data-study="RichTextEditor"][data-variant="compact-boxed-editor"]
+  .q-editor__toolbar-button {
+  min-width: 29px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 5px;
+  font-size: 11px;
+}
+
+.lab-cell[data-study="RichTextEditor"][data-variant="compact-boxed-editor"]
+  .q-editor__content,
+.lab-cell[data-study="RichTextEditor"][data-variant="compact-boxed-editor"]
+  .q-editor
+  .ProseMirror {
+  min-height: 8rem;
+  padding: 10px 12px 12px;
+  border-radius: 0 0 8px 8px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.lab-cell[data-study="RichTextEditor"][data-variant="compact-boxed-editor"]
+  .q-editor
+  h2 {
+  margin-bottom: 0.45em;
+  font-size: 1.12em;
+}
+
+.lab-cell[data-study="RichTextEditor"][data-variant="compact-boxed-editor"]
+  .q-editor
+  p {
+  margin-bottom: 0.5em;
+}
+
+.lab-cell[data-study="RichTextEditor"][data-variant="compact-boxed-editor"]
+  .q-editor
+  a {
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.lab-cell[data-study="RichTextEditor"][data-variant="compact-boxed-editor"]
+  .q-editor
+  ul {
+  margin-bottom: 0.5em;
+}

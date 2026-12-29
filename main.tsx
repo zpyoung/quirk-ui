@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  ArrowRight,
   Bookmark,
   Check,
   ChevronDown,
   Columns2,
   Download,
+  Layers,
   LayoutDashboard,
   Library as LibraryIcon,
   ListChecks,
@@ -35,7 +37,20 @@ import { colors, fonts, presets, tokens, type Style } from "./styles";
 import Preview, { useDemo, type Scene } from "./Preview";
 import Components, { initialGallery } from "./Components";
 import StyleTest, { SampleView } from "./StyleTest";
-import { sessionKey, start, undo, type Session } from "./trials";
+import {
+  allTopics,
+  backToTest,
+  canUndo,
+  continueNew,
+  migrateSession,
+  remainingNew,
+  results,
+  sessionKey,
+  start,
+  undo,
+  type Session,
+} from "./trials";
+import { isStudyId, studyGroups, studyId, type StudyId } from "./lab/studies";
 import Library, { CopyButton, setup } from "./Library";
 import { Drawer, Slider, theme } from "./ui";
 const scenes = {
@@ -45,7 +60,7 @@ const scenes = {
   Flowchart: "flowchart",
   Article: "typography",
 } as const;
-type View = Scene | "Components" | keyof typeof scenes;
+type View = Scene | "Components" | keyof typeof scenes | StudyId;
 
 function group<T extends string | number | boolean>(
   label: string,
@@ -77,6 +92,15 @@ function initial(): { pair: Style[]; saved: Style[] } {
     }
   );
 }
+function savedSession(): Session | null {
+  const raw = localStorage.getItem(sessionKey);
+  if (!raw) return null;
+  try {
+    return migrateSession(JSON.parse(raw));
+  } catch {
+    return null;
+  }
+}
 function App() {
   const [data, setData] = useState(initial);
   const { pair, saved } = data;
@@ -87,6 +111,12 @@ function App() {
   useEffect(() => {
     if (test) localStorage.setItem(sessionKey, JSON.stringify(test));
   }, [test]);
+  const [newWaiting, setNewWaiting] = useState<number | null>(null);
+  useEffect(() => {
+    if (!library) return;
+    const saved = savedSession();
+    setNewWaiting(saved ? remainingNew(saved).length : null);
+  }, [library]);
   const [active, select] = useState(0);
   const [mobile, setMobile] = useState(false);
   const [open, setOpen] = useState(() => innerWidth > 800);
@@ -117,12 +147,15 @@ function App() {
   function switchMode(mode: "library" | "single" | "compare" | "test") {
     setLibrary(mode === "library");
     if (mode === "test") {
-      const savedTest = localStorage.getItem(sessionKey);
-      setTest(savedTest ? JSON.parse(savedTest) : start(style));
+      setTest(savedSession() ?? start(style));
     } else {
       setTest(null);
       setCompare(mode === "compare");
     }
+  }
+  function continueNewOnly() {
+    setLibrary(false);
+    setTest(continueNew(savedSession() ?? start(style)));
   }
   const index = saved.findIndex(
     (s) => JSON.stringify(s) === JSON.stringify(style),
@@ -355,6 +388,16 @@ function App() {
       </div>
     </>
   );
+  const newTotal = studyGroups.reduce((n, g) => n + g.studies.length, 0);
+  const newLeft = newWaiting ?? newTotal;
+  // Caught-up review mirrors StyleTest: no way back into a finished
+  // test, while All topics above still opens the full list to browse.
+  let hasUnfinishedWork = false;
+  if (test?.review) {
+    hasUnfinishedWork = test.newOnly?.topics.length
+      ? remainingNew(test).length > 0
+      : [...results(test).tracks.values()].some((t) => t.pair);
+  }
   return (
     <div className="app">
       <header>
@@ -402,6 +445,39 @@ function App() {
         )}
         {library ? (
           <div className="actions">
+            {newWaiting === 0 ? (
+              <span className="btn continue-new caught-up" role="status">
+                <Check />
+                <span className="continue-label-full">
+                  Caught up with new topics
+                </span>
+                <span className="continue-label-short">Caught up</span>
+              </span>
+            ) : (
+              <button
+                className="btn continue-new"
+                aria-label="Continue new only"
+                title={
+                  newWaiting === null
+                    ? "Answer just the new questions"
+                    : newWaiting > 0
+                      ? newWaiting +
+                        (newWaiting === 1
+                          ? " new question waiting"
+                          : " new questions waiting")
+                      : "The new questions are answered"
+                }
+                onClick={continueNewOnly}
+              >
+                <ArrowRight />
+                <span className="continue-label-full">
+                  Continue new only{newLeft > 0 ? ` · ${newLeft} left` : ""}
+                </span>
+                <span className="continue-label-short">
+                  New only{newLeft > 0 ? ` · ${newLeft}` : ""}
+                </span>
+              </button>
+            )}
             <CopyButton label="Copy setup" text={setup} />
             <button
               className="btn black"
@@ -414,9 +490,19 @@ function App() {
           </div>
         ) : test ? (
           <div className="actions">
+            {!!test.newOnly && (
+              <button
+                className="btn"
+                aria-label="All topics"
+                onClick={() => setTest(allTopics(test))}
+              >
+                <Layers />
+                <span>All topics</span>
+              </button>
+            )}
             <button
               className="btn"
-              disabled={!test.votes.length}
+              disabled={!canUndo(test)}
               onClick={() => setTest(undo(test))}
               aria-label="Undo choice"
               title="Undo choice (Backspace)"
@@ -424,23 +510,31 @@ function App() {
               <Undo2 />
               <span>Undo</span>
             </button>
-            <button
-              className="btn black"
-              aria-label={test.review ? "Return to test" : "View results"}
-              onClick={() => setTest({ ...test, review: !test.review })}
-            >
-              {test.review ? (
-                <>
-                  <ScanEye />
-                  <span>Back to test</span>
-                </>
-              ) : (
-                <>
-                  <ListChecks />
-                  <span>Results</span>
-                </>
-              )}
-            </button>
+            {/* Caught-up review: no return into a finished test (StyleTest
+                hides its own Back to test too); All topics still browses. */}
+            {(!test.review || hasUnfinishedWork) && (
+              <button
+                className="btn black"
+                aria-label={test.review ? "Return to test" : "View results"}
+                onClick={() =>
+                  setTest(
+                    test.review ? backToTest(test) : { ...test, review: true },
+                  )
+                }
+              >
+                {test.review ? (
+                  <>
+                    <ScanEye />
+                    <span>Back to test</span>
+                  </>
+                ) : (
+                  <>
+                    <ListChecks />
+                    <span>Results</span>
+                  </>
+                )}
+              </button>
+            )}
           </div>
         ) : (
           <div className="actions">
@@ -529,6 +623,15 @@ function App() {
                   {Object.keys(scenes).map((scene) => (
                     <option key={scene}>{scene}</option>
                   ))}
+                  {studyGroups.map((studyGroup) => (
+                    <optgroup key={studyGroup.name} label={studyGroup.name}>
+                      {studyGroup.studies.map((study) => (
+                        <option key={studyId(study)} value={studyId(study)}>
+                          {study.title}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
                   <option>Transactions</option>
                   <option>Settings</option>
                 </select>
@@ -581,6 +684,8 @@ function App() {
                           state={gallery}
                           update={setGallery}
                         />
+                      ) : isStudyId(scene) ? (
+                        <SampleView sample={scene} style={s} target="react" />
                       ) : scene === "Dashboard" ||
                         scene === "Settings" ||
                         scene === "Transactions" ? (

@@ -1,0 +1,1173 @@
+/* Composition studies: same parts on both sides, different arrangements.
+   Every rule is scoped to the scene, the layout and the cell it styles. */
+
+.lab-scene[data-composition] {
+  display: grid;
+  gap: var(--gap);
+  width: 100%;
+  min-width: 0;
+}
+
+/* Embedded cells never inherit a standalone preview's min-height slab;
+   the scene grid sizes them to their content. */
+.lab-scene[data-composition] .lab-cell {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+.lab-scene[data-composition] .lab-cell > [data-q-component] {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.lab-scene[data-composition] .lab-cell p,
+.lab-scene[data-composition] .lab-cell h1,
+.lab-scene[data-composition] .lab-cell h2,
+.lab-scene[data-composition] .lab-cell h3,
+.lab-scene[data-composition] .lab-cell td,
+.lab-scene[data-composition] .lab-cell th {
+  overflow-wrap: break-word;
+}
+
+/* ---------- Project planning ---------- */
+
+/* Slot names are the grid-area names in both layouts and at >=560px. */
+.lab-scene[data-composition="project-planning"] [data-cell="metric"] {
+  grid-area: metric;
+}
+.lab-scene[data-composition="project-planning"] [data-cell="progress"] {
+  grid-area: progress;
+}
+.lab-scene[data-composition="project-planning"] [data-cell="tasks"] {
+  grid-area: tasks;
+}
+.lab-scene[data-composition="project-planning"] [data-cell="milestones"] {
+  grid-area: milestones;
+}
+
+.lab-scene[data-composition="project-planning"][data-layout="table-first"] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  grid-template-areas:
+    "tasks tasks"
+    "metric progress"
+    "milestones milestones";
+  align-items: start;
+}
+
+.lab-scene[data-composition="project-planning"][data-layout="table-first"]
+  [data-cell="tasks"] {
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.lab-scene[data-composition="project-planning"][data-layout="table-first"]
+  [data-cell="metric"] {
+  align-self: center;
+  text-align: left;
+}
+
+.lab-scene[data-composition="project-planning"][data-layout="table-first"]
+  [data-cell="progress"] {
+  align-self: center;
+}
+
+.lab-scene[data-composition="project-planning"][data-layout="table-first"]
+  [data-cell="milestones"] {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.lab-scene[data-composition="project-planning"][data-layout="progress-first"] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "metric"
+    "progress"
+    "tasks"
+    "milestones";
+  gap: calc(var(--gap) * 0.8);
+}
+
+.lab-scene[data-composition="project-planning"][data-layout="progress-first"]
+  [data-cell="metric"] {
+  padding: 12px 16px;
+  background: var(--tint);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.lab-scene[data-composition="project-planning"][data-layout="progress-first"]
+  [data-cell="progress"]
+  > [data-q-component] {
+  width: 80%;
+  margin-inline: auto;
+}
+
+.lab-scene[data-composition="project-planning"][data-layout="progress-first"]
+  [data-cell="tasks"] {
+  padding-top: 10px;
+  border-top: 2px solid var(--accent);
+}
+
+.lab-scene[data-composition="project-planning"][data-layout="progress-first"]
+  [data-cell="milestones"] {
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.lab-scene[data-composition="project-planning"]
+  [data-cell="tasks"]
+  [data-q-component="Table"]
+  th,
+.lab-scene[data-composition="project-planning"]
+  [data-cell="tasks"]
+  [data-q-component="Table"]
+  td {
+  padding-block: 5px;
+  font-size: 0.92em;
+}
+
+.lab-scene[data-composition="project-planning"]
+  [data-cell="milestones"]
+  [data-q-part="item"] {
+  padding-block: 4px;
+}
+
+@media (min-width: 560px) {
+  .lab-scene[data-composition="project-planning"][data-layout="progress-first"] {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-areas:
+      "metric metric"
+      "progress progress"
+      "tasks milestones";
+    align-items: start;
+  }
+
+  .lab-scene[data-composition="project-planning"][data-layout="progress-first"]
+    [data-cell="milestones"]
+    [data-q-part="list"] {
+    display: grid;
+    gap: var(--gap);
+  }
+}
+
+/* ---------- Inbox triage ---------- */
+
+.lab-scene[data-composition="inbox-triage"] [data-cell="meta"] {
+  grid-area: meta;
+}
+.lab-scene[data-composition="inbox-triage"] [data-cell="first"] {
+  grid-area: first;
+}
+.lab-scene[data-composition="inbox-triage"] [data-cell="second"] {
+  grid-area: second;
+}
+.lab-scene[data-composition="inbox-triage"] [data-cell="third"] {
+  grid-area: third;
+}
+.lab-scene[data-composition="inbox-triage"] [data-cell="action"] {
+  grid-area: action;
+}
+
+.lab-scene[data-composition="inbox-triage"][data-layout="header-bar-list"] {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "meta action"
+    "first first"
+    "second second"
+    "third third";
+  align-items: center;
+  gap: calc(var(--gap) * 0.7);
+}
+
+.lab-scene[data-composition="inbox-triage"][data-layout="header-bar-list"]
+  [data-cell="meta"] {
+  align-self: center;
+}
+
+.lab-scene[data-composition="inbox-triage"][data-layout="header-bar-list"]
+  [data-cell="action"] {
+  align-self: center;
+  justify-self: end;
+}
+
+.lab-scene[data-composition="inbox-triage"] [data-q-component="InboxRow"] {
+  width: 100%;
+  text-align: left;
+}
+
+.lab-scene[data-composition="inbox-triage"][data-layout="header-bar-list"]
+  [data-q-component="InboxRow"] {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.lab-scene[data-composition="inbox-triage"][data-layout="side-summary"] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "meta"
+    "first"
+    "second"
+    "third"
+    "action";
+  gap: calc(var(--gap) * 0.6);
+}
+
+.lab-scene[data-composition="inbox-triage"][data-layout="side-summary"]
+  [data-cell="meta"] {
+  padding: 10px 14px;
+  background: var(--tint);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.lab-scene[data-composition="inbox-triage"][data-layout="side-summary"]
+  [data-cell="meta"]
+  [data-q-part="label"] {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.lab-scene[data-composition="inbox-triage"][data-layout="side-summary"]
+  [data-q-component="InboxRow"] {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+
+.lab-scene[data-composition="inbox-triage"][data-layout="side-summary"]
+  [data-cell="action"]
+  [data-q-component="Button"] {
+  width: 100%;
+}
+
+/* The side summary is a rail at the default 510px frame width too,
+   not only at >=560px, so it reads differently from the top bar. */
+@media (min-width: 480px) {
+  .lab-scene[data-composition="inbox-triage"][data-layout="side-summary"] {
+    grid-template-columns: minmax(0, 210px) minmax(0, 1fr);
+    grid-template-areas:
+      "meta first"
+      "meta second"
+      "meta third"
+      "meta action";
+    align-items: start;
+  }
+
+  .lab-scene[data-composition="inbox-triage"][data-layout="side-summary"]
+    [data-cell="meta"] {
+    align-self: stretch;
+    display: grid;
+    place-items: center;
+    text-align: center;
+  }
+
+  .lab-scene[data-composition="inbox-triage"][data-layout="side-summary"]
+    [data-cell="action"] {
+    align-self: end;
+  }
+}
+
+/* ---------- Sign up ---------- */
+
+.lab-scene[data-composition="sign-up"] [data-cell="name"] {
+  grid-area: name;
+}
+.lab-scene[data-composition="sign-up"] [data-cell="email"] {
+  grid-area: email;
+}
+.lab-scene[data-composition="sign-up"] [data-cell="plan"] {
+  grid-area: plan;
+}
+.lab-scene[data-composition="sign-up"] [data-cell="updates"] {
+  grid-area: updates;
+}
+.lab-scene[data-composition="sign-up"] [data-cell="submit"] {
+  grid-area: submit;
+}
+
+.lab-scene[data-composition="sign-up"][data-layout="form-first"] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "name"
+    "email"
+    "plan"
+    "updates"
+    "submit";
+  max-width: 360px;
+  margin-inline: auto;
+  gap: calc(var(--gap) * 0.75);
+}
+
+.lab-scene[data-composition="sign-up"][data-layout="form-first"]
+  [data-cell="submit"]
+  [data-q-component="Button"] {
+  width: 100%;
+}
+
+.lab-scene[data-composition="sign-up"][data-layout="plan-first"] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "plan"
+    "name"
+    "email"
+    "updates"
+    "submit";
+  gap: calc(var(--gap) * 0.75);
+}
+
+.lab-scene[data-composition="sign-up"][data-layout="plan-first"]
+  [data-cell="plan"],
+.lab-scene[data-composition="sign-up"][data-layout="plan-first"]
+  [data-cell="updates"] {
+  padding: 10px 12px;
+  background: var(--tint);
+  border-radius: var(--radius);
+}
+
+.lab-scene[data-composition="sign-up"][data-layout="plan-first"]
+  [data-cell="plan"] {
+  text-align: center;
+}
+
+.lab-scene[data-composition="sign-up"][data-layout="plan-first"]
+  [data-cell="submit"]
+  [data-q-component="Button"] {
+  width: 100%;
+}
+
+@media (min-width: 560px) {
+  .lab-scene[data-composition="sign-up"][data-layout="plan-first"] {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.2fr);
+    grid-template-areas:
+      "plan name"
+      "updates email"
+      "updates submit";
+    align-items: start;
+  }
+
+  .lab-scene[data-composition="sign-up"][data-layout="plan-first"]
+    [data-cell="updates"] {
+    align-self: stretch;
+  }
+
+  .lab-scene[data-composition="sign-up"][data-layout="plan-first"]
+    [data-cell="submit"] {
+    align-self: end;
+  }
+}
+
+/* ---------- Analytics report ---------- */
+
+.lab-scene[data-composition="analytics-report"] [data-cell="headline"] {
+  grid-area: headline;
+}
+.lab-scene[data-composition="analytics-report"] [data-cell="trend"] {
+  grid-area: trend;
+}
+.lab-scene[data-composition="analytics-report"] [data-cell="sources"] {
+  grid-area: sources;
+}
+.lab-scene[data-composition="analytics-report"] [data-cell="note"] {
+  grid-area: note;
+}
+
+.lab-scene[data-composition="analytics-report"][data-layout="chart-first"] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "trend trend"
+    "headline note"
+    "sources sources";
+  align-items: start;
+}
+
+.lab-scene[data-composition="analytics-report"][data-layout="chart-first"]
+  [data-cell="trend"]
+  [data-q-part="plot"] {
+  height: 150px;
+}
+
+.lab-scene[data-composition="analytics-report"][data-layout="chart-first"]
+  [data-cell="sources"] {
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.lab-scene[data-composition="analytics-report"][data-layout="chart-first"]
+  [data-cell="headline"] {
+  align-self: center;
+}
+
+.lab-scene[data-composition="analytics-report"][data-layout="headline-first"] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "headline"
+    "sources"
+    "trend"
+    "note";
+  gap: calc(var(--gap) * 0.8);
+}
+
+.lab-scene[data-composition="analytics-report"][data-layout="headline-first"]
+  [data-cell="headline"] {
+  padding: 12px 16px;
+  background: var(--tint);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.lab-scene[data-composition="analytics-report"][data-layout="headline-first"]
+  [data-cell="trend"] {
+  padding-top: 10px;
+  border-top: 2px solid var(--accent);
+}
+
+.lab-scene[data-composition="analytics-report"][data-layout="headline-first"]
+  [data-cell="trend"]
+  [data-q-part="plot"] {
+  height: 125px;
+}
+
+.lab-scene[data-composition="analytics-report"]
+  [data-cell="sources"]
+  [data-q-part="row"] {
+  padding-block: 4px;
+}
+
+@media (min-width: 560px) {
+  .lab-scene[data-composition="analytics-report"][data-layout="chart-first"]
+    [data-cell="trend"]
+    [data-q-part="plot"] {
+    height: 170px;
+  }
+
+  .lab-scene[data-composition="analytics-report"][data-layout="headline-first"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    grid-template-areas:
+      "headline sources"
+      "trend trend"
+      "note note";
+    align-items: start;
+  }
+
+  .lab-scene[data-composition="analytics-report"][data-layout="headline-first"]
+    [data-cell="headline"] {
+    align-self: stretch;
+    display: grid;
+    place-items: center;
+    text-align: center;
+  }
+
+  .lab-scene[data-composition="analytics-report"][data-layout="headline-first"]
+    [data-cell="trend"]
+    [data-q-part="plot"] {
+    height: 145px;
+  }
+}
+
+/* ---------- Delivery status ---------- */
+
+.lab-scene[data-composition="delivery-status"] [data-cell="status"] {
+  grid-area: status;
+}
+.lab-scene[data-composition="delivery-status"] [data-cell="progress"] {
+  grid-area: progress;
+}
+.lab-scene[data-composition="delivery-status"] [data-cell="events"] {
+  grid-area: events;
+}
+.lab-scene[data-composition="delivery-status"] [data-cell="address"] {
+  grid-area: address;
+}
+.lab-scene[data-composition="delivery-status"] [data-cell="help"] {
+  grid-area: help;
+}
+
+.lab-scene[data-composition="delivery-status"][data-layout="lane-first"] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "events"
+    "status"
+    "progress"
+    "address"
+    "help";
+  gap: calc(var(--gap) * 0.7);
+}
+
+.lab-scene[data-composition="delivery-status"][data-layout="lane-first"]
+  [data-cell="status"],
+.lab-scene[data-composition="delivery-status"][data-layout="lane-first"]
+  [data-cell="progress"] {
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.lab-scene[data-composition="delivery-status"][data-layout="lane-first"]
+  [data-cell="help"] {
+  text-align: end;
+}
+
+.lab-scene[data-composition="delivery-status"][data-layout="status-first"] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "status"
+    "progress"
+    "events"
+    "address"
+    "help";
+  gap: calc(var(--gap) * 0.6);
+}
+
+.lab-scene[data-composition="delivery-status"][data-layout="status-first"]
+  [data-cell="status"] {
+  padding: 10px 14px;
+  background: var(--tint);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.lab-scene[data-composition="delivery-status"][data-layout="status-first"]
+  [data-cell="status"]
+  [data-q-part="label"] {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.lab-scene[data-composition="delivery-status"][data-layout="status-first"]
+  [data-cell="progress"]
+  > [data-q-component] {
+  width: 82%;
+  margin-inline: auto;
+}
+
+.lab-scene[data-composition="delivery-status"][data-layout="status-first"]
+  [data-cell="address"] {
+  text-align: center;
+}
+
+.lab-scene[data-composition="delivery-status"]
+  [data-cell="events"]
+  [data-q-part="item"] {
+  padding-block: 4px;
+}
+
+@media (min-width: 560px) {
+  .lab-scene[data-composition="delivery-status"][data-layout="lane-first"] {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    grid-template-areas:
+      "events status"
+      "events progress"
+      "events address"
+      "events help";
+    align-items: start;
+  }
+
+  .lab-scene[data-composition="delivery-status"][data-layout="status-first"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "status progress progress"
+      "events events address"
+      "events events help";
+    align-items: start;
+  }
+
+  .lab-scene[data-composition="delivery-status"][data-layout="status-first"]
+    [data-cell="events"] {
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  .lab-scene[data-composition="delivery-status"][data-layout="status-first"]
+    [data-cell="help"] {
+    align-self: end;
+    text-align: end;
+  }
+}
+
+/* ---------- Search filters ---------- */
+
+.lab-scene[data-composition="search-filters"] [data-cell="query"] {
+  grid-area: query;
+}
+.lab-scene[data-composition="search-filters"] [data-cell="category"] {
+  grid-area: category;
+}
+.lab-scene[data-composition="search-filters"] [data-cell="price"] {
+  grid-area: price;
+}
+.lab-scene[data-composition="search-filters"] [data-cell="stock"] {
+  grid-area: stock;
+}
+.lab-scene[data-composition="search-filters"] [data-cell="count"] {
+  grid-area: count;
+}
+.lab-scene[data-composition="search-filters"] [data-cell="apply"] {
+  grid-area: apply;
+}
+.lab-scene[data-composition="search-filters"] [data-cell="pages"] {
+  grid-area: pages;
+}
+
+.lab-scene[data-composition="search-filters"][data-layout="sidebar-filters"] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "query"
+    "category"
+    "price"
+    "stock"
+    "count"
+    "apply"
+    "pages";
+  gap: calc(var(--gap) * 0.55);
+}
+
+.lab-scene[data-composition="search-filters"][data-layout="sidebar-filters"]
+  [data-cell="query"],
+.lab-scene[data-composition="search-filters"][data-layout="sidebar-filters"]
+  [data-cell="category"],
+.lab-scene[data-composition="search-filters"][data-layout="sidebar-filters"]
+  [data-cell="price"],
+.lab-scene[data-composition="search-filters"][data-layout="sidebar-filters"]
+  [data-cell="stock"] {
+  padding: 9px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.lab-scene[data-composition="search-filters"][data-layout="sidebar-filters"]
+  [data-cell="count"] {
+  text-align: center;
+}
+
+.lab-scene[data-composition="search-filters"][data-layout="sidebar-filters"]
+  [data-cell="apply"]
+  [data-q-component="Button"] {
+  width: 100%;
+}
+
+.lab-scene[data-composition="search-filters"][data-layout="results-bar"] {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "query query"
+    "count apply"
+    "pages pages"
+    "category category"
+    "price price"
+    "stock stock";
+  gap: calc(var(--gap) * 0.55);
+  align-items: center;
+}
+
+.lab-scene[data-composition="search-filters"][data-layout="results-bar"]
+  [data-cell="query"] {
+  padding: 10px 12px;
+  background: var(--tint);
+  border-radius: var(--radius);
+}
+
+.lab-scene[data-composition="search-filters"][data-layout="results-bar"]
+  [data-cell="pages"] {
+  padding-block: 6px;
+  border-block: 1px solid var(--line);
+}
+
+.lab-scene[data-composition="search-filters"]
+  [data-cell="category"]
+  [data-q-part="option"] {
+  padding-block: 2px;
+}
+
+.lab-scene[data-composition="search-filters"]
+  [data-cell="price"]
+  [data-q-part="control"] {
+  margin-block: 2px;
+}
+
+/* Filters form a side rail whenever the frame has room for the
+   250px rail plus a results column (default frame is 510px). */
+@media (min-width: 480px) {
+  .lab-scene[data-composition="search-filters"][data-layout="sidebar-filters"] {
+    grid-template-columns: minmax(0, 250px) minmax(0, 1fr);
+    grid-template-areas:
+      "query count"
+      "category apply"
+      "price ."
+      "stock pages";
+    align-items: start;
+  }
+
+  .lab-scene[data-composition="search-filters"][data-layout="sidebar-filters"]
+    [data-cell="count"] {
+    text-align: left;
+  }
+
+  .lab-scene[data-composition="search-filters"][data-layout="sidebar-filters"]
+    [data-cell="apply"] {
+    justify-self: start;
+  }
+
+  .lab-scene[data-composition="search-filters"][data-layout="sidebar-filters"]
+    [data-cell="apply"]
+    [data-q-component="Button"] {
+    width: auto;
+  }
+}
+
+@media (min-width: 560px) {
+  .lab-scene[data-composition="search-filters"][data-layout="results-bar"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "query query query"
+      "count apply pages"
+      "category price stock";
+    align-items: start;
+  }
+
+  .lab-scene[data-composition="search-filters"][data-layout="results-bar"]
+    [data-cell="query"] {
+    text-align: left;
+  }
+
+  .lab-scene[data-composition="search-filters"][data-layout="results-bar"]
+    [data-cell="apply"] {
+    justify-self: center;
+  }
+
+  .lab-scene[data-composition="search-filters"][data-layout="results-bar"]
+    [data-cell="pages"] {
+    justify-self: end;
+    border-block: 0;
+    padding-block: 0;
+  }
+
+  .lab-scene[data-composition="search-filters"][data-layout="results-bar"]
+    [data-cell="stock"] {
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+  }
+
+  .lab-scene[data-composition="search-filters"][data-layout="results-bar"]
+    [data-cell="category"],
+  .lab-scene[data-composition="search-filters"][data-layout="results-bar"]
+    [data-cell="price"] {
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+}
+
+/* ---------- Document review ---------- */
+
+.lab-scene[data-composition="document-review"] [data-cell="title"] {
+  grid-area: title;
+}
+.lab-scene[data-composition="document-review"] [data-cell="reviewer"] {
+  grid-area: reviewer;
+}
+.lab-scene[data-composition="document-review"] [data-cell="comment"] {
+  grid-area: comment;
+}
+.lab-scene[data-composition="document-review"] [data-cell="status"] {
+  grid-area: status;
+}
+.lab-scene[data-composition="document-review"] [data-cell="progress"] {
+  grid-area: progress;
+}
+.lab-scene[data-composition="document-review"] [data-cell="approve"] {
+  grid-area: approve;
+}
+.lab-scene[data-composition="document-review"] [data-cell="request"] {
+  grid-area: request;
+}
+
+.lab-scene[data-composition="document-review"][data-layout="document-first"] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "title"
+    "comment"
+    "reviewer"
+    "status"
+    "progress"
+    "approve"
+    "request";
+  gap: calc(var(--gap) * 0.65);
+}
+
+.lab-scene[data-composition="document-review"][data-layout="document-first"]
+  [data-cell="title"] {
+  text-align: left;
+}
+
+.lab-scene[data-composition="document-review"][data-layout="document-first"]
+  [data-cell="reviewer"]
+  [data-q-component="InboxRow"] {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: left;
+}
+
+.lab-scene[data-composition="document-review"][data-layout="document-first"]
+  [data-cell="approve"]
+  [data-q-component="Button"],
+.lab-scene[data-composition="document-review"][data-layout="document-first"]
+  [data-cell="request"]
+  [data-q-component="Button"] {
+  width: 100%;
+}
+
+.lab-scene[data-composition="document-review"][data-layout="reviewer-first"] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "reviewer"
+    "status"
+    "progress"
+    "title"
+    "comment"
+    "approve"
+    "request";
+  gap: calc(var(--gap) * 0.65);
+}
+
+.lab-scene[data-composition="document-review"][data-layout="reviewer-first"]
+  [data-cell="reviewer"],
+.lab-scene[data-composition="document-review"][data-layout="reviewer-first"]
+  [data-cell="status"],
+.lab-scene[data-composition="document-review"][data-layout="reviewer-first"]
+  [data-cell="progress"] {
+  padding: 9px 12px;
+  background: var(--tint);
+  border-radius: var(--radius);
+}
+
+.lab-scene[data-composition="document-review"][data-layout="reviewer-first"]
+  [data-cell="title"] {
+  text-align: center;
+}
+
+.lab-scene[data-composition="document-review"][data-layout="reviewer-first"]
+  [data-cell="approve"]
+  [data-q-component="Button"],
+.lab-scene[data-composition="document-review"][data-layout="reviewer-first"]
+  [data-cell="request"]
+  [data-q-component="Button"] {
+  width: 100%;
+}
+
+.lab-scene[data-composition="document-review"]
+  [data-cell="title"]
+  [data-q-component="Heading"] {
+  margin-block: 0;
+}
+
+@media (min-width: 560px) {
+  .lab-scene[data-composition="document-review"][data-layout="document-first"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "title title"
+      "comment comment"
+      "reviewer status"
+      "reviewer progress"
+      "approve request";
+    align-items: start;
+  }
+
+  .lab-scene[data-composition="document-review"][data-layout="document-first"]
+    [data-cell="reviewer"] {
+    align-self: stretch;
+  }
+
+  .lab-scene[data-composition="document-review"][data-layout="reviewer-first"] {
+    grid-template-columns: minmax(0, 230px) minmax(0, 1fr);
+    grid-template-areas:
+      "reviewer title"
+      "reviewer comment"
+      "status comment"
+      "progress approve"
+      "progress request";
+    align-items: start;
+  }
+
+  .lab-scene[data-composition="document-review"][data-layout="reviewer-first"]
+    [data-cell="title"] {
+    text-align: left;
+  }
+
+  .lab-scene[data-composition="document-review"][data-layout="reviewer-first"]
+    [data-cell="comment"] {
+    align-self: center;
+  }
+}
+
+/* ---------- Release dashboard ---------- */
+
+.lab-scene[data-composition="release-dashboard"] [data-cell="users"] {
+  grid-area: users;
+}
+.lab-scene[data-composition="release-dashboard"] [data-cell="errors"] {
+  grid-area: errors;
+}
+.lab-scene[data-composition="release-dashboard"] [data-cell="trend"] {
+  grid-area: trend;
+}
+.lab-scene[data-composition="release-dashboard"] [data-cell="plans"] {
+  grid-area: plans;
+}
+.lab-scene[data-composition="release-dashboard"] [data-cell="checks"] {
+  grid-area: checks;
+}
+.lab-scene[data-composition="release-dashboard"] [data-cell="status"] {
+  grid-area: status;
+}
+
+.lab-scene[data-composition="release-dashboard"][data-layout="metrics-first"] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "users errors"
+    "plans plans"
+    "trend trend"
+    "checks checks"
+    "status status";
+  gap: calc(var(--gap) * 0.7);
+  align-items: start;
+}
+
+.lab-scene[data-composition="release-dashboard"][data-layout="metrics-first"]
+  [data-cell="plans"] {
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.lab-scene[data-composition="release-dashboard"][data-layout="metrics-first"]
+  [data-cell="plans"]
+  [data-q-part="plot"] {
+  flex: 0 0 168px;
+  width: 168px;
+}
+
+.lab-scene[data-composition="release-dashboard"][data-layout="metrics-first"]
+  [data-cell="plans"]
+  [data-q-part="legend"] {
+  flex: 1 1 130px;
+  min-width: 0;
+}
+
+.lab-scene[data-composition="release-dashboard"][data-layout="metrics-first"]
+  [data-cell="plans"]
+  [data-q-part="center-value"] {
+  font-size: 1rem;
+}
+
+.lab-scene[data-composition="release-dashboard"][data-layout="metrics-first"]
+  [data-cell="status"] {
+  justify-self: center;
+}
+
+.lab-scene[data-composition="release-dashboard"][data-layout="donut-first"] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "plans plans"
+    "users errors"
+    "trend trend"
+    "checks status";
+  gap: calc(var(--gap) * 0.7);
+  align-items: start;
+}
+
+.lab-scene[data-composition="release-dashboard"][data-layout="donut-first"]
+  [data-cell="plans"] {
+  padding: 10px 12px;
+  background: var(--tint);
+  border-radius: var(--radius);
+}
+
+.lab-scene[data-composition="release-dashboard"][data-layout="donut-first"]
+  [data-cell="plans"]
+  [data-q-part="plot"] {
+  flex: 0 0 140px;
+  width: 140px;
+  margin-inline: auto;
+}
+
+.lab-scene[data-composition="release-dashboard"][data-layout="donut-first"]
+  [data-q-component="DonutChart"]
+  .q-radial__body {
+  flex-direction: column;
+  align-items: center;
+}
+
+.lab-scene[data-composition="release-dashboard"][data-layout="donut-first"]
+  [data-cell="plans"]
+  [data-q-part="legend"] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  width: 100%;
+  min-width: 0;
+}
+
+.lab-scene[data-composition="release-dashboard"][data-layout="donut-first"]
+  [data-cell="plans"]
+  [data-q-part="legend-item"] {
+  width: auto;
+}
+
+.lab-scene[data-composition="release-dashboard"][data-layout="donut-first"]
+  [data-cell="plans"]
+  [data-q-part="center-value"] {
+  font-size: 1rem;
+}
+
+.lab-scene[data-composition="release-dashboard"][data-layout="donut-first"]
+  [data-cell="plans"]
+  [data-q-part="detail"] {
+  text-align: center;
+}
+
+.lab-scene[data-composition="release-dashboard"][data-layout="donut-first"]
+  [data-cell="users"],
+.lab-scene[data-composition="release-dashboard"][data-layout="donut-first"]
+  [data-cell="errors"] {
+  text-align: center;
+}
+
+.lab-scene[data-composition="release-dashboard"][data-layout="donut-first"]
+  [data-cell="status"] {
+  align-self: center;
+  justify-self: end;
+}
+
+@media (min-width: 560px) {
+  .lab-scene[data-composition="release-dashboard"][data-layout="metrics-first"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "users errors"
+      "plans plans"
+      "trend checks"
+      "status status";
+  }
+
+  .lab-scene[data-composition="release-dashboard"][data-layout="metrics-first"]
+    [data-cell="plans"]
+    [data-q-part="plot"] {
+    flex-basis: 190px;
+    width: 190px;
+  }
+
+  .lab-scene[data-composition="release-dashboard"][data-layout="donut-first"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "plans users"
+      "plans errors"
+      "plans trend"
+      "checks status";
+  }
+
+  .lab-scene[data-composition="release-dashboard"][data-layout="donut-first"]
+    [data-cell="plans"] {
+    align-self: stretch;
+    display: grid;
+    place-items: center;
+  }
+
+  .lab-scene[data-composition="release-dashboard"][data-layout="donut-first"]
+    [data-cell="checks"] {
+    align-self: center;
+  }
+}
+
+/* Narrow panes (280-360px): stack the paired rows that would crush the
+   metric, progress, table and BarList cells; spanning parts keep the lead.
+   The >=560px layouts above are untouched. */
+@media (max-width: 400px) {
+  .lab-scene[data-composition="project-planning"][data-layout="table-first"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "tasks"
+      "metric"
+      "progress"
+      "milestones";
+  }
+
+  .lab-scene[data-composition="project-planning"]
+    [data-cell="tasks"]
+    [data-q-component="Table"]
+    :is(th, td) {
+    padding-inline: 6px;
+  }
+
+  .lab-scene[data-composition="analytics-report"][data-layout="chart-first"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "trend"
+      "headline"
+      "note"
+      "sources";
+  }
+
+  .lab-scene[data-composition="analytics-report"]
+    [data-cell="sources"]
+    [data-q-part="row"] {
+    gap: 6px;
+    padding-inline: 6px;
+  }
+
+  .lab-scene[data-composition="release-dashboard"][data-layout="metrics-first"]
+    [data-q-component="DonutChart"]
+    .q-radial__body {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .lab-scene[data-composition="release-dashboard"][data-layout="metrics-first"]
+    [data-cell="plans"]
+    [data-q-part="plot"] {
+    flex: none;
+    width: min(168px, 100%);
+    margin-inline: auto;
+  }
+
+  .lab-scene[data-composition="release-dashboard"][data-layout="metrics-first"]
+    [data-cell="plans"]
+    [data-q-part="legend"] {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    flex: none;
+    width: 100%;
+  }
+
+  .lab-scene[data-composition="release-dashboard"][data-layout="donut-first"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "plans plans"
+      "users errors"
+      "trend trend"
+      "checks checks"
+      "status status";
+  }
+
+  .lab-scene[data-composition="release-dashboard"][data-layout="donut-first"]
+    [data-cell="status"] {
+    justify-self: center;
+  }
+}

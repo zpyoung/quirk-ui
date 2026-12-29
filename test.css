@@ -69,6 +69,7 @@ header .segment button {
   flex: 1;
   overflow: auto;
   padding-top: 10px;
+  scrollbar-gutter: stable;
 }
 .subjects .topic-heading {
   font-weight: 600;
@@ -94,6 +95,9 @@ header .segment button {
 .subjects button.topic-link {
   padding: 8px 12px 8px 35px;
   font-size: 12.5px;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.35;
 }
 .subjects button {
   font-size: 13px;
@@ -141,10 +145,10 @@ header .segment button {
 .test-results {
   max-width: 1680px;
   margin: auto;
-  padding: clamp(16px, 3vh, 36px) clamp(15px, 2.2vw, 42px);
+  padding: clamp(12px, 2vh, 24px) clamp(15px, 2.2vw, 42px);
   display: flex;
   flex-direction: column;
-  gap: clamp(16px, 2.5vh, 28px);
+  gap: clamp(12px, 2vh, 20px);
 }
 .test-heading {
   text-align: center;
@@ -211,7 +215,7 @@ header .segment button {
   display: grid;
   place-items: center;
   width: 100%;
-  min-height: clamp(356px, calc(100dvh - 335px), 630px);
+  min-height: clamp(300px, calc(100dvh - 300px), 560px);
 }
 .sample-flowchart {
   height: clamp(425px, calc(100dvh - 335px), 750px);
@@ -271,10 +275,6 @@ header .segment button {
 .reveal[aria-pressed="true"] {
   color: var(--purple);
 }
-.test-tools span {
-  max-width: 148px;
-  line-height: 1.4;
-}
 .test-results {
   max-width: 1180px;
 }
@@ -293,7 +293,7 @@ header .segment button {
 }
 .result-values button {
   justify-content: space-between;
-  padding: 14px 4px;
+  padding: 10px 4px 10px 20px;
   gap: 10px;
   width: 100%;
   font-weight: 450;
@@ -325,9 +325,6 @@ header .segment button {
 .result-values details[open] summary {
   color: var(--purple);
 }
-.result-values button {
-  padding: 10px 4px 10px 20px;
-}
 .result-sample {
   position: sticky;
   top: 12px;
@@ -351,9 +348,6 @@ header .segment button {
 }
 .result-sample .sample-picker {
   margin: 10px;
-}
-.test-tools .sample-picker {
-  margin-right: auto;
 }
 .test-pair[data-topic="buttonRadius"] .specimen > .primary {
   min-height: 44px;
@@ -468,11 +462,6 @@ header .segment button {
   .test-tools {
     gap: 10px;
   }
-  .test-tools span {
-    width: 100%;
-    text-align: right;
-    max-width: none;
-  }
   .test-heading p {
     font-size: 12px;
   }
@@ -512,5 +501,108 @@ header .segment button {
   .actions span,
   header .segment svg {
     display: none;
+  }
+}
+
+/* New-only scope: one slim status line above the matchup or results. */
+.scope-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px clamp(15px, 2.2vw, 42px) 0;
+  padding: 7px 10px 7px 14px;
+  background: var(--tint);
+  border: 1px solid #d8d5ff;
+  border-radius: 10px;
+  color: var(--purple);
+  font-size: 13px;
+  font-weight: 600;
+}
+.scope-bar svg {
+  width: 15px;
+  flex: none;
+}
+.scope-bar p {
+  margin: 0;
+}
+.scope-bar .btn {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 8px;
+}
+.scope-bar + .trials,
+.scope-bar + .test-results {
+  padding-top: 14px;
+}
+.topic-search:focus-within {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
+}
+.topic-search {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 10px 9px 2px;
+  padding: 0 6px 0 9px;
+  background: #f8f9fb;
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  color: var(--quiet);
+}
+.topic-search svg {
+  width: 14px;
+  flex: none;
+}
+.topic-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: none;
+  padding: 8px 0;
+  font-size: 13px;
+  color: #22232c;
+  outline: none;
+}
+.topic-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.topic-search button {
+  width: auto;
+  padding: 4px;
+  color: var(--quiet);
+  justify-content: center;
+}
+.topic-search button svg {
+  width: 13px;
+}
+.topic-empty {
+  margin: 12px;
+  font-size: 12.5px;
+  color: var(--quiet);
+  line-height: 1.5;
+}
+.study-view {
+  width: 100%;
+  min-width: 0;
+}
+.study-view iframe {
+  max-width: 100%;
+}
+.result-sample .sample-picker select {
+  max-width: 100%;
+}
+@media (max-width: 720px) {
+  .scope-bar {
+    margin: 10px 10px 0;
+    flex-wrap: wrap;
+  }
+  .scope-bar .btn {
+    width: 100%;
+    justify-content: center;
   }
 }

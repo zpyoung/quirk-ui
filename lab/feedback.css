@@ -1,0 +1,235 @@
+/* Feedback studies: EmptyState, Spinner, Progress, Skeleton, Status, Toaster.
+   Every rule is scoped to the study cell (or the portal body, which carries
+   the same data-study/data-variant markers). Motion is off so each preview
+   is a still frame. Cell-box rules (display, padding, min-height, centering
+   on the cell itself) are scoped to standalone cells (.lab-pane > .lab-cell)
+   so embedded cells inside composition scenes keep their scene layout
+   instead of inheriting tall centering slabs; the variant rules below still
+   style the component itself wherever it is embedded. */
+
+/* --- Motion off for every animated feedback widget --- */
+
+[data-study="Spinner"] .q-spinner,
+[data-study="Skeleton"] .q-skeleton__placeholder,
+[data-study="Status"] .q-status[data-state="pending"] .q-status__marker,
+[data-study="Progress"] .q-progress__track--indeterminate,
+[data-study="Toaster"] .q-toast {
+  animation: none;
+}
+
+/* --- EmptyState --- */
+
+.lab-pane > .lab-cell[data-study="EmptyState"] {
+  padding: var(--gap);
+}
+
+.lab-cell[data-study="EmptyState"][data-variant="centered-panel"]
+  .q-empty-state {
+  max-width: 32rem;
+  margin-inline: auto;
+  padding: calc(var(--gap) * 2.4) calc(var(--gap) * 1.6);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) * 1.1);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.lab-cell[data-study="EmptyState"][data-variant="centered-panel"]
+  .q-empty-state__icon {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  font-size: 1.6rem;
+  color: var(--accent);
+}
+
+.lab-cell[data-study="EmptyState"][data-variant="plain-left-aligned"]
+  .q-empty-state {
+  max-width: 36rem;
+  margin-inline: auto;
+  justify-items: start;
+  text-align: left;
+  padding: var(--gap) calc(var(--gap) * 0.5);
+  border: 0;
+  background: transparent;
+}
+
+.lab-cell[data-study="EmptyState"][data-variant="plain-left-aligned"]
+  .q-empty-state__icon {
+  font-size: 1.5rem;
+  color: var(--muted);
+}
+
+/* --- Spinner: centered in both previews, small vs large --- */
+
+.lab-pane > .lab-cell[data-study="Spinner"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 13rem;
+  padding: var(--gap);
+}
+
+.lab-cell[data-study="Spinner"][data-variant="small-quiet"] .q-spinner {
+  --spinner-size: 1.5rem;
+  --spinner-width: 3px;
+  color: var(--muted);
+  opacity: 1;
+}
+
+.lab-cell[data-study="Spinner"][data-variant="large-prominent"] .q-spinner {
+  --spinner-size: 2.75rem;
+  --spinner-width: 4px;
+  color: var(--accent);
+  opacity: 1;
+}
+
+/* --- Progress: slim header row vs chunky stacked panel --- */
+
+.lab-pane > .lab-cell[data-study="Progress"] {
+  padding: calc(var(--gap) * 1.5) var(--gap);
+}
+
+.lab-cell[data-study="Progress"] .q-progress {
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+.lab-cell[data-study="Progress"][data-variant="chunky-stacked"] .q-progress {
+  gap: 10px;
+  padding: calc(var(--gap) * 1.2);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) * 0.9);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.lab-cell[data-study="Progress"][data-variant="chunky-stacked"]
+  .q-progress__header {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.lab-cell[data-study="Progress"][data-variant="chunky-stacked"]
+  .q-progress__label {
+  font-size: 15px;
+}
+
+.lab-cell[data-study="Progress"][data-variant="chunky-stacked"]
+  .q-progress__value {
+  font-size: 14px;
+  color: var(--accent);
+}
+
+.lab-cell[data-study="Progress"][data-variant="chunky-stacked"]
+  .q-progress__track {
+  height: 18px;
+}
+
+/* --- Skeleton: paragraph lines vs one tall block --- */
+
+.lab-pane > .lab-cell[data-study="Skeleton"] {
+  padding: calc(var(--gap) * 1.5) var(--gap);
+}
+
+.lab-cell[data-study="Skeleton"] .q-skeleton {
+  --q-skeleton-bg: color-mix(in srgb, var(--ink) 19%, var(--surface));
+  max-width: 32rem;
+  margin-inline: auto;
+}
+
+.lab-cell[data-study="Skeleton"][data-variant="text-lines"] .q-skeleton {
+  gap: calc(var(--gap) * 0.75);
+}
+
+.lab-cell[data-study="Skeleton"][data-variant="text-lines"]
+  .q-skeleton__placeholder--text {
+  height: 1rem;
+}
+
+.lab-cell[data-study="Skeleton"][data-variant="single-block"]
+  .q-skeleton__placeholder--block {
+  height: 10rem;
+  border-radius: calc(var(--radius) * 0.8);
+}
+
+/* --- Status: centered pill vs centered plain dot and text ---
+   The tall centered cell box is standalone-only; inside compositions the
+   scene places the cell, and the pill/plain variant rules below apply. */
+
+.lab-pane > .lab-cell[data-study="Status"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 13rem;
+  padding: var(--gap);
+}
+
+.lab-cell[data-study="Status"][data-variant="pill"] .q-status {
+  padding: 7px 16px 7px 12px;
+  font-size: 14px;
+  gap: 8px;
+}
+
+.lab-cell[data-study="Status"][data-variant="pill"] .q-status__marker {
+  width: 10px;
+  height: 10px;
+}
+
+.lab-cell[data-study="Status"][data-variant="plain-dot-text"] .q-status {
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  font-size: 16px;
+  gap: 10px;
+}
+
+.lab-cell[data-study="Status"][data-variant="plain-dot-text"]
+  .q-status__marker {
+  width: 12px;
+  height: 12px;
+}
+
+/* --- Toaster: centered top vs centered bottom, compact vs wider ---
+   The region keeps a tall area inside the cell so top and bottom
+   placements read as different places, not just different alignments.
+   Top uses the normal column order; bottom-center keeps its
+   column-reverse order, so flex-start packs toasts to the bottom. */
+
+.lab-pane > .lab-cell[data-study="Toaster"] {
+  display: flex;
+  padding: var(--gap);
+}
+
+[data-study="Toaster"] .q-toaster {
+  flex: 1 1 auto;
+  min-height: 15rem;
+}
+
+[data-study="Toaster"][data-variant="top-center-compact"] .q-toaster,
+[data-study="Toaster"][data-variant="bottom-center-wide"] .q-toaster {
+  justify-content: flex-start;
+}
+
+[data-study="Toaster"][data-variant="bottom-center-wide"] .q-toaster {
+  flex-direction: column-reverse;
+}
+
+[data-study="Toaster"][data-variant="top-center-compact"] .q-toast {
+  width: min(19rem, 100%);
+  padding: 10px 12px;
+  font-size: 13px;
+}
+
+[data-study="Toaster"][data-variant="bottom-center-wide"] .q-toast {
+  width: min(27rem, 100%);
+  padding: 16px 18px;
+  font-size: 15px;
+  border-radius: calc(var(--radius) * 0.8);
+}
+
+[data-study="Toaster"][data-variant="bottom-center-wide"] .q-toast__title {
+  font-size: 15px;
+}
