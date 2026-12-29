@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "rootDir": "ui",
+    "outDir": "dist/ui"
+  },
+  "include": ["ui"]
+}

@@ -1,0 +1,266 @@
+@import "@fontsource-variable/inter/wght.css";
+@import "./forms.css";
+@import "./data.css";
+@import "./workflow.css";
+
+.q-ui {
+  --danger: #af2639;
+  --positive: #06704e;
+  --subtle: color-mix(in srgb, var(--ink) 6%, var(--surface));
+  --tint: color-mix(in srgb, var(--accent) 11%, var(--surface));
+  --focus-ring: 2px solid var(--accent);
+  color-scheme: light;
+  font: var(--body-size)/var(--leading) var(--font);
+  background: var(--bg);
+  color: var(--ink);
+  text-align: start;
+}
+.q-ui,
+.q-ui *,
+.q-ui *::before,
+.q-ui *::after {
+  box-sizing: border-box;
+}
+.q-ui :where(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+}
+.q-ui :where(button, select) {
+  cursor: pointer;
+}
+.q-ui :where(:disabled) {
+  cursor: not-allowed;
+}
+.q-ui :focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+.q-ui .lucide {
+  stroke-width: var(--icon-weight);
+  flex: none;
+}
+.q-ui .q-visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.q-ui .q-heading {
+  color: var(--ink);
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: var(--tracking);
+  text-transform: var(--heading-case);
+  overflow-wrap: anywhere;
+}
+.q-ui h1.q-heading {
+  font-size: 2rem;
+}
+.q-ui h2.q-heading {
+  font-size: 1.25rem;
+}
+.q-ui h3.q-heading {
+  font-size: 1rem;
+}
+.q-ui .q-stack,
+.q-ui .q-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: var(--gap);
+}
+.q-ui .q-inline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: calc(var(--gap) * 0.7);
+  min-width: 0;
+}
+.q-ui .q-card {
+  padding: var(--gap);
+  background: var(--surface);
+  border: var(--border);
+  box-shadow: var(--shadow);
+  border-radius: var(--radius);
+}
+.q-ui .q-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--button-height);
+  padding: 0 13px;
+  border: 0;
+  border-radius: var(--button-radius);
+  font: 600 13px/1.35 var(--font);
+  text-align: center;
+  cursor: pointer;
+  background: var(--button-bg);
+  color: var(--button-ink);
+  box-shadow: var(--button-ring);
+}
+.q-ui .q-button-secondary {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.q-ui .q-button-quiet {
+  background: transparent;
+  color: var(--ink);
+}
+.q-ui .q-button-danger {
+  background: var(--danger);
+  color: white;
+}
+.q-ui .q-button:enabled:hover {
+  background-image: linear-gradient(#0001, #0001);
+}
+.q-ui .q-button:enabled:active {
+  transform: translateY(1px);
+}
+.q-ui :is(.q-button, .q-inbox-row):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.q-ui .q-button-icon {
+  display: var(--button-icon);
+  order: var(--button-icon-order);
+}
+.q-ui :is(.q-button-icon, .q-nav-item) svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+.q-ui .q-info {
+  --tone: var(--accent);
+}
+.q-ui .q-success {
+  --tone: var(--positive);
+}
+.q-ui .q-warning {
+  --tone: #945300;
+}
+.q-ui .q-danger {
+  --tone: var(--danger);
+}
+.q-ui .q-neutral {
+  --tone: var(--muted);
+}
+.q-ui .q-badge {
+  background: var(--tone);
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: calc(var(--radius) * 0.7);
+  padding: 2px 9px;
+}
+.q-ui .q-alert {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--tone);
+  border-radius: calc(var(--radius) * 0.45);
+  background: color-mix(in srgb, var(--tone) 7%, var(--surface));
+  padding: 10px 12px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.q-ui .q-avatar {
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  font-size: 13px;
+  font-weight: 650;
+  border-radius: var(--avatar-radius);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.q-ui .q-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.q-ui .q-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--surface);
+  padding: var(--gap);
+  min-width: 0;
+}
+.q-ui .q-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: var(--button-radius);
+  text-decoration: none;
+  color: var(--ink);
+  font-weight: 550;
+  font-size: 14px;
+  line-height: 1.35;
+  padding: 10px 12px;
+  overflow-wrap: anywhere;
+}
+.q-ui .q-nav-item:hover,
+.q-ui .q-inbox-row:enabled:hover {
+  background: var(--subtle);
+}
+.q-ui .q-nav-item[aria-current]:not([aria-current="false"]) {
+  background: var(--tint);
+  color: color-mix(in srgb, var(--accent) 78%, black);
+  font-weight: 650;
+}
+.q-ui .q-inbox-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: start;
+  gap: 12px;
+  min-width: 0;
+  width: 100%;
+  text-align: start;
+  border: none;
+  color: var(--ink);
+  padding: 11px 8px 11px 14px;
+  background: var(--surface);
+  font: 400 14px/1.45 var(--font);
+}
+.q-ui .q-inbox-row + .q-inbox-row {
+  border-top: 1px solid var(--line);
+}
+.q-ui .q-inbox-row.q-unread::before {
+  content: "";
+  position: absolute;
+  inset-block: 10px;
+  inset-inline-start: 0;
+  width: 4px;
+  background: var(--accent);
+  border-radius: 2px;
+}
+.q-ui .q-message {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+}
+.q-ui .q-message > span:not(.q-visually-hidden),
+.q-ui .q-message strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.q-ui .q-time {
+  align-self: start;
+  color: var(--muted);
+  font-size: 12px;
+}

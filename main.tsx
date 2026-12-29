@@ -7,6 +7,7 @@ import {
   Columns2,
   Download,
   LayoutDashboard,
+  Library as LibraryIcon,
   ListChecks,
   ScanEye,
   Undo2,
@@ -36,6 +37,8 @@ import Preview, { useDemo, type Scene } from "./Preview";
 import Components, { initialGallery } from "./Components";
 import StyleTest, { SampleView } from "./StyleTest";
 import { sessionKey, start, undo, type Session } from "./trials";
+import Library, { CopyButton, setup } from "./Library";
+import { theme } from "./ui";
 const scenes = {
   Workspace: "workspace",
   Inbox: "inbox",
@@ -80,6 +83,7 @@ function App() {
   const { pair, saved } = data;
   useEffect(() => localStorage.setItem(key, JSON.stringify(data)), [data]);
   const [compare, setCompare] = useState(false);
+  const [library, setLibrary] = useState(true);
   const [test, setTest] = useState<Session | null>(null);
   useEffect(() => {
     if (test) localStorage.setItem(sessionKey, JSON.stringify(test));
@@ -97,7 +101,8 @@ function App() {
       pair: pair.map((s, i) => (i === active ? next : s)),
     });
   const change = (patch: Partial<Style>) => replace({ ...style, ...patch });
-  function switchMode(mode: "single" | "compare" | "test") {
+  function switchMode(mode: "library" | "single" | "compare" | "test") {
+    setLibrary(mode === "library");
     if (mode === "test") {
       const savedTest = localStorage.getItem(sessionKey);
       setTest(savedTest ? JSON.parse(savedTest) : start(style));
@@ -111,14 +116,17 @@ function App() {
   );
   const remove = (i: number) =>
     setData({ ...data, saved: saved.filter((_, n) => i !== n) });
-  function download(style: Style) {
+  function download(style: Style | typeof theme) {
     const a = document.createElement("a");
+    const profile =
+      "tokens" in style ? style : { ...style, tokens: tokens(style) };
     a.href =
       "data:application/json;charset=utf-8," +
-      encodeURIComponent(
-        JSON.stringify({ ...style, tokens: tokens(style) }, null, 2),
-      );
-    a.download = `quirk-${style.name.toLowerCase()}.json`;
+      encodeURIComponent(JSON.stringify(profile, null, 2));
+    a.download =
+      style === theme
+        ? "quirk-style.json"
+        : `quirk-${style.name.toLowerCase()}.json`;
     a.click();
   }
   const choose = (i: number) => {
@@ -148,10 +156,14 @@ function App() {
         </div>
         {group(
           "View",
-          ["single", "compare", "test"] as const,
-          test ? "test" : compare ? "compare" : "single",
+          ["library", "single", "compare", "test"] as const,
+          library ? "library" : test ? "test" : compare ? "compare" : "single",
           switchMode,
           [
+            <>
+              <LibraryIcon />
+              Library
+            </>,
             <>
               <Square />
               Single
@@ -166,7 +178,19 @@ function App() {
             </>,
           ],
         )}
-        {test ? (
+        {library ? (
+          <div className="actions">
+            <CopyButton label="Copy setup" text={setup} />
+            <button
+              className="btn black"
+              aria-label="Export theme"
+              onClick={() => download(theme)}
+            >
+              <Download />
+              <span>Export theme</span>
+            </button>
+          </div>
+        ) : test ? (
           <div className="actions">
             <button
               className="btn"
@@ -222,7 +246,9 @@ function App() {
           </div>
         )}
       </header>
-      {test ? (
+      {library ? (
+        <Library />
+      ) : test ? (
         <StyleTest
           session={test}
           update={setTest}

@@ -1,0 +1,303 @@
+/* Metric tile */
+.q-ui .q-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: calc(var(--gap) * 0.85) var(--gap);
+  background: var(--surface);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+}
+
+.q-ui .q-metric__label {
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.q-ui .q-metric__value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: var(--tracking, -0.02em);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.q-ui .q-metric__delta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35em;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  font-weight: 650;
+}
+
+.q-ui .q-metric__delta b {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.q-ui .q-metric__delta--pos b {
+  color: var(--positive, #0b7c55);
+}
+
+.q-ui .q-metric__delta--neg b {
+  color: var(--danger, #c62f3b);
+}
+
+.q-ui .q-metric__delta--flat {
+  color: var(--muted);
+}
+
+.q-ui .q-metric__delta-word {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* Table: ruled rows, strong header divider, horizontal scroll */
+.q-ui .q-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.q-ui .q-table-wrap:focus-visible {
+  outline: var(--focus-ring, 2px solid var(--accent));
+  outline-offset: 2px;
+}
+
+.q-ui .q-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.q-ui .q-table caption {
+  caption-side: top;
+  text-align: left;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: var(--tracking, -0.02em);
+  padding: 0 0 calc(var(--gap) * 0.6);
+}
+
+.q-ui .q-table th,
+.q-ui .q-table td {
+  padding: calc(var(--gap) * 0.55) calc(var(--gap) * 0.8);
+  vertical-align: middle;
+}
+
+.q-ui .q-table th:first-child,
+.q-ui .q-table td:first-child {
+  padding-left: 2px;
+}
+
+.q-ui .q-table th:last-child,
+.q-ui .q-table td:last-child {
+  padding-right: 2px;
+}
+
+.q-ui .q-table thead th {
+  border-bottom: var(--border);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: left;
+}
+
+.q-ui .q-table tbody td {
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+}
+
+.q-ui .q-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.q-ui .q-table tbody tr:hover {
+  background: var(--subtle, color-mix(in srgb, var(--ink) 5%, transparent));
+}
+
+.q-ui .q-table tfoot th,
+.q-ui .q-table tfoot td {
+  border-top: var(--border);
+  font-weight: 650;
+}
+
+.q-ui .q-table [data-numeric]:not([data-numeric="false"]) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* AreaChart */
+.q-ui .q-area-chart {
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+  position: relative;
+  color: var(--ink);
+}
+
+.q-ui .q-area-chart__plot {
+  position: relative;
+  width: 100%;
+  height: 190px;
+  border-radius: 6px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.q-ui .q-area-chart__plot:focus-visible {
+  outline: var(--focus-ring, 2px solid var(--accent));
+  outline-offset: 3px;
+}
+
+.q-ui .q-area-chart__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: pan-y;
+  overflow: visible;
+}
+
+.q-ui .q-area-chart__axis-label {
+  fill: var(--muted);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.q-ui .q-area-chart__grid-h {
+  stroke: color-mix(in srgb, var(--ink) 16%, transparent);
+  stroke-width: 1;
+}
+
+.q-ui .q-area-chart__grid-v {
+  stroke: color-mix(in srgb, var(--ink) 16%, transparent);
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+  opacity: 0.55;
+}
+
+.q-ui .q-area-chart__axis {
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.q-ui .q-area-chart__line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.q-ui .q-area-chart__grad-top {
+  stop-color: var(--accent);
+  stop-opacity: 0.36;
+}
+
+.q-ui .q-area-chart__grad-mid {
+  stop-color: var(--accent);
+  stop-opacity: 0.15;
+}
+
+.q-ui .q-area-chart__grad-bottom {
+  stop-color: var(--accent);
+  stop-opacity: 0.02;
+}
+
+.q-ui .q-area-chart__guide {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  opacity: 0.8;
+}
+
+.q-ui .q-area-chart__halo {
+  fill: var(--accent);
+  opacity: 0.16;
+}
+
+.q-ui .q-area-chart__dot {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 2.4;
+}
+
+.q-ui .q-area-chart__tooltip {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 12px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 6px 11px 7px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--surface);
+  box-shadow: 0 8px 20px rgb(16 24 40 / 0.22);
+  white-space: nowrap;
+}
+
+.q-ui .q-area-chart__tooltip--below {
+  transform: translate(-50%, 12px);
+}
+
+.q-ui .q-area-chart__tooltip-value {
+  font-size: 13px;
+  line-height: 1.15;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.q-ui .q-area-chart__tooltip-label {
+  font-size: 11px;
+  line-height: 1.15;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--surface) 68%, transparent);
+}
+
+.q-ui .q-area-chart__empty {
+  height: 190px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.q-ui .q-area-chart__empty p {
+  margin: 0;
+}
+
+.q-ui .q-area-chart__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  border: 0;
+  white-space: nowrap;
+}

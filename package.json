@@ -1,24 +1,42 @@
 {
-  "name": "quirk-ui-playground",
+  "name": "@zpyoung/quirk-ui",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
+  "files": [
+    "dist/ui",
+    "quirk-style.json"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/ui/index.d.ts",
+      "import": "./dist/ui/index.js"
+    },
+    "./styles.css": "./dist/ui/styles.css",
+    "./theme.json": "./quirk-style.json"
+  },
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build"
+    "build": "tsc --noEmit && vite build && pnpm build:ui",
+    "build:ui": "vite build --config vite.library.ts && tsc -p tsconfig.library.json && cp ui/*.css dist/ui/",
+    "prepack": "pnpm build:ui"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
   },
   "dependencies": {
-    "@fontsource-variable/fraunces": "^5.3.2",
     "@fontsource-variable/inter": "^5.2.5",
+    "lucide-react": "^0.545.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/fraunces": "^5.3.2",
     "@fontsource-variable/manrope": "^5.2.5",
     "@fontsource-variable/nunito": "^5.3.1",
     "@fontsource-variable/space-grotesk": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.2.5",
     "@fontsource/lora": "^5.2.5",
-    "lucide-react": "^0.545.0",
     "react": "^19.1.1",
-    "react-dom": "^19.1.1"
-  },
-  "devDependencies": {
+    "react-dom": "^19.1.1",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "typescript": "^5.9.2",

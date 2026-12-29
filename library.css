@@ -1,0 +1,287 @@
+.lib {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 228px minmax(0, 1fr);
+  min-height: 0;
+}
+.lib .lib-nav {
+  overflow: auto;
+  border-right: var(--border);
+  gap: 2px;
+  padding: 16px 14px;
+}
+.lib-kicker,
+.lib-caption > span:first-child {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.085em;
+  font-weight: 680;
+  color: var(--muted);
+}
+.lib-kicker {
+  padding: 20px 12px 8px;
+}
+.lib-nav > div:first-child .lib-kicker {
+  padding-top: 6px;
+}
+.lib-scroll {
+  overflow: auto;
+  min-width: 0;
+}
+.lib-content {
+  max-width: 1230px;
+  margin: 0 auto;
+  padding: clamp(24px, 3vw, 46px);
+  padding-bottom: 60px;
+}
+.lib-title,
+.lib-caption,
+.lib-code > div,
+.lib-vars > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lib-title {
+  flex-wrap: wrap;
+  margin-bottom: 23px;
+}
+.lib-title a,
+.lib-caption,
+.lib-caption span,
+.lib-code > div > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--ink);
+}
+.lib-caption {
+  margin-bottom: 9px;
+}
+.lib-caption span:last-child {
+  font-size: 12px;
+}
+.lib-title a:hover,
+.lib-caption:hover span:last-child {
+  text-decoration: underline;
+}
+.lib-overview,
+.lib-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 26px;
+  align-items: start;
+}
+.lib-overview section {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+}
+.lib-overview .q-card {
+  flex: 1;
+  gap: 18px;
+}
+.lib .q-inline > .q-metric {
+  flex: 1 1 100px;
+}
+.lib-overview .q-card:has(.q-segmented) .q-alert {
+  margin-top: auto;
+}
+.lib .q-card {
+  padding: calc(1.35 * var(--gap));
+}
+.lib .q-card p:not([class]) {
+  margin: 0;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.lib .q-inbox-row:nth-child(2) .q-avatar {
+  background: #82559f;
+}
+.lib .q-inbox-row:nth-child(3) .q-avatar {
+  background: #a14c32;
+}
+.lib-code {
+  background: var(--ink);
+  color: white;
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  min-width: 0;
+}
+.lib-code > div {
+  padding: 7px 12px;
+  border-bottom: 1px solid #ffffff42;
+}
+.lib-code > div > span {
+  color: white;
+}
+.lib-code button {
+  font-size: 12px;
+  color: white;
+  padding: 6px 9px;
+  border-color: #ffffff52;
+}
+.lib-code button:hover {
+  background: #ffffff15;
+}
+.lib-code pre {
+  margin: 0;
+  padding: 16px;
+  font:
+    12px/1.7 "IBM Plex Mono",
+    monospace;
+  max-height: 65vh;
+  overflow: auto;
+  tab-size: 2;
+}
+.lib-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+  gap: 18px;
+  padding-bottom: 12px;
+}
+.lib-swatches .q-card {
+  font-size: 13px;
+  gap: 4px;
+}
+.lib-swatches .q-card div {
+  height: 70px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  margin-bottom: 6px;
+}
+.lib-vars > div {
+  padding: 10px 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  align-items: baseline;
+}
+.lib-vars code:last-child {
+  text-align: right;
+}
+.lib-vars > div + div {
+  border-top: 1px solid var(--line);
+}
+.app:has(.lib) > header {
+  border-bottom: 2px solid #191a21;
+}
+.app:has(.lib) .wordmark rect {
+  fill: #087e99;
+}
+.app:has(.lib) header .black {
+  background: #087e99;
+  border-color: #087e99;
+}
+@media (max-width: 1050px) {
+  header .wordmark span {
+    display: none;
+  }
+  header .segment button {
+    padding-inline: 9px;
+  }
+  .lib {
+    grid-template-columns: 194px minmax(0, 1fr);
+  }
+  .lib .lib-nav {
+    padding-inline: 8px;
+  }
+  .lib-overview,
+  .lib-split {
+    gap: 20px;
+  }
+  .lib .q-card {
+    padding: var(--gap);
+  }
+}
+@media (max-width: 955px) {
+  header .actions span {
+    display: none;
+  }
+  .lib {
+    grid-template-columns: 100%;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .lib .lib-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: var(--border);
+    padding: 7px 10px;
+    gap: 2px;
+  }
+  .lib-kicker {
+    display: none;
+  }
+  .lib .q-nav-item {
+    white-space: nowrap;
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+}
+@media (max-width: 750px) {
+  .lib-overview,
+  .lib-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lib-content {
+    max-width: 620px;
+    padding: 20px 18px 40px 14px;
+  }
+  .lib .lib-title h1 {
+    font-size: 25px;
+  }
+  .lib-title {
+    margin-bottom: 18px;
+  }
+  .lib-title a {
+    display: none;
+  }
+  .lib-code pre {
+    max-height: 420px;
+  }
+  header .segment button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  header .segment svg {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .app > header {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 44px auto;
+    gap: 4px;
+    height: auto;
+    padding: 4px 10px 9px;
+  }
+  header .segment {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  header .segment button {
+    padding-inline: 5px;
+  }
+  header .actions {
+    gap: 4px;
+  }
+  header .actions button {
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+  .lib .lib-title .q-inline {
+    gap: 6px;
+  }
+}
+@media (min-width: 390px) and (max-width: 560px) {
+  header .actions span {
+    display: inline;
+  }
+}
