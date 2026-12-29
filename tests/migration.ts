@@ -150,6 +150,10 @@ const resumed = migrateSession(JSON.parse(JSON.stringify(migrated)));
 eq(resumed.votes, migrated.votes, "resume keeps v2 votes byte-for-byte");
 eq(results(resumed).style, replayed.style, "resume replays identically");
 eq(migrateVotes(migratedVotes), migratedVotes, "migration is idempotent");
+ok(
+  migratedVotes.every((vote) => !("comment" in vote)),
+  "old votes do not gain a comment field",
+);
 
 // --- Undo ---
 const undone = undo(migrated);
@@ -294,8 +298,25 @@ ok(
   (afterFirst.votes[0] as VoteV2).optionId,
   "live vote records the picked option",
 );
-const afterPass = currentTrial(start(saved.base)).vote("pass");
-eq((afterPass.votes[0] as VoteV2).optionId, null);
+eq(first.vote(0, " \n ").votes, afterFirst.votes, "blank comments are omitted");
+const afterPass = currentTrial(start(saved.base)).vote(
+  "pass",
+  "  Both work. \n",
+);
+const commentedPass = afterPass.votes[0] as VoteV2;
+eq(commentedPass.optionId, null);
+eq(commentedPass.comment, "Both work.", "pass records a trimmed comment");
+eq(
+  migrateSession(JSON.parse(JSON.stringify(afterPass))).votes,
+  afterPass.votes,
+  "commented pass survives reload",
+);
+eq(
+  migrateSession({ ...afterPass, votes: [{ ...commentedPass, comment: 42 }] })
+    .votes,
+  currentTrial(start(saved.base)).vote("pass").votes,
+  "migration drops malformed comments without changing the vote",
+);
 eq(
   results(afterPass).tracks.get("style")?.pair,
   null,
@@ -393,7 +414,7 @@ eq(
 eq(currentTrial(scoped).trial.topic, scoped.active);
 const firstId = remainingBefore[0];
 const firstStudyId = firstId as StudyId;
-const afterFirstNew = currentTrial(scoped).vote(0);
+const afterFirstNew = currentTrial(scoped).vote(0, "Easier to scan.");
 eq(afterFirstNew.votes.length, 116);
 eq((afterFirstNew.votes.at(-1) as VoteV2).topicId, firstId);
 eq(afterFirstNew.active, remainingBefore[1], "advances inside frozen queue");
@@ -488,7 +509,17 @@ ok(canUndo(lifted), "normal scope lifts the undo boundary");
 eq(undo(lifted).votes.length, 114, "lifted boundary can undo legacy votes");
 const backAtFirst = { ...afterFirstNew, active: firstId };
 eq(currentTrial(backAtFirst).retest, true, "jumping back retests the topic");
-const retested = currentTrial(backAtFirst).vote(1);
+const retested = currentTrial(backAtFirst).vote(1, "Better spacing.");
+eq(
+  retested.votes.slice(-2).map((entry) => (entry as VoteV2).comment),
+  ["Easier to scan.", "Better spacing."],
+  "retest keeps a separate comment for each vote",
+);
+eq(
+  undo(retested).votes,
+  afterFirstNew.votes,
+  "undo removes only the retest comment",
+);
 eq(
   (retested.votes.at(-1) as VoteV2).retest,
   true,
@@ -665,9 +696,14 @@ eq(caughtUpBack.active, completed.active);
 const night = continueDark(completed);
 eq(night.active, darkTests[0].topic);
 eq(canUndo(night), false, "undo never reaches the previous round");
-const firstNight = currentTrial(night).vote(1);
+const firstNight = currentTrial(night).vote(1, "Clearer at night.");
 const restoredNight = migrateSession(JSON.parse(JSON.stringify(firstNight)));
 eq(currentTrial(restoredNight).trial.topic, darkTests[1].topic);
+eq(
+  (restoredNight.votes.at(-1) as VoteV2).comment,
+  "Clearer at night.",
+  "dark votes keep comments after reloading",
+);
 eq(results(undo(restoredNight)).style, completedResults.style);
 eq(
   tokens(results(firstNight).style),

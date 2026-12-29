@@ -1,4 +1,5 @@
 import type { Style } from "./styles";
+import { normalizeComment } from "./comments";
 import {
   catalogVersion,
   darkTests,
@@ -25,6 +26,7 @@ export type VoteV2 = {
   pick: PickSide;
   optionId: string | null;
   retest: boolean;
+  comment?: string;
 };
 export type Vote = VoteV1 | VoteV2;
 export type SessionVote = Vote;
@@ -128,6 +130,8 @@ export function migrateVotes(votes: readonly Vote[] = []): VoteV2[] {
         optionId: vote.optionId ?? null,
         retest: !!vote.retest,
       };
+      const comment = normalizeComment(vote.comment);
+      if (comment !== undefined) normalized.comment = comment;
       let topicChoices = legacyChoices.get(normalized.topic);
       if (normalized.retest || !topicChoices) {
         topicChoices = [];
@@ -382,7 +386,7 @@ export function currentTrial(session: Session) {
     tracks.get("style")!;
   const retest = !current.pair;
   const trial = retest ? evaluate(current, []) : current;
-  function vote(pick: PickSide): Session {
+  function vote(pick: PickSide, comment?: string): Session {
     const option = pick === "pass" ? null : trial.pair?.[pick];
     const nextVote: VoteV2 = {
       version: 2,
@@ -393,6 +397,8 @@ export function currentTrial(session: Session) {
       optionId: option?.id ?? null,
       retest,
     };
+    const normalizedComment = normalizeComment(comment);
+    if (normalizedComment !== undefined) nextVote.comment = normalizedComment;
     const nextVotes = [...votes, nextVote];
     const updated = results({ ...session, votes: nextVotes }).tracks;
     const index = scope.indexOf(trial.topic);

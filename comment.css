@@ -1,0 +1,92 @@
+.choice-comment,
+.choice-comments {
+  --comment-line: var(--pf-border, var(--rule));
+  --comment-bg: var(--pf-surface, var(--test-surface, white));
+  --comment-accent: var(--pf-accent, var(--test-accent));
+  font-size: 13px;
+  line-height: 1.45;
+  min-width: 0;
+}
+.choice-comment {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+  margin-block: -6px;
+}
+.trials > .choice-comment {
+  width: min(100%, 680px);
+  align-self: center;
+}
+.choice-comment button,
+.choice-comments button {
+  color: var(--comment-accent);
+  justify-self: start;
+  padding-block: 6px;
+  font-weight: 600;
+}
+.trials .choice-comment button[aria-expanded="false"] {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+.choice-comment button[aria-expanded="true"] {
+  grid-area: 2 / 2;
+}
+.choice-comment span {
+  color: var(--pf-muted, var(--quiet));
+  font-size: 12px;
+}
+.choice-comment textarea {
+  grid-column: 1/-1;
+  resize: vertical;
+  min-width: 0;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 14px;
+  color: inherit;
+  background: var(--comment-bg);
+  border: 1px solid var(--comment-line);
+  border-radius: 8px;
+}
+.choice-comment textarea:focus {
+  outline: 2px solid var(--comment-accent);
+  outline-offset: 1px;
+}
+.choice-comments {
+  border: 1px solid var(--comment-line);
+  background: var(--comment-bg);
+  border-radius: 10px;
+  padding: 0 14px;
+  overflow-wrap: anywhere;
+}
+.choice-comments summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding-block: 12px;
+}
+.choice-comments ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: min(36vh, 360px);
+  overflow: auto;
+}
+.choice-comments li {
+  padding-block: 10px;
+  border-top: 1px solid var(--comment-line);
+}
+.choice-comments li p {
+  white-space: pre-wrap;
+  margin: 4px 0 0;
+}
+.choice-comments button {
+  margin-bottom: 6px;
+}
+@media (max-width: 640px) {
+  .choice-comment textarea {
+    font-size: 16px;
+  }
+  .choice-comment {
+    margin-block: -2px;
+  }
+}

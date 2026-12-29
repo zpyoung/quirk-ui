@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { isDarkTopic, samples, type Sample } from "../catalog";
+import { ChoiceComments } from "../ChoiceComment";
 import { inMode, type Style } from "../styles";
 import { SampleView } from "../StyleTest";
 import {
@@ -12,7 +13,14 @@ import {
 import { activeProfile, inheritedStyle, locksFor, resolveStyle } from "./model";
 import { flatten } from "./policy";
 import { questions } from "./rounds";
-import type { Choices, Field, ProfileProps, Space, Value } from "./types";
+import type {
+  Choices,
+  Field,
+  ProfileProps,
+  Revision,
+  Space,
+  Value,
+} from "./types";
 import "./history.css";
 
 const topics = new Map(questions.map((question) => [question.field, question]));
@@ -76,6 +84,11 @@ function ProfileHistory({ space, update, dark }: ProfileProps) {
   );
   const suggested = suggestions(space);
   const snapshot = current ? undefined : profile.history[selected];
+  const decision = profile.history[selected - 1]?.decision;
+  const comments: NonNullable<Revision["decision"]>[] = [];
+  for (const { decision } of profile.history) {
+    if (decision) comments.push(decision);
+  }
   const unchangedByRestore =
     snapshot &&
     [...locked].some(
@@ -178,6 +191,19 @@ function ProfileHistory({ space, update, dark }: ProfileProps) {
             Restore won’t change choices or reviews that are now locked.
           </p>
         )}
+        {decision && (
+          <p
+            className="pf-note"
+            style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
+          >
+            <strong>
+              {decision.topic}: {decision.choice}
+            </strong>
+            <br />
+            {decision.comment}
+          </p>
+        )}
+        {comments.length > 0 && <ChoiceComments entries={comments} />}
         <VersionComparison
           key={selected}
           {...{ before, after, dark, baseValues }}

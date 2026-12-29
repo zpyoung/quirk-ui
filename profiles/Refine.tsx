@@ -1,5 +1,12 @@
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { isDarkTopic, samples, type Sample } from "../catalog";
+import ChoiceComment from "../ChoiceComment";
 import { pages } from "../compositions/catalog";
 import { SampleView } from "../StyleTest";
 import { inMode, tokens, type Style } from "../styles";
@@ -104,6 +111,7 @@ function compositionsFor(question: Question) {
 }
 
 type Round = {
+  id: number;
   mode: Mode;
   target?: Field;
   queue: Question[];
@@ -115,6 +123,7 @@ function startRound(
   space: ProfileProps["space"],
   mode: Mode,
   target?: Field,
+  id = 0,
 ): Round {
   const specific =
     mode === "specific" && target && !locksFor(space).includes(target)
@@ -122,6 +131,7 @@ function startRound(
       : undefined;
   const queue = specific ? [specific] : queueFor(space, mode, target);
   return {
+    id,
     mode,
     target: mode === "specific" ? target : undefined,
     queue,
@@ -176,6 +186,7 @@ export default function Refine(props: ProfileProps) {
 
 function Refinement({ space, update, dark }: ProfileProps) {
   const profile = activeProfile(space);
+  const commentRef = useRef<HTMLTextAreaElement>(null);
   const [round, setRound] = useState(() => startRound(space, "all"));
   const [optionIndex, setOptionIndex] = useState(0);
   const [context, setContext] = useState("auto");
@@ -253,6 +264,10 @@ function Refinement({ space, update, dark }: ProfileProps) {
     candidate && (isAppearance ? candidate : inMode(candidate, useDark));
   const overrode = question && Object.hasOwn(profile.changes, question.field);
   const completed = round.queue.length > 0 && !question;
+  const currentValue = question && incumbentValue(question, style);
+  const currentLabel =
+    question?.options.find(({ value }) => value === currentValue)?.label ??
+    String(currentValue ?? "Default");
 
   function resetPreview() {
     setOptionIndex(0);
@@ -260,7 +275,7 @@ function Refinement({ space, update, dark }: ProfileProps) {
   }
 
   function begin(mode: Mode, target?: Field) {
-    const next = startRound(space, mode, target);
+    const next = startRound(space, mode, target, round.id + 1);
     setRound(next);
     setPreviewDark(undefined);
     if (next.field !== question?.field) {
@@ -284,9 +299,25 @@ function Refinement({ space, update, dark }: ProfileProps) {
 
   function decide(pick: "keep" | "use" | "skip") {
     if (!question || locked || (pick === "use" && !alternative)) return;
-    if (pick === "keep") update(answer(space, question.field));
+    const comment = pick === "skip" ? undefined : commentRef.current?.value;
+    const topic = question.title;
+    if (pick === "keep")
+      update(
+        answer(
+          space,
+          question.field,
+          comment ? { topic, choice: currentLabel, comment } : undefined,
+        ),
+      );
     if (pick === "use" && alternative)
-      update(applyChoice(space, question.field, alternative.value));
+      update(
+        applyChoice(
+          space,
+          question.field,
+          alternative.value,
+          comment ? { topic, choice: alternative.label, comment } : undefined,
+        ),
+      );
     const done = [...round.done, question.field];
     const current = round.queue.indexOf(question);
     const next = [
@@ -328,14 +359,6 @@ function Refinement({ space, update, dark }: ProfileProps) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
-
-  const currentValue = question && incumbentValue(question, style);
-  const currentLabel =
-    question &&
-    (currentValue === undefined
-      ? "Default"
-      : (question.options.find(({ value }) => value === currentValue)?.label ??
-        String(currentValue)));
 
   function renderPreview(side: Style, title: string) {
     if (!question) return null;
@@ -521,6 +544,16 @@ function Refinement({ space, update, dark }: ProfileProps) {
               </span>
             </div>
           )}
+          <ChoiceComment
+            key={JSON.stringify([
+              round.id,
+              question.field,
+              currentValue,
+              profile.changes[question.field],
+              alternative?.value,
+            ])}
+            inputRef={commentRef}
+          />
           <div className="pf-refine-pair">
             <div className="pf-card pf-refine-side">
               <div className="pf-refine-label">

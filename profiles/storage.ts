@@ -1,3 +1,4 @@
+import { normalizeComment } from "../comments";
 import type { Style } from "../styles";
 import { fromBundle } from "./bundle";
 import { createProfile, initialSpace } from "./model";
@@ -77,11 +78,24 @@ function revision(value: unknown): Revision {
   ) {
     invalid("Invalid profile history date.");
   }
-  return {
+  const entry: Revision = {
     ...snapshot(input),
     at,
     label: text(input.label, "Missing profile history label."),
   };
+  if (input.decision !== undefined) {
+    const detail = "Invalid profile choice comment.";
+    const { topic, choice, comment } = record(input.decision, detail);
+    const normalized = normalizeComment(text(comment, detail));
+    if (normalized) {
+      entry.decision = {
+        topic: text(topic, detail),
+        choice: text(choice, detail),
+        comment: normalized,
+      };
+    }
+  }
+  return entry;
 }
 
 function screen(value: unknown): Screen {

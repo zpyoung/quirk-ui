@@ -16,7 +16,11 @@ export type Screen = {
 };
 
 export type Snapshot = { changes: Choices; answered: Field[]; locks: Field[] };
-export type Revision = Snapshot & { label: string; at: number };
+export type Revision = Snapshot & {
+  label: string;
+  at: number;
+  decision?: { topic: string; choice: string; comment: string };
+};
 export type Profile = Snapshot & {
   id: string;
   name: string;

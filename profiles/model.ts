@@ -1,4 +1,5 @@
 import { isDarkTopic, isStudyId, tests } from "../catalog";
+import { normalizeComment } from "../comments";
 import { presets, type Style } from "../styles";
 import {
   accepts,
@@ -14,6 +15,7 @@ import type {
   Kind,
   NewProfile,
   Profile,
+  Revision,
   Screen,
   Snapshot,
   Space,
@@ -250,14 +252,24 @@ export function revise(
   );
 }
 
+function normalizedDecision(
+  decision: Revision["decision"],
+): Revision["decision"] {
+  if (!decision) return undefined;
+  const comment = normalizeComment(decision.comment);
+  return comment ? { ...decision, comment } : undefined;
+}
+
 function updateProfile(
   space: Space,
   profile: Profile,
   next: Snapshot,
   label: string,
+  decision?: Revision["decision"],
 ): Space {
   const { changes, answered, locks } = next;
   if (
+    !decision &&
     sameFields(profile.answered, answered) &&
     sameFields(profile.locks, locks)
   ) {
@@ -270,12 +282,13 @@ function updateProfile(
       return space;
   }
 
-  const revision = {
+  const revision: Revision = {
     changes: profile.changes,
     answered: profile.answered,
     locks: profile.locks,
     label: label.trim() || "Updated profile",
     at: Date.now(),
+    ...(decision && { decision }),
   };
   const edited: Profile = {
     ...profile,
@@ -294,6 +307,7 @@ export function applyChoice(
   space: Space,
   field: Field,
   value: Value | undefined,
+  decision?: Revision["decision"],
 ): Space {
   const title = titles.get(field);
   if (!title || (value !== undefined && !accepts(field, value))) return space;
@@ -317,27 +331,34 @@ export function applyChoice(
     profile,
     { changes, answered, locks: profile.locks },
     reset ? `Reset ${title} to the starting point` : `Changed ${title}`,
+    value === undefined ? undefined : normalizedDecision(decision),
   );
 }
 
-export function answer(space: Space, field: Field): Space {
+export function answer(
+  space: Space,
+  field: Field,
+  decision?: Revision["decision"],
+): Space {
   const title = titles.get(field);
+  if (!title) return space;
   const profile = activeProfile(space);
-  if (
-    !title ||
-    profile.answered.includes(field) ||
-    locksFor(space).includes(field)
-  )
+  const normalized = normalizedDecision(decision);
+  const alreadyAnswered = profile.answered.includes(field);
+  if ((alreadyAnswered && !normalized) || locksFor(space).includes(field))
     return space;
   return updateProfile(
     space,
     profile,
     {
       changes: profile.changes,
-      answered: [...profile.answered, field],
+      answered: alreadyAnswered
+        ? profile.answered
+        : [...profile.answered, field],
       locks: profile.locks,
     },
     `Kept ${title}`,
+    normalized,
   );
 }
 

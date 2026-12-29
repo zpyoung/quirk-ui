@@ -52,10 +52,12 @@ import {
 } from "./styles";
 import Specimen from "./Specimen";
 import Flowchart from "./Flowchart";
+import ChoiceComment, { ChoiceComments } from "./ChoiceComment";
 import {
   groups,
   isDarkTopic,
   samples,
+  testsById,
   type LegacySample,
   type Sample,
   type Topic,
@@ -353,6 +355,7 @@ export default function StyleTest({
   const [showAllResults, setShowAllResults] = useState(false);
   const [query, setQuery] = useState("");
   const navRef = useRef<HTMLElement>(null);
+  const commentRef = useRef<HTMLTextAreaElement>(null);
 
   // trials.ts owns scope handling: currentTrial already picks the next
   // in-scope topic and vote() advances within the scope. session.newOnly
@@ -407,6 +410,27 @@ export default function StyleTest({
     : allSections;
   const resultSections =
     scopedTopics && !showAllResults ? sections : allSections;
+  const choiceComments: { topic: string; choice: string; comment: string }[] =
+    [];
+  if (showResults) {
+    for (const entry of session.votes) {
+      if (!("version" in entry) || !entry.comment) continue;
+      const test = testsById.get(entry.topicId) ?? tracks.get(entry.topic);
+      const topic = test?.topic ?? entry.topic;
+      if (scopedSet && !showAllResults && !scopedSet.has(topic)) continue;
+      const option = Array.isArray(test?.options)
+        ? test.options.find(({ id }) => id === entry.optionId)
+        : undefined;
+      choiceComments.push({
+        topic: test?.title ?? topic,
+        choice:
+          entry.pick === "pass"
+            ? "No preference"
+            : (option?.label ?? entry.optionId ?? "No preference"),
+        comment: entry.comment,
+      });
+    }
+  }
   const darkResults =
     darkScope || (!scopedTopics && isDarkTopic(session.active));
 
@@ -485,7 +509,7 @@ export default function StyleTest({
   }
 
   function decide(pick: PickSide) {
-    update(vote(pick));
+    update(vote(pick, commentRef.current?.value));
   }
 
   function reset() {
@@ -505,6 +529,8 @@ export default function StyleTest({
         e.ctrlKey ||
         e.altKey ||
         e.repeat ||
+        e.isComposing ||
+        e.keyCode === 229 ||
         e.target instanceof HTMLSelectElement ||
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLTextAreaElement ||
@@ -814,6 +840,7 @@ export default function StyleTest({
                 Export style
               </button>
             </div>
+            <ChoiceComments entries={choiceComments} />
             <div className="result-grid">
               <div className="result-values">
                 {resultSections.map(({ name, items, done }) => (
@@ -872,6 +899,17 @@ export default function StyleTest({
               </div>
               <h1>{trial.question}</h1>
             </div>
+            <ChoiceComment
+              key={JSON.stringify([
+                session.newOnly?.startVote,
+                darkScope,
+                session.votes.length,
+                trial.topic,
+                trial.round,
+                trial.pair!.map(({ id }) => id),
+              ])}
+              inputRef={commentRef}
+            />
             <div
               className={"test-pair pair-" + String(pairSample)}
               data-topic={trial.topic}
