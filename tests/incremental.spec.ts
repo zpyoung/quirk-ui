@@ -18,6 +18,7 @@ import {
   type StudyId,
 } from "../lab/studies";
 import type { Study } from "../lab/types";
+import { pageByName } from "../compositions/catalog";
 
 const SESSION_KEY = "quirk.style-test.v1";
 const seedText = readFileSync(
@@ -253,6 +254,45 @@ async function assertPreviewReady(page: Page, study: Study, index: 0 | 1) {
       "html{scrollbar-width:none!important}::-webkit-scrollbar{display:none!important}";
     document.head.append(style);
   });
+  if (pageByName.has(study.name)) {
+    // Full-page compositions render as one real page, not one lab
+    // cell per registry part, so assert the page and its real
+    // components instead of the generic cell layout.
+    const pageEl = frame!.locator(
+      `.qp-page[data-composition="${study.name}"][data-layout="${variantId}"]`,
+    );
+    await expect(pageEl).toBeVisible();
+    await expect(pageEl.locator("[data-q-component]").first()).toBeVisible();
+    await expect
+      .poll(
+        async () =>
+          frame!.evaluate(
+            (args) => {
+              const root = document.querySelector(
+                `.qp-page[data-composition="${args.name}"][data-layout="${args.layout}"]`,
+              );
+              if (!root) return 0;
+              return [...root.querySelectorAll("[data-q-component]")].filter(
+                (el) => {
+                  const rect = el.getBoundingClientRect();
+                  const style = getComputedStyle(el);
+                  return (
+                    rect.width > 0 &&
+                    rect.height > 0 &&
+                    style.display !== "none" &&
+                    style.visibility !== "hidden"
+                  );
+                },
+              ).length;
+            },
+            { name: study.name, layout: variantId },
+          ),
+        { timeout: 5_000 },
+      )
+      .toBeGreaterThanOrEqual(3);
+    await expect(pageEl).toContainText(/\S/);
+    return { iframe, frame: frame! };
+  }
   if (study.parts?.length) {
     const cells = frame!.locator(
       `[data-composition="${study.name}"][data-layout="${variantId}"] .lab-cell, .lab-cell[data-composition="${study.name}"][data-layout="${variantId}"]`,

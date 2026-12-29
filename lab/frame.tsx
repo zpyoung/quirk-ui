@@ -27,6 +27,8 @@ import {
   type TokenMap,
 } from "../styles";
 import { rootTag } from "../scripts/snippets.mjs";
+import PageView from "../compositions/PageView";
+import { pageByName } from "../compositions/catalog";
 import.meta.glob("./*.css", { eager: true });
 
 type Target = "react" | "vanilla" | "both";
@@ -44,6 +46,10 @@ const HEIGHT_MSG = "quirk-lab-height";
 const READY_MSG = "quirk-lab-ready";
 const OVERLAY_MIN_HEIGHT = 390;
 const POPUP_SPACING = 24;
+// Full-page compositions render at a fixed desktop size and are scaled
+// to the iframe width (see .lab-fullpage-scale in frame.css).
+const FULL_PAGE_WIDTH = 1080;
+const FULL_PAGE_HEIGHT = 720;
 function studyMinHeight(study: Study | undefined): number {
   const popup = popupFrameMinHeight(study);
   if (popup) return popup;
@@ -184,6 +190,13 @@ function mountVanilla(
 const POPUP_CLASS =
   /__panel|__menu|__popup|__popover|__listbox|__dropdown|__tooltip|__calendar|__tour/i;
 function frameHeight(frame: HTMLElement, minHeight: number): number {
+  // A scaled full page has an exact height: the fixed canvas height
+  // times the scale that fits it to the iframe width. Reporting the
+  // generic scroll height (or a min-height floor) would leave a large
+  // blank area below the page, so return the scaler's height as-is.
+  const fullPageScale = frame.querySelector(".lab-fullpage-scale");
+  if (fullPageScale)
+    return Math.round(fullPageScale.getBoundingClientRect().height);
   const top = frame.getBoundingClientRect().top;
   const scrollHeight = frame.scrollHeight;
   let height = scrollHeight;
@@ -344,7 +357,12 @@ function FrameApp() {
   const [initial] = useState(parseInitial);
   const [style, setStyle] = useState<Style | undefined>(undefined);
   const frameRef = useRef(null as HTMLElement | null);
+  const scaleHostRef = useRef(null as HTMLElement | null);
+  const [pageScale, setPageScale] = useState(() =>
+    typeof window === "undefined" ? 1 : window.innerWidth / FULL_PAGE_WIDTH,
+  );
   const study = studyById.get(initial.sample as StudyId);
+  const fullPage = study ? pageByName.get(study.name) : undefined;
   const tokenMap = useMemo(
     () => (style ? styleTokens(style) : undefined),
     [style],
@@ -352,12 +370,15 @@ function FrameApp() {
   const topLook = study
     ? lookFor(study, style?.variants?.[initial.sample as StudyId])
     : undefined;
+  const showFullPage = Boolean(
+    fullPage && study && topLook && style && tokenMap,
+  );
   const { entries, sig } = useMemo(
     () =>
-      study && style && tokenMap
+      !fullPage && study && style && tokenMap
         ? buildEntries(study, initial.sample, style, tokenMap)
-        : { entries: [] as Entry[], sig: "" },
-    [study, style, tokenMap, initial.sample],
+        : { entries: [] as Entry[], sig: topLook?.id ?? "" },
+    [fullPage, study, style, tokenMap, initial.sample, topLook],
   );
   const tokenSig = tokenMap ? Object.values(tokenMap).join("|") : "";
   const settleKey =
@@ -410,6 +431,26 @@ function FrameApp() {
     }
     document.body.style.colorScheme = style?.dark ? "dark" : "light";
   }, [settleKey]);
+  // Measure in a layout effect, before the ready effect below marks
+  // the document ready, so the first ready paint already has the
+  // correct scale. The host fills the iframe width, so its client
+  // width is the exact width available to the fixed canvas.
+  useLayoutEffect(() => {
+    if (!showFullPage) return;
+    const host = scaleHostRef.current;
+    if (!host) return;
+    const measure = () => {
+      const width = host.clientWidth;
+      if (width > 0) setPageScale(width / FULL_PAGE_WIDTH);
+    };
+    measure();
+    const resize =
+      typeof ResizeObserver === "function"
+        ? new ResizeObserver(measure)
+        : undefined;
+    resize?.observe(host);
+    return () => resize?.disconnect();
+  }, [showFullPage]);
   useEffect(() => {
     const handler = (event: MessageEvent) => {
       if (
@@ -470,35 +511,78 @@ function FrameApp() {
   const both = initial.target === "both";
   return (
     <div
-      className="lab-frame"
+      className={"lab-frame" + (fullPage ? " lab-frame-fullpage" : "")}
       ref={(el: HTMLElement | null) => {
         frameRef.current = el;
       }}
     >
-      <div className="q-ui lab-frame-theme" style={themeStyle}>
+      <div
+        className={
+          "q-ui lab-frame-theme" + (fullPage ? " lab-frame-theme-fullpage" : "")
+        }
+        style={themeStyle}
+      >
         {study && topLook && style && tokenMap && (
           <>
-            {initial.target !== "vanilla" && (
-              <section className="lab-pane" data-pane-target="react" inert>
-                {both && <div className="lab-pane-label">React</div>}
-                <ReactCells
-                  entries={entries}
-                  study={study}
-                  layout={topLook.id}
-                  sig={sig}
-                />
+            {fullPage ? (
+              <section
+                className="lab-pane lab-fullpage-pane"
+                data-pane-target="react"
+                inert
+              >
+                <div
+                  className="lab-fullpage-scale"
+                  ref={(el: HTMLElement | null) => {
+                    scaleHostRef.current = el;
+                  }}
+                  style={{ height: FULL_PAGE_HEIGHT * pageScale }}
+                >
+                  <div
+                    className="lab-fullpage-canvas"
+                    style={{
+                      width: FULL_PAGE_WIDTH,
+                      height: FULL_PAGE_HEIGHT,
+                      transform: `scale(${pageScale})`,
+                    }}
+                  >
+                    <PageView
+                      page={fullPage}
+                      style={style}
+                      layout={topLook.id}
+                      preview
+                    />
+                  </div>
+                </div>
               </section>
-            )}
-            {initial.target !== "react" && (
-              <section className="lab-pane" data-pane-target="vanilla" inert>
-                {both && <div className="lab-pane-label">Vanilla</div>}
-                <VanillaCells
-                  entries={entries}
-                  study={study}
-                  layout={topLook.id}
-                  sig={sig}
-                />
-              </section>
+            ) : (
+              <>
+                {initial.target !== "vanilla" && (
+                  <section className="lab-pane" data-pane-target="react" inert>
+                    {both && <div className="lab-pane-label">React</div>}
+                    <ReactCells
+                      entries={entries}
+                      study={study}
+                      layout={topLook.id}
+                      sig={sig}
+                    />
+                  </section>
+                )}
+                {initial.target !== "react" && (
+                  <section
+                    className="lab-pane"
+                    data-pane-target="vanilla"
+                    inert
+                  >
+                    {both && <div className="lab-pane-label">Vanilla</div>}
+                    <VanillaCells
+                      entries={entries}
+                      study={study}
+                      layout={topLook.id}
+                      sig={sig}
+                    />
+                  </section>
+                )}
+              </>
             )}
           </>
         )}

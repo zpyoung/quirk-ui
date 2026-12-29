@@ -1,0 +1,318 @@
+/* Workflow editor: graph with an inspector to the right, or below it. */
+
+.qp-editor {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 100%;
+  color: var(--ink);
+  background: var(--bg);
+  font-family: var(--font);
+}
+
+.qp-editor *,
+.qp-editor *::before,
+.qp-editor *::after {
+  box-sizing: border-box;
+}
+
+.qp-editor .qp-editor-top {
+  padding: 10px 18px;
+}
+
+.qp-editor-heading {
+  min-width: 0;
+}
+
+.qp-editor-heading h1 {
+  overflow-wrap: anywhere;
+}
+
+.qp-editor-sub {
+  margin: 1px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.qp-editor-actions {
+  align-items: center;
+}
+
+.qp-editor .qp-editor-notice {
+  flex: none;
+  margin: 8px 16px 0;
+  padding: 8px 12px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.qp-editor-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  gap: 14px;
+  padding: 14px 16px 16px;
+}
+
+.qp-editor-right .qp-editor-body {
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+
+.qp-editor-below {
+  height: auto;
+  min-height: 100%;
+}
+
+.qp-editor-below .qp-editor-body {
+  flex: none;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 448px auto;
+}
+
+.qp-editor-stage {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 12px 16px 10px;
+}
+
+.qp-editor-below .qp-editor-stage {
+  min-height: 420px;
+}
+
+.qp-editor-stage-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.qp-editor-stage-title {
+  margin: 2px 0 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.qp-editor-stage-meta {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.qp-editor-canvas {
+  flex: 1;
+  min-height: 240px;
+  min-width: 0;
+  margin-top: 8px;
+}
+
+.qp-editor-below .qp-editor-canvas {
+  min-height: 330px;
+}
+
+.qp-editor-stage-foot {
+  margin: 8px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+/* Inspector: shared groups, arranged differently per layout. */
+
+.qp-editor-inspector {
+  min-width: 0;
+  min-height: 0;
+  padding: 14px 16px;
+  overflow-y: auto;
+}
+
+.qp-editor-right .qp-editor-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.qp-editor-below .qp-editor-inspector {
+  overflow: visible;
+  display: grid;
+  grid-template-columns: minmax(270px, 1.3fr) minmax(210px, 1fr) minmax(
+      220px,
+      1.1fr
+    );
+  gap: 24px;
+  align-items: start;
+}
+
+.qp-editor-group {
+  min-width: 0;
+}
+
+.qp-editor-right .qp-editor-group + .qp-editor-group {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.qp-editor-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.qp-editor .qp-editor-step-title {
+  margin: 4px 0 1px;
+  font-size: 20px;
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+}
+
+.qp-editor-meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.qp-editor-fields {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.qp-editor .qp-editor-textarea {
+  min-height: 58px;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.qp-editor-connections {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.qp-editor-connection-label {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.qp-editor-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.qp-editor .qp-editor-chip {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.qp-editor-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.qp-editor-action-note {
+  margin: 8px 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.qp-editor :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Medium widths: the right-hand inspector drops below the graph. */
+
+@container qp (max-width: 1020px) {
+  .qp-editor-right .qp-editor-body {
+    grid-template-columns: minmax(0, 1fr) 318px;
+  }
+}
+
+@container qp (max-width: 900px) {
+  .qp-editor-below .qp-editor-inspector {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+}
+
+@container qp (max-width: 860px) {
+  .qp-editor-right {
+    height: auto;
+    min-height: 100%;
+  }
+  .qp-editor-right .qp-editor-body {
+    flex: none;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .qp-editor-right .qp-editor-stage {
+    min-height: 400px;
+  }
+  .qp-editor-right .qp-editor-inspector {
+    overflow: visible;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .qp-editor-right .qp-editor-group + .qp-editor-group {
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+}
+
+/* Small widths: full-width-feel actions, readable fields. */
+
+@container qp (max-width: 560px) {
+  .qp-editor .qp-editor-top {
+    padding: 10px 12px;
+  }
+  .qp-editor .qp-editor-notice {
+    margin: 8px 12px 0;
+  }
+  .qp-editor-body {
+    gap: 12px;
+    padding: 12px;
+  }
+  .qp-editor-stage {
+    padding: 12px;
+  }
+  .qp-editor-inspector {
+    padding: 14px 12px;
+  }
+  .qp-editor-canvas {
+    min-height: 320px;
+  }
+  .qp-editor-actions {
+    width: 100%;
+  }
+  .qp-editor-actions .q-button {
+    flex: 1 1 128px;
+    min-height: 42px;
+    justify-content: center;
+  }
+  .qp-editor-chip {
+    min-height: 38px;
+  }
+}

@@ -1,0 +1,467 @@
+/* Studio chrome around the composition preview. Tokens come from the root style. */
+
+.qp-studio {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+}
+
+.qp-studio,
+.qp-studio *,
+.qp-studio *::before,
+.qp-studio *::after {
+  box-sizing: border-box;
+}
+
+.qp-studio-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border-bottom: var(--border);
+}
+
+.qp-studio-nav {
+  display: flex;
+  flex: 1 1 260px;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.qp-studio-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.qp-studio-link:hover,
+.qp-studio-link-active:hover {
+  border-color: var(--ink);
+}
+
+.qp-studio-link-active {
+  background: var(--accent);
+  border-color: var(--ink);
+  color: var(--on-accent);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.qp-studio-link:focus-visible,
+.qp-studio-rules:focus-visible,
+.qp-studio-close:focus-visible,
+.qp-studio-copy:focus-visible,
+.qp-studio-select select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.qp-studio-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.qp-studio-layout {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.qp-studio-layout-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.qp-studio-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.qp-studio-select select {
+  appearance: none;
+  min-height: 34px;
+  max-width: 220px;
+  padding: 7px 28px 7px 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--button-radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.qp-studio-select svg {
+  position: absolute;
+  right: 8px;
+  pointer-events: none;
+  color: var(--muted);
+}
+
+.qp-studio-rules,
+.qp-studio-close,
+.qp-studio-copy {
+  font: inherit;
+  cursor: pointer;
+}
+
+.qp-studio-rules {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 7px 12px;
+  border: 2px solid var(--ink);
+  border-radius: var(--button-radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.qp-studio-rules:hover,
+.qp-studio-close:hover {
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+
+.qp-studio-rules[aria-expanded="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.qp-studio-stage {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.qp-studio-stage > .qp-page {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* Rules panel overlays the stage corner so the preview keeps its full size. */
+
+.qp-studio-panel {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  width: min(384px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  overflow: hidden;
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.qp-studio-panel-head {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px 10px;
+  border-bottom: 1.5px solid var(--line);
+}
+
+.qp-studio-panel-head h2 {
+  margin: 2px 0 0;
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.qp-studio-eyebrow {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.qp-studio-close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1.5px solid var(--line);
+  border-radius: var(--button-radius);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.qp-studio-panel-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 16px 16px;
+}
+
+.qp-studio-summary {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.qp-studio-layout-note {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.qp-studio-layout-note p {
+  margin: 0;
+}
+
+.qp-studio-other {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.qp-studio-section h3 {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.qp-studio-rules-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.qp-studio-rules-list li + li {
+  margin-top: 4px;
+}
+
+.qp-studio-parts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.qp-studio-parts li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.qp-studio-slot {
+  font-weight: 700;
+}
+
+.qp-studio-parts code {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.qp-studio-decisions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+.qp-studio-decisions > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.qp-studio-decisions dt {
+  flex: 0 0 118px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.qp-studio-decisions dd {
+  flex: 1 1 180px;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.qp-studio-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.qp-studio-swatches span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.qp-studio-swatches i {
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+}
+
+.qp-studio-panel-foot {
+  flex: none;
+  padding: 10px 16px 14px;
+  background: var(--surface);
+  border-top: 1.5px solid var(--line);
+}
+
+.qp-studio-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 2px solid var(--ink);
+  border-radius: var(--button-radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.qp-studio-copy:hover {
+  filter: brightness(1.06);
+}
+
+.qp-studio-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 680px) {
+  .qp-studio-bar {
+    padding: 8px 10px;
+  }
+
+  .qp-studio-nav {
+    order: -1;
+    flex-basis: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .qp-studio-tools {
+    flex: 1 1 auto;
+    margin-left: 0;
+  }
+
+  .qp-studio-layout {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .qp-studio-layout-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .qp-studio-select {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .qp-studio-select select {
+    width: 100%;
+    max-width: none;
+  }
+
+  .qp-studio-link {
+    justify-content: center;
+    font-size: 12px;
+    padding: 7px 4px;
+  }
+  .qp-studio-rules {
+    padding-inline: 8px;
+    white-space: nowrap;
+  }
+
+  .qp-studio-panel {
+    top: 8px;
+    right: 8px;
+    left: 8px;
+    width: auto;
+    max-height: calc(100% - 16px);
+  }
+}

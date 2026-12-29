@@ -74,8 +74,52 @@ body {
   min-width: 0;
 }
 
-.lab-frame :is(img, svg, video) {
+.lab-frame :is(img, video) {
   max-width: 100%;
+}
+
+.lab-frame svg {
+  max-width: 100%;
+}
+
+/* Inside a scaled full page the graph SVG keeps its own width: the
+   fixed 1080px canvas is scaled by transform, so constraining the
+   SVG to its container would shrink the graph instead of the page. */
+.lab-frame .lab-fullpage-scale svg {
+  max-width: none;
+}
+
+/* Full-page previews fill the iframe edge to edge: no theme padding
+   or min-height floors, so the reported height is exactly the scaled
+   canvas height with no blank band above or below it. */
+body:has(.lab-frame-fullpage) {
+  min-height: 0;
+}
+
+#root:has(.lab-frame-fullpage),
+.lab-frame.lab-frame-fullpage,
+.q-ui.lab-frame-theme.lab-frame-theme-fullpage {
+  min-height: 0;
+}
+
+.q-ui.lab-frame-theme.lab-frame-theme-fullpage {
+  padding: 0;
+  justify-content: flex-start;
+}
+
+.lab-fullpage-scale {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
+.lab-fullpage-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1080px;
+  height: 720px;
+  transform-origin: top left;
 }
 
 .lab-missing {

@@ -61,6 +61,7 @@ import Inbox from "./Inbox";
 import Insights from "./Insights";
 import StudyPreview from "./lab/StudyPreview";
 import { isStudyId } from "./lab/studies";
+import { pageByName } from "./compositions/catalog";
 import "./test.css";
 
 const groupIcons = {
@@ -95,6 +96,13 @@ const contexts: LegacySample[] = [
   "flowchart",
 ];
 export type PreviewTarget = "react" | "vanilla" | "both";
+
+// Full-page compositions are a single React app, not a React/vanilla
+// pair, so they have no preview target to choose. Legacy samples and
+// smaller composition studies keep the target selector.
+function isFullPageSample(sample: string): boolean {
+  return pageByName.has(sample.replace(/^(component|composition):/, ""));
+}
 
 function TargetSelector({
   value,
@@ -269,7 +277,11 @@ export function SampleView({
   } as CSSProperties;
   if (isStudyId(sample)) {
     return (
-      <div className="preview sample-view" style={frameStyle}>
+      <div
+        className="preview sample-view"
+        data-page-preview={isFullPageSample(sample) || undefined}
+        style={frameStyle}
+      >
         <div className="study-view">
           <StudyPreview sample={sample} style={style} target={target} />
         </div>
@@ -473,6 +485,7 @@ export default function StyleTest({
   });
 
   const trialIsStudy = isStudyId(trial.sample);
+  const trialIsFullPage = isFullPageSample(trial.sample);
   const chooseContext =
     !trialIsStudy &&
     (trial.topic === "style" ||
@@ -480,7 +493,11 @@ export default function StyleTest({
       trial.topic === "dark");
   const pairSample: Sample = chooseContext ? context : trial.sample;
   const isPairedLegacy = pairSample === "button" || pairSample === "fields";
-  const pairTarget: PreviewTarget = trialIsStudy ? studyTarget : target;
+  const pairTarget: PreviewTarget = trialIsFullPage
+    ? "react"
+    : trialIsStudy
+      ? studyTarget
+      : target;
   const lastVoteTopic = session.votes.at(-1)?.topic;
   const preview: Sample =
     previewChoice ??
@@ -488,7 +505,12 @@ export default function StyleTest({
       ? (tracks.get(lastVoteTopic ?? trial.topic)?.sample ?? trial.sample)
       : "workspace");
   const previewIsStudy = isStudyId(preview);
-  const previewTarget: PreviewTarget = previewIsStudy ? studyTarget : target;
+  const previewIsFullPage = isFullPageSample(preview);
+  const previewTarget: PreviewTarget = previewIsFullPage
+    ? "react"
+    : previewIsStudy
+      ? studyTarget
+      : target;
   const previewIsPaired = preview === "button" || preview === "fields";
   const rounds =
     typeof trial.options === "number" ? null : trial.options.length - 1;
@@ -720,7 +742,8 @@ export default function StyleTest({
                   choices={sampleChoices}
                   onChange={setPreviewChoice}
                 />
-                {(previewIsStudy || previewIsPaired) && (
+                {((previewIsStudy && !previewIsFullPage) ||
+                  previewIsPaired) && (
                   <TargetSelector
                     value={previewTarget}
                     onChange={(next) =>
@@ -779,7 +802,7 @@ export default function StyleTest({
                 {reveal ? <EyeOff /> : <Eye />}
                 {reveal ? "Hide values" : "Show values"}
               </button>
-              {(trialIsStudy || isPairedLegacy) && (
+              {((trialIsStudy && !trialIsFullPage) || isPairedLegacy) && (
                 <TargetSelector
                   value={pairTarget}
                   onChange={(next) =>

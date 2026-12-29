@@ -9,6 +9,7 @@ import {
   Download,
   Layers,
   LayoutDashboard,
+  LayoutTemplate,
   Library as LibraryIcon,
   ListChecks,
   ScanEye,
@@ -53,6 +54,8 @@ import {
 import { isStudyId, studyGroups, studyId, type StudyId } from "./lab/studies";
 import Library, { CopyButton, setup } from "./Library";
 import { Drawer, Slider, theme } from "./ui";
+import { pageByName, pages } from "./compositions/catalog";
+import Studio from "./compositions/Studio";
 const scenes = {
   Workspace: "workspace",
   Inbox: "inbox",
@@ -101,12 +104,40 @@ function savedSession(): Session | null {
     return null;
   }
 }
+function compositionsStyle(): Style {
+  const saved = savedSession();
+  return saved ? results(saved).style : (theme as unknown as Style);
+}
+function compositionNameFromHash(hash: string): string | null {
+  const parts = hash.replace(/^#\/?/, "").split("/").filter(Boolean);
+  if (parts[0] !== "compositions") return null;
+  let name: string | undefined = parts[1];
+  if (name) {
+    try {
+      name = decodeURIComponent(name);
+    } catch {
+      name = undefined;
+    }
+  }
+  return name && pageByName.has(name) ? name : (pages[0]?.name ?? null);
+}
+function isLibraryHash(hash: string): boolean {
+  return hash.replace(/^#\/?/, "").split("/")[0] === "library";
+}
 function App() {
   const [data, setData] = useState(initial);
   const { pair, saved } = data;
   useEffect(() => localStorage.setItem(key, JSON.stringify(data)), [data]);
   const [compare, setCompare] = useState(false);
-  const [library, setLibrary] = useState(true);
+  const [compositionName, setCompositionName] = useState(() =>
+    compositionNameFromHash(location.hash),
+  );
+  const compositionRef = useRef(compositionName);
+  const lastLibraryHash = useRef(
+    isLibraryHash(location.hash) ? location.hash : "#library",
+  );
+  const [studioStyle, setStudioStyle] = useState(() => compositionsStyle());
+  const [library, setLibrary] = useState(() => compositionName === null);
   const [test, setTest] = useState<Session | null>(null);
   useEffect(() => {
     if (test) localStorage.setItem(sessionKey, JSON.stringify(test));
@@ -134,6 +165,34 @@ function App() {
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
   }, []);
+  useEffect(() => {
+    const sync = () => {
+      const name = compositionNameFromHash(location.hash);
+      if (name) {
+        if (compositionRef.current === null) {
+          setLibrary(false);
+          setTest(null);
+          setCompare(false);
+          setStudioStyle(compositionsStyle());
+        }
+        compositionRef.current = name;
+        setCompositionName(name);
+        return;
+      }
+      if (isLibraryHash(location.hash)) {
+        lastLibraryHash.current = location.hash;
+      }
+      if (compositionRef.current !== null) {
+        compositionRef.current = null;
+        setCompositionName(null);
+        setLibrary(true);
+        setTest(null);
+        setCompare(false);
+      }
+    };
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
   const [scene, setScene] = useState<View>("Dashboard");
   const [gallery, setGallery] = useState(initialGallery);
   const demo = useDemo();
@@ -144,16 +203,49 @@ function App() {
       pair: pair.map((s, i) => (i === active ? next : s)),
     });
   const change = (patch: Partial<Style>) => replace({ ...style, ...patch });
-  function switchMode(mode: "library" | "single" | "compare" | "test") {
+  function openComposition(name?: string) {
+    const target =
+      name && pageByName.has(name)
+        ? name
+        : (compositionRef.current ?? pages[0]?.name);
+    if (!target) return;
+    if (isLibraryHash(location.hash)) lastLibraryHash.current = location.hash;
+    if (compositionRef.current === null) {
+      setStudioStyle(compositionsStyle());
+    }
+    compositionRef.current = target;
+    setCompositionName(target);
+    setLibrary(false);
+    setTest(null);
+    setCompare(false);
+    const hash = "#compositions/" + target;
+    if (location.hash !== hash) location.hash = hash;
+  }
+  function switchMode(
+    mode: "library" | "compositions" | "single" | "compare" | "test",
+  ) {
+    if (mode === "compositions") {
+      openComposition();
+      return;
+    }
+    compositionRef.current = null;
+    setCompositionName(null);
     setLibrary(mode === "library");
     if (mode === "test") {
+      setCompare(false);
       setTest(savedSession() ?? start(style));
     } else {
       setTest(null);
       setCompare(mode === "compare");
     }
+    if (compositionNameFromHash(location.hash)) {
+      if (mode === "library") location.hash = lastLibraryHash.current;
+      else history.replaceState(null, "", location.pathname + location.search);
+    }
   }
   function continueNewOnly() {
+    compositionRef.current = null;
+    setCompositionName(null);
     setLibrary(false);
     setTest(continueNew(savedSession() ?? start(style)));
   }
@@ -421,13 +513,25 @@ function App() {
         </div>
         {group(
           "View",
-          ["library", "single", "compare", "test"] as const,
-          library ? "library" : test ? "test" : compare ? "compare" : "single",
+          ["library", "compositions", "single", "compare", "test"] as const,
+          compositionName
+            ? "compositions"
+            : library
+              ? "library"
+              : test
+                ? "test"
+                : compare
+                  ? "compare"
+                  : "single",
           switchMode,
           [
             <>
               <LibraryIcon />
               Library
+            </>,
+            <>
+              <LayoutTemplate />
+              Compositions
             </>,
             <>
               <Square />
@@ -443,7 +547,9 @@ function App() {
             </>,
           ],
         )}
-        {library ? (
+        {compositionName ? (
+          <div className="actions" />
+        ) : library ? (
           <div className="actions">
             {newWaiting === 0 ? (
               <span className="btn continue-new caught-up" role="status">
@@ -562,7 +668,15 @@ function App() {
           </div>
         )}
       </header>
-      {library ? (
+      {compositionName ? (
+        <div className="compositions-shell">
+          <Studio
+            page={pageByName.get(compositionName) ?? pages[0]}
+            style={studioStyle}
+            openPage={openComposition}
+          />
+        </div>
+      ) : library ? (
         <Library />
       ) : test ? (
         <StyleTest

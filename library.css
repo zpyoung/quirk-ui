@@ -187,22 +187,26 @@
    still split any spare space evenly, keeping the segment centered. */
 @media (min-width: 681px) {
   .app:has(.lib) > header {
-    grid-template-columns: minmax(max-content, 1fr) max-content minmax(
-        max-content,
-        1fr
-      );
+    grid-template-columns:
+      minmax(max-content, 1fr) minmax(0, max-content)
+      minmax(max-content, 1fr);
   }
   .app:has(.lib) > header .wordmark,
-  .app:has(.lib) > header .segment,
   .app:has(.lib) > header .actions {
     min-width: max-content;
   }
+  .app:has(.lib) > header .segment {
+    min-width: 0;
+  }
 }
-/* Segment labels alone fit comfortably just above 680px; the icons
-   (which return at 751px under the rules below) crowd the header
-   until 805px, so drop them in that range only. */
-@media (min-width: 681px) and (max-width: 805px) {
+/* Five segment buttons plus the library actions crowd this range;
+   drop the segment icons and the wordmark suffix until the row has
+   room for both again above 1400px. Labels stay fully reachable. */
+@media (min-width: 681px) and (max-width: 1400px) {
   .app:has(.lib) > header .segment svg {
+    display: none;
+  }
+  .app:has(.lib) > header .wordmark span {
     display: none;
   }
 }
@@ -211,7 +215,7 @@
     display: none;
   }
   .app:has(.lib) > header .segment button {
-    padding-inline: 9px;
+    padding-inline: 6px;
   }
   .lib {
     grid-template-columns: 194px minmax(0, 1fr);
@@ -233,6 +237,13 @@
     .actions
     span:not(.continue-label-full):not(.continue-label-short) {
     display: none;
+  }
+  .app:has(.lib) .wordmark {
+    font-size: 15px;
+  }
+  .app:has(.lib) > header .actions button {
+    padding: 8px 10px;
+    font-size: 12px;
   }
   .lib {
     grid-template-columns: 100%;
@@ -276,9 +287,16 @@
   .lib-code pre {
     max-height: 420px;
   }
+  .app:has(.lib) > header {
+    padding-inline: 10px;
+    column-gap: 6px;
+  }
+  .app:has(.lib) .wordmark {
+    gap: 6px;
+  }
   .app:has(.lib) > header .segment button {
     font-size: 12px;
-    padding: 8px;
+    padding: 8px 5px;
   }
   .app:has(.lib) > header .segment svg {
     display: none;
@@ -317,6 +335,10 @@
   .app:has(.lib) .wordmark {
     font-size: 16px;
     gap: 5px;
+  }
+  .app:has(.lib) > header .segment button {
+    font-size: 11px;
+    padding-inline: 4px;
   }
   .app:has(.lib) > header .actions {
     gap: 3px;

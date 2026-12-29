@@ -1,0 +1,440 @@
+/* Workflow status. log-right keeps the activity log beside the canvas;
+   log-below moves it under the stage. The root fills the page height so the
+   log stays on screen at desktop sizes without scrolling the page. */
+
+.qp-ws-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  color: var(--ink);
+}
+
+.qp-ws-root *,
+.qp-ws-root *::before,
+.qp-ws-root *::after {
+  box-sizing: inherit;
+}
+
+.qp-ws-titleblock {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.qp-ws-sub {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* Main grid: stage plus inspect column (log beside, or below). */
+
+.qp-ws-main {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr) 348px;
+  grid-template-rows: minmax(520px, 1fr);
+  gap: var(--gap, 14px);
+  padding: 16px 20px 20px;
+}
+
+.qp-ws-root[data-layout="log-below"] .qp-ws-main {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(460px, 1fr) auto;
+}
+
+.qp-ws-stage {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 16px 18px 14px;
+  background: var(--surface);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.qp-ws-stagehead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.qp-ws-stagetitle {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.qp-ws-stagenote {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.qp-ws-clock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex: 0 0 auto;
+}
+
+.qp-ws-clockvalue {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.qp-ws-clocklabel {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.qp-ws-progresswrap {
+  margin-top: 12px;
+}
+
+.qp-ws-metrics {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.qp-ws-canvas {
+  flex: 1;
+  min-height: 200px;
+  margin-top: 12px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.qp-ws-emptycanvas {
+  display: grid;
+  flex: 1;
+  min-height: 200px;
+  margin-top: 12px;
+  place-items: center;
+  padding: 20px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+}
+
+.qp-ws-hintrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 10px;
+}
+
+.qp-ws-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.qp-ws-legend {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.qp-ws-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.qp-ws-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #9aa0aa;
+}
+
+.qp-ws-dot.is-running {
+  background: var(--accent);
+}
+
+.qp-ws-dot.is-done {
+  background: #2f9e6e;
+}
+
+.qp-ws-dot.is-paused {
+  background: #d98a1f;
+}
+
+/* Inspect column: selected step card above the activity log. */
+
+.qp-ws-inspect {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap, 14px);
+  min-width: 0;
+  min-height: 0;
+}
+
+.qp-ws-root[data-layout="log-below"] .qp-ws-inspect {
+  display: grid;
+  grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.qp-ws-card {
+  min-width: 0;
+  padding: 14px 16px 16px;
+  background: var(--surface);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.qp-ws-steptitle {
+  margin: 2px 0 0;
+  font-size: 19px;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.qp-ws-stepbadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.qp-ws-stepdetail {
+  margin: 10px 0 0;
+  padding: 9px 11px;
+  font-size: 13px;
+  line-height: 1.5;
+  background: color-mix(in srgb, var(--bg) 60%, var(--surface));
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.qp-ws-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin: 14px 0 0;
+}
+
+.qp-ws-root[data-layout="log-below"] .qp-ws-facts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.qp-ws-facts dt {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.qp-ws-facts dd {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.qp-ws-quiet {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Activity log: dark panel, takes the leftover height in log-right. */
+
+.qp-ws-log {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 168px;
+  overflow: hidden;
+  color: var(--bg);
+  background: var(--ink);
+  border: var(--border);
+  border-radius: var(--radius);
+}
+
+.qp-ws-root[data-layout="log-below"] .qp-ws-log {
+  flex: none;
+  max-height: 240px;
+}
+
+.qp-ws-loghead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px 0;
+}
+
+.qp-ws-logtitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.qp-ws-loglist {
+  flex: 1;
+  min-height: 0;
+  margin: 4px 0 0;
+  padding: 2px 14px 10px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.qp-ws-logitem {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  padding: 6px 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  border-top: 1px solid color-mix(in srgb, var(--bg) 16%, transparent);
+}
+
+.qp-ws-logitem:first-child {
+  border-top: 0;
+}
+
+.qp-ws-time {
+  flex: 0 0 auto;
+  min-width: 34px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  opacity: 0.68;
+}
+
+.qp-ws-logdot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #9aa0aa;
+  transform: translateY(-1px);
+}
+
+.qp-ws-logitem.is-started .qp-ws-logdot {
+  background: #3db8dd;
+}
+
+.qp-ws-logitem.is-done .qp-ws-logdot,
+.qp-ws-logitem.is-finished .qp-ws-logdot {
+  background: #35c184;
+}
+
+.qp-ws-logitem.is-finished .qp-ws-logdot {
+  box-shadow: 0 0 0 3px color-mix(in srgb, #35c184 35%, transparent);
+}
+
+/* The bottom log frees enough width to put the run summary beside the
+   diagram. Keep that vertical space for readable nodes. */
+@container qp (min-width: 921px) {
+  .qp-ws-below .qp-ws-stage {
+    display: grid;
+    grid-template-columns: minmax(220px, 25%) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    column-gap: 22px;
+  }
+  .qp-ws-below .qp-ws-canvas {
+    grid-area: 1 / 2 / -1;
+    margin: 0;
+  }
+  .qp-ws-below .qp-ws-clock {
+    align-items: flex-start;
+    width: 100%;
+    padding-block: 14px;
+  }
+}
+
+/* Narrow containers: stack everything and let the page scroll. */
+
+@container qp (max-width: 920px) {
+  .qp-ws-root {
+    height: auto;
+    min-height: 100%;
+  }
+
+  .qp-ws-main,
+  .qp-ws-root[data-layout="log-below"] .qp-ws-main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .qp-ws-inspect,
+  .qp-ws-root[data-layout="log-below"] .qp-ws-inspect {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .qp-ws-canvas,
+  .qp-ws-emptycanvas {
+    flex: none;
+    height: 530px;
+  }
+
+  .qp-ws-log,
+  .qp-ws-root[data-layout="log-below"] .qp-ws-log {
+    flex: none;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .qp-ws-loglist {
+    flex: none;
+    max-height: 260px;
+  }
+}
+
+@container qp (max-width: 600px) {
+  .qp-ws-main {
+    padding: 12px 12px 16px;
+  }
+
+  .qp-ws-stage,
+  .qp-ws-card {
+    padding: 14px;
+  }
+
+  .qp-ws-clockvalue {
+    font-size: 20px;
+  }
+
+  .qp-ws-facts,
+  .qp-ws-root[data-layout="log-below"] .qp-ws-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .qp-ws-actions {
+    flex: 1 1 100%;
+  }
+}

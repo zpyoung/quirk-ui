@@ -9,6 +9,16 @@
     "strict": true,
     "skipLibCheck": true
   },
-  "include": ["*.ts", "*.tsx", "core", "css", "lab", "ui", "vanilla", "tests"],
+  "include": [
+    "*.ts",
+    "*.tsx",
+    "compositions",
+    "core",
+    "css",
+    "lab",
+    "ui",
+    "vanilla",
+    "tests"
+  ],
   "exclude": ["node_modules", "**/dist/**", "**/fixtures/**"]
 }

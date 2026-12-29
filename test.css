@@ -590,6 +590,9 @@ header .segment button {
   width: 100%;
   min-width: 0;
 }
+.sample-view[data-page-preview] {
+  min-height: 0;
+}
 .study-view iframe {
   max-width: 100%;
 }

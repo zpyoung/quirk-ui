@@ -547,7 +547,7 @@ export const legacyGroups: { name: string; tests: Test[] }[] = [
     ],
   },
 ];
-export const catalogVersion = 3;
+export const catalogVersion = 4;
 const originalTests = legacyGroups.flatMap((group) => group.tests);
 // The v1 topic/option ordering is frozen in legacyGroups above. Migration
 // of positional v1 votes replays against v1Tests, so new studies are

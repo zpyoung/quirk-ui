@@ -6,6 +6,7 @@ import {
   popupFrameMinHeight,
 } from "./previewSizing";
 import { studyById, type StudyId } from "./studies";
+import { pageByName } from "../compositions/catalog";
 import type { Study } from "./types";
 
 type Target = "react" | "vanilla" | "both";
@@ -14,6 +15,7 @@ const HEIGHT_MSG = "quirk-lab-height";
 const READY_MSG = "quirk-lab-ready";
 const MAX_HEIGHT = 5000;
 function initialMinHeight(study: Study | undefined): number {
+  if (study && pageByName.has(study.name)) return 0;
   const popup = popupFrameMinHeight(study);
   if (popup) return popup;
   // In the parent, window.innerWidth is the viewport width.

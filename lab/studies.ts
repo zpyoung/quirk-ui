@@ -7,6 +7,7 @@ import { overlays } from "./overlays";
 import { feedback } from "./feedback";
 import { charts } from "./charts";
 import { compositions } from "./compositions";
+import { pages } from "../compositions/catalog";
 import type { Study, StudyGroup } from "./types";
 
 export const studyGroups: StudyGroup[] = [
@@ -19,6 +20,7 @@ export const studyGroups: StudyGroup[] = [
   feedback,
   charts,
   compositions,
+  { name: "Pages & apps", studies: pages },
 ];
 
 export const studies: Study[] = studyGroups.flatMap((group) => group.studies);

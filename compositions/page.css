@@ -1,0 +1,96 @@
+.q-ui.qp-page {
+  container: qp / inline-size;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  isolation: isolate;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+:where(.qp-page) :where(h1, h2, h3, p, figure) {
+  margin: 0;
+}
+
+.qp-top,
+.qp-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.qp-top {
+  flex: none;
+  padding: 14px 22px;
+  gap: 12px;
+  border-block-end: var(--border);
+  background: var(--surface);
+}
+
+.qp-page .qp-top h1 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 730;
+  letter-spacing: var(--tracking);
+  text-transform: var(--heading-case);
+}
+
+.qp-top small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.qp-top > .qp-actions {
+  margin-inline-start: auto;
+}
+
+.qp-eyebrow {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 680;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+
+.qp-panel {
+  min-width: 0;
+  background: var(--surface);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.qp-page[data-progress="chunky-stacked"] .q-progress__track {
+  height: 12px;
+}
+
+.qp-page[data-status="plain-dot-text"] .q-status {
+  padding-inline: 0;
+  border-color: transparent;
+  background: transparent;
+}
+
+.qp-page[data-field="above-label-outlined-box"] .q-field__box {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+@container qp (max-width: 600px) {
+  .qp-top {
+    gap: 10px;
+    padding: 12px 14px;
+  }
+  .qp-page .qp-top h1 {
+    font-size: 20px;
+  }
+  .qp-top > .qp-actions {
+    margin-inline-start: 0;
+  }
+}
