@@ -138,15 +138,21 @@ aside {
   flex: none;
   width: 292px;
   padding: 21px 22px 32px;
-  border-right: 1px solid var(--rule);
+  border-inline-end: 1px solid var(--rule);
   display: flex;
   flex-direction: column;
   gap: 21px;
   overflow: auto;
   background: white;
 }
-aside > * {
+aside > *,
+.controls > * {
   flex: none;
+}
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 21px;
 }
 .between {
   justify-content: space-between;
@@ -155,7 +161,8 @@ h2,
 h3 {
   margin: 0;
 }
-aside h2 {
+aside h2,
+.controls h2 {
   font-size: 15px;
   letter-spacing: -0.35px;
   font-weight: 630;
@@ -172,7 +179,8 @@ h3 {
   border-radius: 6px;
   color: var(--quiet);
 }
-aside .icon {
+aside .icon,
+.controls .icon {
   margin: -4px -6px -4px 0;
 }
 .icon .lucide {
@@ -300,12 +308,69 @@ output {
   padding: 3px 6px;
   color: #555861;
 }
-aside input[type="range"] {
+.q-slider {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 10px;
+  row-gap: 6px;
+  align-items: center;
   width: 100%;
-  margin: 1px 0;
-  accent-color: #25262b;
-  height: 6px;
+  min-width: 0;
+}
+.q-slider__label {
+  font-size: 13px;
+  font-weight: 510;
+  letter-spacing: -0.15px;
   cursor: pointer;
+}
+.q-slider__value-text {
+  font-size: 12px;
+  background: #f4f5f7;
+  border-radius: 5px;
+  padding: 3px 6px;
+  color: #555861;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.q-slider__control {
+  position: relative;
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  min-height: 24px;
+  min-width: 0;
+  touch-action: none;
+}
+.q-slider__track {
+  flex: 1;
+  min-width: 0;
+  height: 6px;
+  border-radius: 999px;
+  background: #e4e5e9;
+}
+.q-slider__range {
+  height: 100%;
+  border-radius: inherit;
+  background: #25262b;
+}
+.q-slider__thumb {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid #92959b;
+  background: white;
+  box-shadow: 0 1px 3px #11132626;
+  cursor: grab;
+  touch-action: none;
+}
+.q-slider__thumb:focus-visible,
+.q-slider__thumb[data-focus] {
+  outline: 2px solid #7771ff;
+  outline-offset: 2px;
+}
+.q-slider__hidden-input {
+  display: none;
 }
 .saved i {
   width: 13px;
@@ -316,9 +381,89 @@ aside input[type="range"] {
   margin-top: 10px;
   font-size: 12px;
 }
-.close,
-.scrim {
-  display: none;
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* Mobile controls Drawer: the library stylesheet is scoped to .q-ui, so
+   the playground shell carries equivalent local placement for its parts. */
+.q-dialog [hidden],
+.q-dialog__backdrop[hidden],
+.q-dialog__positioner[hidden],
+.q-dialog__content[hidden] {
+  display: none !important;
+}
+.q-dialog__backdrop {
+  position: fixed;
+  inset: 0;
+  background: #11132266;
+}
+.q-dialog__positioner {
+  position: fixed;
+  inset: 0;
+}
+.q-drawer__content {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  background: white;
+  color: #202126;
+  box-shadow: 0 8px 32px #11132633;
+  overflow: hidden;
+}
+.q-drawer__content[data-edge="start"] {
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: min(310px, 90vw);
+  height: 100%;
+  border-start-end-radius: 14px;
+  border-end-end-radius: 14px;
+}
+.q-drawer__header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--rule);
+}
+.q-drawer__header .q-dialog__title {
+  font-size: 15px;
+  font-weight: 630;
+  letter-spacing: -0.35px;
+}
+.q-drawer__header .q-dialog__close {
+  flex: none;
+  margin-inline-start: auto;
+  width: 31px;
+  height: 31px;
+  border-radius: 6px;
+  color: var(--quiet);
+  font-size: 18px;
+}
+.q-drawer__header .q-dialog__close:hover {
+  background: #f1f2f5;
+  color: #15161b;
+}
+.q-drawer__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px;
+}
+.toolbar .q-dialog__trigger {
+  width: 31px;
+  height: 31px;
+  border-radius: 6px;
+  color: var(--quiet);
+}
+.toolbar .q-dialog__trigger:hover {
+  background: #f1f2f5;
+  color: #15161b;
 }
 .workspace {
   flex: 1;
@@ -410,23 +555,6 @@ article {
   }
 }
 @media (max-width: 800px) {
-  aside {
-    position: fixed;
-    inset: 0 auto 0 0;
-    z-index: 3;
-    width: min(310px, 90vw);
-    padding: 20px;
-  }
-  .scrim {
-    display: block;
-    position: fixed;
-    inset: 0;
-    background: #11132240;
-    z-index: 2;
-  }
-  .close {
-    display: flex;
-  }
   .actions span {
     display: none;
   }

@@ -1,5 +1,6 @@
 import { VanillaMachine, normalizeProps, spreadProps } from "@zag-js/vanilla";
 import {
+  TOGGLE_EVENT_NAME,
   pressToggle,
   setTogglePressed,
   toggleConnect,
@@ -62,10 +63,14 @@ export function createToggle(
           pressed: o.pressed,
           defaultPressed: o.defaultPressed,
           disabled: o.disabled,
+          // One Zag change fans out to the primary callback, its
+          // `onChange` alias, and the single canonical DOM event
+          // (`q:change`); reporters collapse all three surfaces to the
+          // one normalized event per user action.
           onPressedChange: (pressed) => {
             o.onPressedChange?.(pressed);
             o.onChange?.(pressed);
-            ctx.emit("change", pressed);
+            ctx.emit(TOGGLE_EVENT_NAME, pressed);
           },
         },
         machineId,

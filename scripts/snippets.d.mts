@@ -15,9 +15,11 @@ export declare function generateSnippet(
 ): string;
 
 /**
- * Root tag carrying data-q-component/data-q-part="root" for a component
- * (mirrors rootTag in tests/fixture.ts). Accepts a spec or a PascalCase
- * name; only Heading reads props.level (default h2).
+ * Root tag carrying data-q-component/data-q-part="root" for a component.
+ * Accepts a spec or a PascalCase name; Heading reads props.level
+ * (default h2), Box/Container/Flex/Grid read the allowlisted props.as
+ * (default div), and Text reads props.as ("span" stays inline, else p).
+ * tests/fixture.ts imports this rootTag instead of duplicating the map.
  */
 export declare function rootTag(
   nameOrSpec: string | ComponentSpec,

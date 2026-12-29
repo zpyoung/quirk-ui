@@ -1,0 +1,336 @@
+/* Inputs: Textarea (shared field shell), Checkbox, RadioGroup.
+   Scoped to .q-ui; themed via custom properties. Textarea reuses the
+   q-field shell classes from fields.css. */
+
+.q-ui .q-textarea__control {
+  resize: vertical;
+  overflow-wrap: anywhere;
+  line-height: var(--leading);
+  white-space: pre-wrap;
+}
+
+.q-ui .q-textarea[data-resize="none"] .q-textarea__control {
+  resize: none;
+}
+
+.q-ui .q-textarea[data-resize="vertical"] .q-textarea__control {
+  resize: vertical;
+}
+
+.q-ui .q-textarea[data-resize="horizontal"] .q-textarea__control {
+  resize: horizontal;
+}
+
+.q-ui .q-textarea[data-resize="both"] .q-textarea__control {
+  resize: both;
+}
+
+.q-ui .q-textarea[data-auto-grow="true"] .q-textarea__control {
+  overflow: hidden;
+}
+
+/* --- Checkbox --- */
+
+.q-ui .q-checkbox {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  width: 100%;
+}
+
+.q-ui .q-checkbox__label {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 9px;
+  max-width: 100%;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.q-ui .q-checkbox__control {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  padding: 0;
+  position: relative;
+  appearance: none;
+  cursor: pointer;
+  border: 1.5px solid var(--line);
+  border-radius: calc(var(--radius) * 0.25);
+  background: var(--surface);
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.q-ui .q-checkbox__control::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 1px;
+  width: 5px;
+  height: 10px;
+  border: solid var(--on-accent);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) scale(0);
+  transition: transform 0.12s ease;
+}
+
+.q-ui .q-checkbox__control::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: 1px;
+  background: var(--on-accent);
+  transform: scaleX(0);
+  transition: transform 0.12s ease;
+}
+
+.q-ui .q-checkbox__control:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.q-ui .q-checkbox__control:checked::before {
+  transform: rotate(45deg) scale(1);
+}
+
+.q-ui .q-checkbox__control:indeterminate {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.q-ui .q-checkbox__control:indeterminate::before {
+  transform: rotate(45deg) scale(0);
+}
+
+.q-ui .q-checkbox__control:indeterminate::after {
+  transform: scaleX(1);
+}
+
+.q-ui .q-checkbox__control:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.q-ui .q-checkbox__control:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.q-ui .q-checkbox--disabled .q-checkbox__label {
+  cursor: not-allowed;
+}
+
+.q-ui .q-checkbox--disabled .q-checkbox__text {
+  opacity: 0.55;
+}
+
+.q-ui .q-checkbox__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.q-ui .q-checkbox__required {
+  margin-inline-start: 2px;
+  color: var(--danger);
+}
+
+.q-ui .q-checkbox--error .q-checkbox__text {
+  color: color-mix(in srgb, var(--danger) 82%, var(--ink));
+}
+
+.q-ui .q-checkbox__control[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.q-ui .q-checkbox__hint,
+.q-ui .q-checkbox__error {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.q-ui .q-checkbox__hint {
+  color: var(--muted);
+}
+
+.q-ui .q-checkbox__error {
+  color: var(--danger);
+}
+
+/* --- RadioGroup --- */
+
+.q-ui .q-radio-group {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.q-ui .q-radio-group__label {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--accent) 78%, var(--ink));
+}
+
+.q-ui .q-radio-group__required {
+  margin-inline-start: 2px;
+  color: var(--danger);
+}
+
+.q-ui .q-radio-group--error .q-radio-group__label {
+  color: color-mix(in srgb, var(--danger) 82%, var(--ink));
+}
+
+.q-ui .q-radio-group--disabled .q-radio-group__label {
+  opacity: 0.55;
+}
+
+.q-ui .q-radio-group__options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.q-ui .q-radio-group--inline .q-radio-group__options {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  column-gap: 18px;
+}
+
+.q-ui .q-radio-group__option {
+  min-width: 0;
+}
+
+.q-ui .q-radio-group--inline .q-radio-group__option {
+  flex: 0 1 auto;
+}
+
+.q-ui .q-radio-group__option-label {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 100%;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.q-ui .q-radio-group__control {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  padding: 0;
+  position: relative;
+  appearance: none;
+  cursor: pointer;
+  border: 1.5px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.q-ui .q-radio-group__control::after {
+  content: "";
+  position: absolute;
+  inset: 3.5px;
+  border-radius: 50%;
+  background: var(--on-accent);
+  transform: scale(0);
+  transition: transform 0.12s ease;
+}
+
+.q-ui .q-radio-group__control:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.q-ui .q-radio-group__control:checked::after {
+  transform: scale(1);
+}
+
+.q-ui .q-radio-group__control:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.q-ui .q-radio-group__control:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.q-ui .q-radio-group__option--disabled .q-radio-group__option-label {
+  cursor: not-allowed;
+}
+
+.q-ui .q-radio-group__option--disabled .q-radio-group__text,
+.q-ui .q-radio-group__option--disabled .q-radio-group__description {
+  opacity: 0.55;
+}
+
+.q-ui .q-radio-group__text-wrap {
+  min-width: 0;
+}
+
+.q-ui .q-radio-group__text {
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.q-ui .q-radio-group__description {
+  display: block;
+  margin-top: 1px;
+  margin-inline-start: 24px;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.q-ui .q-radio-group__hint,
+.q-ui .q-radio-group__error {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.q-ui .q-radio-group__hint {
+  color: var(--muted);
+}
+
+.q-ui .q-radio-group__error {
+  color: var(--danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .q-ui .q-checkbox__control,
+  .q-ui .q-checkbox__control::before,
+  .q-ui .q-checkbox__control::after,
+  .q-ui .q-radio-group__control,
+  .q-ui .q-radio-group__control::after {
+    transition: none;
+  }
+}

@@ -1,5 +1,12 @@
-import { registry } from "../core/index";
+import { normalizeToggleEventName, registry } from "../core/index";
 import * as vanilla from "../vanilla/index";
+
+// Single source of truth for semantic root tags (scripts/snippets.mjs is
+// plain ESM with no imports, so it is safe to load here in the browser;
+// never import a node:* module from this fixture).
+import { rootTag } from "../scripts/snippets.mjs";
+
+export { rootTag };
 
 export type Target = "react" | "vanilla" | "html";
 export type FixtureProps = { [key: string]: unknown };
@@ -45,9 +52,11 @@ const traceLog: NormalizedEvent[] = [];
 const handles: { [name: string]: unknown } = {};
 let current: CurrentMount | null = null;
 let seq = 0;
-let pendingSyncKey = "";
-let pendingSyncToken = 0;
-const seenDomEvents = new WeakSet<object>();
+const pendingByKey: {
+  [key: string]: { source: string; rawName: string };
+} = {};
+let cascadeToken = 0;
+const seenDomEvents = new WeakSet();
 
 function rootEl(): HTMLElement {
   const el = document.getElementById("q-fixture-root");
@@ -67,62 +76,6 @@ export function pascal(name: string): string {
     .join("");
 }
 
-const ROOT_TAGS: { [name: string]: string } = {
-  QuirkProvider: "div",
-  Stack: "div",
-  Inline: "div",
-  Card: "div",
-  Button: "button",
-  Badge: "span",
-  Alert: "div",
-  Avatar: "span",
-  Sidebar: "nav",
-  NavItem: "a",
-  InboxRow: "button",
-  Field: "div",
-  TextField: "div",
-  SelectField: "div",
-  Switch: "label",
-  SegmentedControl: "div",
-  Link: "a",
-  IconButton: "button",
-  Text: "p",
-  Separator: "hr",
-  Metric: "div",
-  Table: "div",
-  AreaChart: "figure",
-  Workflow: "figure",
-  Toggle: "button",
-};
-
-/**
- * Root element tag carrying data-q-component/data-q-part for a registry
- * component, after enhancement. Accepts a spec or a PascalCase name;
- * Heading honours props.level (or the registry example level, default 2).
- * Unknown names fall back to the generic enhancing placeholder: div.
- */
-export function rootTag(
-  nameOrSpec: string | { name: string },
-  props?: FixtureProps,
-): string {
-  const name =
-    typeof nameOrSpec === "string" ? pascal(nameOrSpec) : nameOrSpec.name;
-  if (name === "Heading") {
-    const fromProps = props?.level;
-    const fromSpec = registry.find((entry) => entry.name === "Heading")?.example
-      .level;
-    const level = fromProps ?? fromSpec ?? 2;
-    return level === 1 ||
-      level === 3 ||
-      level === 4 ||
-      level === 5 ||
-      level === 6
-      ? "h" + String(level)
-      : "h2";
-  }
-  return ROOT_TAGS[name] ?? "div";
-}
-
 function stripOn(key: string): string {
   if (/^on[A-Z]/.test(key)) return key.charAt(2).toLowerCase() + key.slice(3);
   return key;
@@ -131,10 +84,6 @@ function stripOn(key: string): string {
 function callbackPropName(key: string): string {
   if (/^on[A-Z]/.test(key)) return key;
   return "on" + key.charAt(0).toUpperCase() + key.slice(1);
-}
-
-function normalizeEventName(raw: string): string {
-  return stripOn(raw.replace(/^q:/, ""));
 }
 
 export function snapshot(
@@ -193,7 +142,11 @@ function record(
     if (seenDomEvents.has(domEvent)) return null;
     seenDomEvents.add(domEvent);
   }
-  const name = normalizeEventName(rawName);
+  // Toggle declares onPressedChange + change for one event; collapse
+  // both (and q:-prefixed forms) to the canonical name `change`. All
+  // other names pass through with prefix stripping unchanged.
+  const name = normalizeToggleEventName(rawName);
+  const rawStripped = stripOn(rawName.replace(/^q:/, ""));
   const detail = snapshot(rawDetail);
   let detailKey: string;
   try {
@@ -201,16 +154,39 @@ function record(
   } catch {
     detailKey = name + ":unserializable";
   }
-  if (detailKey === pendingSyncKey) return null;
-  pendingSyncKey = detailKey;
-  const token = ++pendingSyncToken;
-  queueMicrotask(() => {
-    if (pendingSyncToken === token) pendingSyncKey = "";
-  });
+  // One activation may surface on several times under the same canonical
+  // name: Toggle's onPressedChange and onChange callbacks plus its
+  // q:change DOM event all normalize to `change`. Within one synchronous
+  // cascade, suppress every surface whose channel+alias differs from the
+  // surface that recorded the event; when that first surface repeats, a
+  // fresh activation has begun, so record it (preserving repeated real
+  // actions even with identical detail). Distinct names/details differ
+  // by key and are unaffected.
+  const key = name + "\u0000" + detailKey;
+  const seen = pendingByKey[key];
+  if (seen) {
+    if (seen.source !== source || seen.rawName !== rawStripped) return null;
+  }
+  pendingByKey[key] = { source, rawName: rawStripped };
+  scheduleCascadeReset();
   seq += 1;
   const entry: NormalizedEvent = { seq, name, type: name, detail, source };
   traceLog.push(entry);
   return entry;
+}
+
+function scheduleCascadeReset(): void {
+  const token = ++cascadeToken;
+  queueMicrotask(() => {
+    if (cascadeToken === token) {
+      for (const key of Object.keys(pendingByKey)) delete pendingByKey[key];
+    }
+  });
+}
+
+function resetCascade(): void {
+  for (const key of Object.keys(pendingByKey)) delete pendingByKey[key];
+  cascadeToken += 1;
 }
 
 function makeCallbackProps(eventNames: string[], source: string): FixtureProps {
@@ -247,18 +223,6 @@ function listenDom(
     for (const name of names)
       scope.removeEventListener(name, handler as EventListener);
   };
-}
-
-function subscribeHandle(
-  handle: FixtureHandleLike,
-  eventNames: string[],
-  source: string,
-  unsubs: Array<() => void>,
-): void {
-  for (const key of eventNames) {
-    const off = handle.on(key, (detail: any) => record(source, key, detail));
-    if (typeof off === "function") unsubs.push(off as () => void);
-  }
 }
 
 function nextFrame(): Promise<void> {
@@ -309,6 +273,7 @@ export async function destroyCurrent(): Promise<void> {
   const cur = current;
   current = null;
   cur.destroyed = true;
+  resetCascade();
   for (const unsub of cur.unsubs) {
     try {
       unsub();
@@ -359,8 +324,7 @@ export async function mountFixture(
   await destroyCurrent();
   traceLog.length = 0;
   seq = 0;
-  pendingSyncKey = "";
-  pendingSyncToken += 1;
+  resetCascade();
 
   if (req.dir) document.documentElement.setAttribute("dir", req.dir);
   if (req.lang) document.documentElement.setAttribute("lang", req.lang);
@@ -377,7 +341,13 @@ export async function mountFixture(
   root.append(host);
 
   const unsubs: Array<() => void> = [];
-  unsubs.push(listenDom(root, eventNames, target + "-event"));
+  // One authoritative channel per target where possible: React reports via
+  // props callbacks; HTML (declarative init, no callbacks) via q:* DOM
+  // events; vanilla exposes both surfaces, so both are listened to and the
+  // cascade dedup in record() collapses the pair per activation.
+  if (target !== "react") {
+    unsubs.push(listenDom(root, eventNames, target + "-event"));
+  }
   const callbacks = makeCallbackProps(eventNames, target + "-callback");
   let handle: FixtureHandleLike;
 
@@ -400,13 +370,18 @@ export async function mountFixture(
             '" is not exported from vanilla/index',
         );
       }
+      // Mount on the same native host element the HTML target uses, so
+      // factories that assume or morph to a semantic tag behave identically.
+      const el = document.createElement(rootTag(canonical, baseProps));
+      el.dataset.qComponent = canonical;
+      el.dataset.qPart = "root";
+      host.append(el);
       handle = (
         factory as (
           options: FixtureProps,
           element: HTMLElement,
         ) => FixtureHandleLike
-      )({ ...baseProps, ...callbacks }, host);
-      subscribeHandle(handle, eventNames, "vanilla-event", unsubs);
+      )({ ...baseProps, ...callbacks }, el);
     } else {
       const el = document.createElement(rootTag(canonical, baseProps));
       el.dataset.qComponent = canonical;
@@ -425,7 +400,6 @@ export async function mountFixture(
         );
       }
       handle = found as unknown as FixtureHandleLike;
-      subscribeHandle(handle, eventNames, "html-event", unsubs);
     }
   } catch (error) {
     for (const unsub of unsubs) {
@@ -486,6 +460,7 @@ export const fixture = {
   destroy: () => destroyCurrent(),
   events: () => traceLog.map((entry) => entry.detail),
   trace: () => traceLog.map((entry) => ({ ...entry })),
+  current: () => descriptor(current),
   eventTrace: () => traceLog.map((entry) => ({ ...entry })),
   getHandle: (name?: string) => {
     if (name) return handles[pascal(name)] ?? handles[name] ?? null;

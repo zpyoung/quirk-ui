@@ -406,6 +406,36 @@ function Tokens() {
     </Stack>
   );
 }
+// The packed ui/vanilla manifests depend on @zpyoung/quirk-core, which is
+// not published, so consumers must pin every @zpyoung/* package to the
+// local tarballs via pnpm.overrides before installing (see
+// docs/release.md). Paths are relative to the consumer app; adjust
+// ../artifacts if the tarballs live elsewhere.
+const pnpmOverrides = `{
+  "pnpm": {
+    "overrides": {
+      "@zpyoung/quirk-core": "file:../artifacts/zpyoung-quirk-core-0.2.0.tgz",
+      "@zpyoung/quirk-css": "file:../artifacts/zpyoung-quirk-css-0.2.0.tgz",
+      "@zpyoung/quirk-ui": "file:../artifacts/zpyoung-quirk-ui-0.2.0.tgz",
+      "@zpyoung/quirk-vanilla": "file:../artifacts/zpyoung-quirk-vanilla-0.2.0.tgz"
+    }
+  }
+}`;
+const reactInstall = `pnpm add \\
+  file:../artifacts/zpyoung-quirk-core-0.2.0.tgz \\
+  file:../artifacts/zpyoung-quirk-css-0.2.0.tgz \\
+  file:../artifacts/zpyoung-quirk-ui-0.2.0.tgz \\
+  react@^19.1.1 react-dom@^19.1.1
+
+pnpm add -D \\
+  vite@^7.1.7 typescript@^5.9.2 \\
+  @types/react@^19.1.0 @types/react-dom@^19.1.0`;
+const vanillaInstall = `pnpm add \\
+  file:../artifacts/zpyoung-quirk-core-0.2.0.tgz \\
+  file:../artifacts/zpyoung-quirk-css-0.2.0.tgz \\
+  file:../artifacts/zpyoung-quirk-vanilla-0.2.0.tgz
+
+pnpm add -D vite@^7.1.7 typescript@^5.9.2`;
 function GettingStarted({
   target,
   onTarget,
@@ -426,36 +456,69 @@ function GettingStarted({
           <Heading>Choose an implementation</Heading>
           <TargetSelector target={target} onTarget={onTarget} />
           {target === "react" && (
-            <p>
-              Run <code>pnpm pack:local</code> in the Quirk UI repository, then
-              install the core, css and ui tarballs together (ui depends on
-              core) with the React 19 peers and app tooling:
-              <code>
-                pnpm add ./artifacts/zpyoung-quirk-core-0.2.0.tgz
-                ./artifacts/zpyoung-quirk-css-0.2.0.tgz
-                ./artifacts/zpyoung-quirk-ui-0.2.0.tgz react@^19 react-dom@^19
-              </code>
-              <code>
-                pnpm add -D vite typescript @types/react @types/react-dom
-              </code>
-              . Import the stylesheet once and wrap your interface in{" "}
-              <code>QuirkProvider</code>.
-            </p>
+            <>
+              <p>
+                Run <code>pnpm pack:local</code> in the Quirk UI repository so
+                the four tarballs land in <code>artifacts/</code>. In your app,
+                add these <code>pnpm.overrides</code> to{" "}
+                <code>package.json</code> <strong>before</strong> installing:
+                the ui package depends on unpublished{" "}
+                <code>@zpyoung/quirk-core</code>, so without the override pnpm
+                would look it up on the registry. Adjust{" "}
+                <code>../artifacts</code> to the path from your app to the
+                tarballs if needed.
+              </p>
+              <Code
+                text={pnpmOverrides}
+                label="package.json · pnpm overrides"
+              />
+              <Code text={reactInstall} label="Terminal · React 19" />
+              <p>
+                Import the stylesheet once and wrap your interface in{" "}
+                <code>QuirkProvider</code>. Keep TypeScript on React 19 types
+                with <code>strict: true</code>, <code>target: ES2022</code>,{" "}
+                <code>module: ESNext</code>,{" "}
+                <code>moduleResolution: Bundler</code>,{" "}
+                <code>jsx: react-jsx</code> and{" "}
+                <code>lib: ["ES2023", "DOM", "DOM.Iterable"]</code> — ES2023 is
+                required for the <code>Intl</code> types (for example{" "}
+                <code>Intl.NumberRangeFormatPart</code>) in the dependency
+                graph.
+              </p>
+            </>
           )}
           {target === "vanilla" && (
-            <p>
-              Run <code>pnpm pack:local</code> in the Quirk UI repository, then
-              install the core, css and vanilla tarballs together:
-              <code>
-                pnpm add ./artifacts/zpyoung-quirk-core-0.2.0.tgz
-                ./artifacts/zpyoung-quirk-css-0.2.0.tgz
-                ./artifacts/zpyoung-quirk-vanilla-0.2.0.tgz
-              </code>
-              <code>pnpm add -D vite typescript</code> if you bundle or
-              type-check the module. Import factories such as the one below from{" "}
-              <code>@zpyoung/quirk-vanilla</code> and its
-              <code>quirk.css</code> once. No React runtime is involved.
-            </p>
+            <>
+              <p>
+                Run <code>pnpm pack:local</code> in the Quirk UI repository so
+                the four tarballs land in <code>artifacts/</code>. In your app,
+                add these <code>pnpm.overrides</code> to{" "}
+                <code>package.json</code> <strong>before</strong> installing:
+                the vanilla package depends on unpublished{" "}
+                <code>@zpyoung/quirk-core</code>, so without the override pnpm
+                would look it up on the registry. Adjust{" "}
+                <code>../artifacts</code> to the path from your app to the
+                tarballs if needed.
+              </p>
+              <Code
+                text={pnpmOverrides}
+                label="package.json · pnpm overrides"
+              />
+              <Code text={vanillaInstall} label="Terminal · Vanilla" />
+              <p>
+                Import factories such as the one below from{" "}
+                <code>@zpyoung/quirk-vanilla</code> and its{" "}
+                <code>quirk.css</code> once. No React runtime is involved. If
+                you type-check, use <code>tsconfig.check.json</code> with{" "}
+                <code>strict: true</code>, <code>target: ES2022</code>,{" "}
+                <code>module: ESNext</code>,{" "}
+                <code>moduleResolution: Bundler</code> and{" "}
+                <code>lib: ["ES2023", "DOM", "DOM.Iterable"]</code> — ES2023 is
+                required for the <code>Intl</code> types (for example{" "}
+                <code>Intl.NumberRangeFormatPart</code>) in the dependency
+                graph.
+              </p>
+            </>
           )}
           {target === "html" && (
             <p>

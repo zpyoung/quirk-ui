@@ -232,8 +232,8 @@ export const baseSpecs = [
   spec({
     name: "Button",
     description:
-      "Native button element with q-button variant classes. Icon content renders first (order from --button-icon-order) inside an aria-hidden span; type defaults to button so a button inside a form never submits implicitly. Vanilla accepts a DOM node icon and label/children content.",
-    parts: ["root", "icon"],
+      "Native button element with q-button variant classes. Icon content renders first (order from --button-icon-order) inside an aria-hidden span; type defaults to button so a button inside a form never submits implicitly. Vanilla accepts a DOM node icon and label/children content. While pending, the icon slot is replaced by a decorative spinner (span.q-button-icon.q-spinner, part 'spinner') and the retained label is prefixed with a visually-hidden 'Loading: '; the spinner is still (non-animated) under prefers-reduced-motion.",
+    parts: ["root", "icon", "spinner"],
     props: {
       children:
         "string | Node (ReactNode in React); button label content, wins over label when both are supplied",
@@ -244,6 +244,8 @@ export const baseSpecs = [
         "'primary' | 'secondary' | 'quiet' | 'danger' (default 'primary'); maps to q-button-<variant>",
       type: "'button' | 'submit' | 'reset' (default 'button'); the literal default keeps buttons inert inside forms",
       disabled: "boolean; native disabled attribute and property",
+      pending:
+        "boolean (default false); while pending, renders the decorative spinner in place of the icon, keeps the label (prefixed with a visually-hidden 'Loading: '), sets aria-busy='true', aria-disabled='true' and data-state='pending' without touching native disabled (focus and width retained), and suppresses click activation (preventDefault; no onClick or q:click) so an async action cannot be submitted twice. Clearing pending restores the icon, any supplied aria-disabled/aria-busy values, and the original disabled state.",
       onClick:
         "function (React/vanilla options only, never JSON); called with the native MouseEvent",
       className: "string; extra classes appended to the button classes",
@@ -252,14 +254,19 @@ export const baseSpecs = [
       "aria-label":
         "string; accessible name override when the visible content is not descriptive",
     },
-    defaults: { variant: "primary", type: "button", disabled: false },
+    defaults: {
+      variant: "primary",
+      type: "button",
+      disabled: false,
+      pending: false,
+    },
     slots: ["children", "icon"],
-    states: ["disabled"],
+    states: ["disabled", "pending"],
     events: { click: clickEvent },
     methods: ["focus"],
     accessibility:
-      "Native button: accessible name from its content (icon slot is aria-hidden), Space/Enter activates it, disabled removes it from tab order. A descriptive aria-label should supplement icon-only use.",
-    form: "Native button element. type defaults to 'button', so it does not submit an enclosing form unless type='submit' is set explicitly; a named button contributes its value on submit like a native button.",
+      "Native button: accessible name from its content (icon slot is aria-hidden), Space/Enter activates it, disabled removes it from tab order. A descriptive aria-label should supplement icon-only use. While pending, aria-busy and aria-disabled are true, data-state is 'pending' and a single visually-hidden 'Loading: ' prefix joins the accessible name (the spinner itself is aria-hidden); the button stays focusable with its enabled-versus-disabled state exactly as supplied, repeated activation is suppressed, and clearing pending restores the previous aria values.",
+    form: "Native button element. type defaults to 'button', so it does not submit an enclosing form unless type='submit' is set explicitly; a named button contributes its value on submit like a native button. While pending, click activation is prevented (no onClick, no q:click, no form submission), so a repeated Space/Enter/click cannot submit the same async action twice; clearing pending restores normal activation and the original disabled state.",
     tokens: [
       "--button-bg",
       "--button-ink",

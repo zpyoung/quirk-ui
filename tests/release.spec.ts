@@ -10,14 +10,21 @@
 // are installed/built solely for the browser tests. When release.mjs
 // drives this suite it has already done that work and hands over its
 // measurements, which are reused instead of re-measuring.
-//@ts-nocheck
 import { test, expect } from "@playwright/test";
-import fs from "node:fs";
-import http from "node:http";
-import os from "node:os";
-import path from "node:path";
+import type { Page } from "@playwright/test";
+import type { ComponentSpec } from "@zpyoung/quirk-core";
+import * as fs from "node:fs";
+import * as http from "node:http";
+import * as os from "node:os";
+import * as path from "node:path";
 import * as audit from "../scripts/audit.mjs";
+import type { BundleChunk } from "../scripts/audit.mjs";
 import * as release from "../scripts/release.mjs";
+import type {
+  BundleLeakage,
+  BundleMeasurement,
+  BundleMeasurements,
+} from "../scripts/release.mjs";
 
 try {
   test.setTimeout(15 * 60_000);
@@ -25,7 +32,7 @@ try {
   /* per-hook timeouts below still apply */
 }
 
-function findRoot(start) {
+function findRoot(start: string): string {
   let dir = start;
   for (let i = 0; i !== 6; i += 1) {
     if (fs.existsSync(path.join(dir, "scripts", "audit.mjs"))) return dir;
@@ -35,7 +42,7 @@ function findRoot(start) {
 }
 
 const ROOT = findRoot(process.cwd());
-const MIME = {
+const MIME: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
   ".mjs": "text/javascript; charset=utf-8",
@@ -50,7 +57,20 @@ const MIME = {
 const envWorkDir = process.env.QUIRK_RELEASE_WORKDIR || null;
 const consumersReady =
   process.env.QUIRK_RELEASE_CONSUMERS_READY === "1" && Boolean(envWorkDir);
-let ctx = {
+
+interface ReleaseContext {
+  workDir: string | null;
+  registry: ComponentSpec[] | null;
+  map: Map<string, string> | null;
+  measurements: BundleMeasurements | null;
+  leakage: BundleLeakage | null;
+  single: string | null;
+  interactive: string | null;
+  scaffolded: boolean;
+  built: boolean;
+}
+
+let ctx: ReleaseContext = {
   workDir: envWorkDir,
   registry: null,
   map: null,
@@ -61,16 +81,113 @@ let ctx = {
   scaffolded: consumersReady,
   built: consumersReady,
 };
-let server = null;
+let server: http.Server | null = null;
 let baseURL = "";
-let packedPromise = null;
-let scaffoldPromise = null;
-let builtPromise = null;
-let measurementsPromise = null;
-let serverPromise = null;
+let packedPromise: Promise<ReleaseContext> | null = null;
+let scaffoldPromise: Promise<ReleaseContext> | null = null;
+let builtPromise: Promise<ReleaseContext> | null = null;
+let measurementsPromise: Promise<ReleaseContext> | null = null;
+let serverPromise: Promise<string> | null = null;
 
-function startStaticServer(workDir) {
-  const roots = [
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function requireWorkDir(): string {
+  if (!ctx.workDir) throw new Error("release workDir is not set");
+  return ctx.workDir;
+}
+
+function requireRegistry(): ComponentSpec[] {
+  if (!ctx.registry) throw new Error("registry is not loaded");
+  return ctx.registry;
+}
+
+function requireMap(): Map<string, string> {
+  if (!ctx.map) throw new Error("tarball map is not loaded");
+  return ctx.map;
+}
+
+function requireMeasurements(): BundleMeasurements {
+  if (!ctx.measurements) throw new Error("bundle measurements are missing");
+  return ctx.measurements;
+}
+
+function requireLeakage(): BundleLeakage {
+  if (!ctx.leakage) throw new Error("bundle leakage report is missing");
+  return ctx.leakage;
+}
+
+function specByName(name: string): ComponentSpec {
+  const spec = requireRegistry().find((s) => s.name === name);
+  if (!spec) throw new Error(`registry is missing ${name}`);
+  return spec;
+}
+
+function withoutField(
+  obj: Record<string, unknown>,
+  field: string,
+): Record<string, unknown> {
+  const copy: Record<string, unknown> = { ...obj };
+  delete copy[field];
+  return copy;
+}
+
+function exampleCollection(
+  example: Record<string, unknown>,
+  field: string,
+): Record<string, unknown>[] {
+  const value = example[field];
+  if (!Array.isArray(value))
+    throw new Error(`example.${field} must be an array`);
+  return value.map((item: unknown): Record<string, unknown> => {
+    if (!isRecord(item))
+      throw new Error(`example.${field} entries must be objects`);
+    return item;
+  });
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return (
+    Array.isArray(value) &&
+    value.every((entry: unknown): entry is string => typeof entry === "string")
+  );
+}
+
+function isBundleMeasurement(value: unknown): value is BundleMeasurement {
+  return (
+    isRecord(value) &&
+    typeof value.sizeBytes === "number" &&
+    typeof value.gzipBytes === "number" &&
+    isStringArray(value.files)
+  );
+}
+
+const MEASUREMENT_KEYS = [
+  "singleControl",
+  "interactive",
+  "standaloneBundle",
+  "stylesCss",
+] as const;
+
+function isBundleMeasurements(value: unknown): value is BundleMeasurements {
+  if (!isRecord(value)) return false;
+  return MEASUREMENT_KEYS.every((key) => isBundleMeasurement(value[key]));
+}
+
+function isBundleLeakage(value: unknown): value is BundleLeakage {
+  if (!isRecord(value)) return false;
+  return (
+    isStringArray(value.singleControl) &&
+    isStringArray(value.interactive) &&
+    isStringArray(value.singleControlGraph) &&
+    isStringArray(value.editorLazy) &&
+    isStringArray(value.editorLazyChunks)
+  );
+}
+
+function startStaticServer(workDir: string): Promise<http.Server> {
+  const roots: readonly (readonly [string, string])[] = [
     ["/react/", path.join(workDir, "react-consumer", "dist")],
     ["/vanilla/", path.join(workDir, "vanilla-consumer", "dist")],
     ["/static/", path.join(workDir, "static-consumer")],
@@ -105,63 +222,69 @@ function startStaticServer(workDir) {
     });
     fs.createReadStream(file).pipe(res);
   });
-  const { promise, resolve } = Promise.withResolvers();
-  srv.listen(0, "127.0.0.1", () => resolve(srv));
-  return promise;
+  return new Promise<http.Server>((resolve) => {
+    srv.listen(0, "127.0.0.1", () => resolve(srv));
+  });
 }
 
 /** Pack (only when artifacts/dist are missing) and load the registry. */
-function ensurePackedState() {
-  packedPromise ??= (async () => {
-    const artifactsDir = path.join(ROOT, "artifacts");
-    const builtDist =
-      fs.existsSync(path.join(ROOT, "core", "dist", "index.js")) &&
-      fs.existsSync(path.join(ROOT, "vanilla", "dist", "quirk.js"));
-    const existing = audit.findTarballs(artifactsDir);
-    const tarballs =
-      existing.length === 4 && builtDist
-        ? existing
-        : release.ensurePacked({ root: ROOT });
-    ctx.map = release.tarballMap(tarballs);
-    ctx.registry = await release.loadRegistry(ROOT);
-    return ctx;
-  })();
+function ensurePackedState(): Promise<ReleaseContext> {
+  if (!packedPromise) {
+    packedPromise = (async (): Promise<ReleaseContext> => {
+      const artifactsDir = path.join(ROOT, "artifacts");
+      const builtDist =
+        fs.existsSync(path.join(ROOT, "core", "dist", "index.js")) &&
+        fs.existsSync(path.join(ROOT, "vanilla", "dist", "quirk.js"));
+      const existing = audit.findTarballs(artifactsDir);
+      const tarballs =
+        existing.length === 4 && builtDist
+          ? existing
+          : release.ensurePacked({ root: ROOT });
+      ctx.map = release.tarballMap(tarballs);
+      ctx.registry = await release.loadRegistry(ROOT);
+      return ctx;
+    })();
+  }
   return packedPromise;
 }
 
 /** Write (but do not install) the isolated consumers, unless release.mjs did. */
-function ensureScaffold() {
-  scaffoldPromise ??= (async () => {
-    await ensurePackedState();
-    if (!ctx.scaffolded) {
-      ctx.workDir ??= fs.mkdtempSync(
-        path.join(os.tmpdir(), "quirk-release-test-"),
-      );
-      const consumers = await release.createConsumers({
-        workDir: ctx.workDir,
-        tarballs: ctx.map,
-        registry: ctx.registry,
-        root: ROOT,
-      });
-      ctx.map = consumers.map;
-      ctx.scaffolded = true;
-    }
-    return ctx;
-  })();
+function ensureScaffold(): Promise<ReleaseContext> {
+  if (!scaffoldPromise) {
+    scaffoldPromise = (async (): Promise<ReleaseContext> => {
+      await ensurePackedState();
+      if (!ctx.scaffolded) {
+        ctx.workDir ??= fs.mkdtempSync(
+          path.join(os.tmpdir(), "quirk-release-test-"),
+        );
+        const consumers = await release.createConsumers({
+          workDir: requireWorkDir(),
+          tarballs: requireMap(),
+          registry: requireRegistry(),
+          root: ROOT,
+        });
+        ctx.map = consumers.map;
+        ctx.scaffolded = true;
+      }
+      return ctx;
+    })();
+  }
   return scaffoldPromise;
 }
 
 /** Install and build the isolated consumers once, unless already ready. */
-function ensureConsumersBuilt() {
-  builtPromise ??= (async () => {
-    await ensureScaffold();
-    if (!ctx.built) {
-      release.installConsumers(ctx.workDir, {});
-      release.buildConsumers(ctx.workDir);
-      ctx.built = true;
-    }
-    return ctx;
-  })();
+function ensureConsumersBuilt(): Promise<ReleaseContext> {
+  if (!builtPromise) {
+    builtPromise = (async (): Promise<ReleaseContext> => {
+      await ensureScaffold();
+      if (!ctx.built) {
+        release.installConsumers(requireWorkDir(), {});
+        release.buildConsumers(requireWorkDir());
+        ctx.built = true;
+      }
+      return ctx;
+    })();
+  }
   return builtPromise;
 }
 
@@ -170,73 +293,89 @@ function ensureConsumersBuilt() {
  * workDir) when it prepared the consumers, so the measure bundles are not
  * rebuilt just to re-measure them.
  */
-function ensureMeasurements() {
-  measurementsPromise ??= (async () => {
-    await ensureConsumersBuilt();
-    if (!ctx.measurements) {
-      let reused = false;
-      const reportFile = process.env.QUIRK_RELEASE_REPORT;
-      if (consumersReady && reportFile && fs.existsSync(reportFile)) {
-        try {
-          const report = JSON.parse(fs.readFileSync(reportFile, "utf8"));
-          if (
-            report.workDir === ctx.workDir &&
-            report.measurements &&
-            report.leakage
-          ) {
-            // Never trust a reused report with missing/empty/zero
-            // measurements; fall through to a fresh measurement below.
-            release.assertNonEmptyMeasurements(report.measurements);
-            ctx.measurements = report.measurements;
-            ctx.leakage = report.leakage;
-            reused = true;
+function ensureMeasurements(): Promise<ReleaseContext> {
+  if (!measurementsPromise) {
+    measurementsPromise = (async (): Promise<ReleaseContext> => {
+      await ensureConsumersBuilt();
+      if (!ctx.measurements) {
+        let reused = false;
+        const reportFile = process.env.QUIRK_RELEASE_REPORT;
+        if (consumersReady && reportFile && fs.existsSync(reportFile)) {
+          try {
+            const report: unknown = JSON.parse(
+              fs.readFileSync(reportFile, "utf8"),
+            );
+            if (isRecord(report)) {
+              const reportWorkDir = report.workDir;
+              const reportMeasurements = report.measurements;
+              const reportLeakage = report.leakage;
+              if (
+                reportWorkDir === ctx.workDir &&
+                isBundleMeasurements(reportMeasurements) &&
+                isBundleLeakage(reportLeakage)
+              ) {
+                // Never trust a reused report with missing/empty/zero
+                // measurements; fall through to a fresh measurement below.
+                release.assertNonEmptyMeasurements(reportMeasurements);
+                ctx.measurements = reportMeasurements;
+                ctx.leakage = reportLeakage;
+                reused = true;
+              }
+            }
+          } catch {
+            /* fall through to a fresh measurement */
           }
-        } catch {
-          /* fall through to a fresh measurement */
+        }
+        if (!reused) {
+          const measured = release.measureBundles({
+            workDir: requireWorkDir(),
+            registry: requireRegistry(),
+            map: requireMap(),
+          });
+          ctx.measurements = measured.measurements;
+          ctx.leakage = measured.leakage;
+          ctx.single = measured.single;
+          ctx.interactive = measured.interactive;
         }
       }
-      if (!reused) {
-        const measured = release.measureBundles({
-          workDir: ctx.workDir,
-          registry: ctx.registry,
-          map: ctx.map,
-        });
-        ctx.measurements = measured.measurements;
-        ctx.leakage = measured.leakage;
-        ctx.single = measured.single;
-        ctx.interactive = measured.interactive;
-      }
-    }
-    release.assertNonEmptyMeasurements(ctx.measurements);
-    return ctx;
-  })();
+      release.assertNonEmptyMeasurements(requireMeasurements());
+      return ctx;
+    })();
+  }
   return measurementsPromise;
 }
 
 /** Start the plain static server for the browser tests, once built. */
-function ensureServer() {
-  serverPromise ??= (async () => {
-    await ensureConsumersBuilt();
-    server = await startStaticServer(ctx.workDir);
-    baseURL = `http://127.0.0.1:${server.address().port}`;
-    return baseURL;
-  })();
+function ensureServer(): Promise<string> {
+  if (!serverPromise) {
+    serverPromise = (async (): Promise<string> => {
+      await ensureConsumersBuilt();
+      server = await startStaticServer(requireWorkDir());
+      const address = server.address();
+      if (!address || typeof address === "string")
+        throw new Error("static server did not bind a TCP port");
+      baseURL = `http://127.0.0.1:${address.port}`;
+      return baseURL;
+    })();
+  }
   return serverPromise;
 }
 
 test.afterAll(async () => {
   if (!server) return;
-  const { promise, resolve } = Promise.withResolvers();
-  server.close(() => resolve());
-  await promise;
+  const srv = server;
+  await new Promise<void>((resolve) => {
+    srv.close(() => resolve());
+  });
 });
 
 test.describe("release audit unit fixtures", () => {
   test("registry covers the 19 baseline components, the provider and both targets", async () => {
     await ensurePackedState();
-    const coverage = await release.loadCoverage(ROOT, ctx.registry);
-    expect(audit.auditRegistryCoverage(ctx.registry, coverage)).toEqual([]);
-    for (const spec of ctx.registry)
+    const registry = requireRegistry();
+    const coverage = await release.loadCoverage(ROOT, registry);
+    expect(audit.auditRegistryCoverage(registry, coverage)).toEqual([]);
+    for (const spec of registry)
       expect(
         coverage.vanilla.has(`create${spec.name}`),
         `${spec.name}: built vanilla package must actually export create${spec.name}`,
@@ -245,7 +384,8 @@ test.describe("release audit unit fixtures", () => {
 
   test("catches a missing vanilla export", async () => {
     await ensurePackedState();
-    const coverage = await release.loadCoverage(ROOT, ctx.registry);
+    const registry = requireRegistry();
+    const coverage = await release.loadCoverage(ROOT, registry);
     expect(
       coverage.vanilla.has("createButton"),
       "built vanilla package must actually export createButton",
@@ -254,7 +394,7 @@ test.describe("release audit unit fixtures", () => {
     vanilla.delete("createButton");
     const factories = new Set(coverage.factories);
     factories.delete("Button");
-    const violations = audit.auditRegistryCoverage(ctx.registry, {
+    const violations = audit.auditRegistryCoverage(registry, {
       ...coverage,
       vanilla,
       factories,
@@ -266,7 +406,7 @@ test.describe("release audit unit fixtures", () => {
 
   test("catches a missing baseline component", async () => {
     await ensurePackedState();
-    const specs = ctx.registry.filter((s) => s.name !== "Button");
+    const specs = requireRegistry().filter((s) => s.name !== "Button");
     const violations = audit.auditRegistryCoverage(specs, null, {
       baseline: ["Button", "QuirkProvider"],
     });
@@ -309,7 +449,7 @@ test.describe("release audit unit fixtures", () => {
 
   test("catches an inaccessible example", async () => {
     await ensurePackedState();
-    const button = ctx.registry.find((s) => s.name === "Button");
+    const button = specByName("Button");
     expect(button).toBeTruthy();
     const violations = audit.auditSpec({
       ...button,
@@ -323,14 +463,13 @@ test.describe("release audit unit fixtures", () => {
 
   test("InboxRow example is named by its sender and subject", async () => {
     await ensurePackedState();
-    const inbox = ctx.registry.find((s) => s.name === "InboxRow");
+    const inbox = specByName("InboxRow");
     expect(inbox).toBeTruthy();
     expect(audit.auditSpec(inbox).join("\n")).not.toContain(
       "example has no accessible name",
     );
     for (const missing of ["sender", "subject"]) {
-      const example = { ...inbox.example };
-      delete example[missing];
+      const example = withoutField(inbox.example, missing);
       expect(
         audit.auditSpec({ ...inbox, example }).join("\n"),
         `InboxRow without ${missing} must fail`,
@@ -345,11 +484,11 @@ test.describe("release audit unit fixtures", () => {
 
   test("decorative specs may declare no name, interactive specs may not", async () => {
     await ensurePackedState();
-    const card = ctx.registry.find((s) => s.name === "Card");
-    const button = ctx.registry.find((s) => s.name === "Button");
+    const card = specByName("Card");
+    const button = specByName("Button");
     expect(card).toBeTruthy();
     expect(button).toBeTruthy();
-    const separator = {
+    const separator: ComponentSpec = {
       ...card,
       name: "Separator",
       accessibility:
@@ -376,6 +515,277 @@ test.describe("release audit unit fixtures", () => {
     };
     expect(audit.auditSpec(fake).join("\n")).toContain(
       "example has no accessible name",
+    );
+  });
+
+  test("meaningful name sources are validated per component", async () => {
+    await ensurePackedState();
+    type ExampleMutator = (
+      example: Record<string, unknown>,
+    ) => Record<string, unknown>;
+    const cases: readonly (readonly [string, ExampleMutator])[] = [
+      ["Calendar", (ex) => withoutField(ex, "label")],
+      [
+        "Accordion",
+        (ex) => ({
+          ...ex,
+          items: exampleCollection(ex, "items").map((item) =>
+            withoutField(item, "title"),
+          ),
+        }),
+      ],
+      [
+        "Timeline",
+        (ex) => ({
+          ...ex,
+          items: exampleCollection(ex, "items").map((item) =>
+            withoutField(item, "heading"),
+          ),
+        }),
+      ],
+      [
+        "Splitter",
+        (ex) => ({
+          ...ex,
+          panels: exampleCollection(ex, "panels").map((panel) =>
+            withoutField(panel, "label"),
+          ),
+        }),
+      ],
+      ["Box", (ex) => ({ ...ex, children: "  " })],
+      ["Container", (ex) => ({ ...ex, children: "" })],
+      ["Flex", (ex) => withoutField(ex, "children")],
+    ];
+    for (const [name, mutate] of cases) {
+      const spec = specByName(name);
+      expect(spec, name).toBeTruthy();
+      expect(
+        audit.auditSpec(spec).join("\n"),
+        `${name} real example names itself`,
+      ).not.toContain("example has no accessible name");
+      expect(
+        audit.auditSpec({ ...spec, example: mutate(spec.example) }).join("\n"),
+        `${name} without its name source must fail`,
+      ).toContain("example has no accessible name");
+    }
+    // One blank entry in a collection is enough to fail: every trigger,
+    // event and pane is named.
+    const accordion = specByName("Accordion");
+    expect(
+      audit
+        .auditSpec({
+          ...accordion,
+          example: {
+            ...accordion.example,
+            items: exampleCollection(accordion.example, "items").map(
+              (item, i) => (i === 0 ? { ...item, title: " " } : item),
+            ),
+          },
+        })
+        .join("\n"),
+    ).toContain("example has no accessible name");
+    const timeline = specByName("Timeline");
+    expect(
+      audit
+        .auditSpec({
+          ...timeline,
+          example: {
+            ...timeline.example,
+            items: exampleCollection(timeline.example, "items").map(
+              (item, i) => (i === 0 ? { ...item, heading: "" } : item),
+            ),
+          },
+        })
+        .join("\n"),
+    ).toContain("example has no accessible name");
+    const splitter = specByName("Splitter");
+    expect(
+      audit
+        .auditSpec({
+          ...splitter,
+          example: {
+            ...splitter.example,
+            panels: exampleCollection(splitter.example, "panels").map(
+              (panel, i) => (i === 0 ? { ...panel, label: "  " } : panel),
+            ),
+          },
+        })
+        .join("\n"),
+    ).toContain("example has no accessible name");
+    // Look-alike props do not substitute for the meaningful source.
+    expect(
+      audit
+        .auditSpec({
+          ...timeline,
+          example: {
+            ...timeline.example,
+            title: "Decoy title attribute",
+            items: exampleCollection(timeline.example, "items").map((item) =>
+              withoutField(item, "heading"),
+            ),
+          },
+        })
+        .join("\n"),
+    ).toContain("example has no accessible name");
+    expect(
+      audit
+        .auditSpec({
+          ...accordion,
+          example: {
+            ...accordion.example,
+            title: "Decoy",
+            items: exampleCollection(accordion.example, "items").map((item) =>
+              withoutField(item, "title"),
+            ),
+          },
+        })
+        .join("\n"),
+    ).toContain("example has no accessible name");
+    const box = specByName("Box");
+    expect(
+      audit
+        .auditSpec({
+          ...box,
+          example: { ...box.example, title: "Decoy", children: "" },
+        })
+        .join("\n"),
+    ).toContain("example has no accessible name");
+  });
+
+  test("meaningful name source contracts must name their source", async () => {
+    await ensurePackedState();
+    const vague: Record<string, string> = {
+      Calendar: "A grid with roving tabindex and keyboard selection.",
+      Accordion: "Panels expand and collapse with keyboard support.",
+      Timeline: "Events in reading order with status text.",
+      Splitter: "Handles resize panes by keyboard and pointer.",
+      Box: "A layout wrapper.",
+      Container: "A centered wrapper.",
+      Flex: "A row layout wrapper.",
+    };
+    for (const [name, accessibility] of Object.entries(vague)) {
+      const spec = specByName(name);
+      expect(spec, name).toBeTruthy();
+      expect(
+        audit.auditSpec({ ...spec, accessibility }).join("\n"),
+        `${name} vague contract must fail`,
+      ).toContain(
+        "accessibility contract must name the accessible-name source",
+      );
+      expect(
+        audit.auditSpec(spec).join("\n"),
+        `${name} real contract names its source`,
+      ).not.toContain(
+        "accessibility contract must name the accessible-name source",
+      );
+    }
+  });
+
+  test("single-control graph excludes other machines and the editor engine", () => {
+    const clean: BundleChunk[] = [
+      {
+        fileName: "bundle.js",
+        isEntry: true,
+        imports: [],
+        dynamicImports: [],
+        modules: [
+          "/consumer/node_modules/@zag-js/react/dist/index.js",
+          "/consumer/src/button.js",
+        ],
+      },
+    ];
+    expect(audit.auditSingleControlGraph(clean)).toEqual([]);
+    const withMachine: BundleChunk[] = [
+      {
+        fileName: "bundle.js",
+        isEntry: true,
+        imports: ["chunk-a.js"],
+        dynamicImports: [],
+        modules: [],
+      },
+      {
+        fileName: "chunk-a.js",
+        isEntry: false,
+        imports: [],
+        dynamicImports: [],
+        modules: [
+          "/consumer/node_modules/.pnpm/@zag-js+accordion@1.0.0/node_modules/@zag-js/accordion/dist/index.js",
+        ],
+      },
+    ];
+    expect(audit.auditSingleControlGraph(withMachine).join("\n")).toContain(
+      "@zag-js/accordion",
+    );
+    const withEngine: BundleChunk[] = [
+      {
+        fileName: "bundle.js",
+        isEntry: true,
+        imports: [],
+        dynamicImports: ["chunk-engine.js"],
+        modules: [],
+      },
+      {
+        fileName: "chunk-engine.js",
+        isEntry: false,
+        isDynamicEntry: true,
+        imports: [],
+        dynamicImports: [],
+        modules: ["/consumer/node_modules/prosemirror-view/dist/index.js"],
+      },
+    ];
+    expect(audit.auditSingleControlGraph(withEngine).join("\n")).toContain(
+      "prosemirror-view",
+    );
+    expect(audit.auditSingleControlGraph([]).join("\n")).toContain(
+      "no entry chunk",
+    );
+  });
+
+  test("editor engine loads only from lazy chunks", () => {
+    const lazy: BundleChunk[] = [
+      {
+        fileName: "bundle.js",
+        isEntry: true,
+        imports: [],
+        dynamicImports: ["chunk-engine.js"],
+        modules: ["/consumer/src/editor.js"],
+      },
+      {
+        fileName: "chunk-engine.js",
+        isEntry: false,
+        isDynamicEntry: true,
+        imports: [],
+        dynamicImports: [],
+        modules: ["/consumer/node_modules/prosemirror-view/dist/index.js"],
+      },
+    ];
+    expect(audit.auditLazyEditorGraph(lazy)).toEqual([]);
+    expect(audit.lazyEngineChunks(lazy)).toEqual(["chunk-engine.js"]);
+    const eager: BundleChunk[] = [
+      {
+        ...lazy[0],
+        dynamicImports: [],
+        modules: [
+          "/consumer/src/editor.js",
+          "/consumer/node_modules/prosemirror-model/dist/index.js",
+        ],
+      },
+      lazy[1],
+    ];
+    expect(audit.auditLazyEditorGraph(eager).join("\n")).toContain(
+      "lazy chunks",
+    );
+    const missing: BundleChunk[] = [
+      {
+        fileName: "bundle.js",
+        isEntry: true,
+        imports: [],
+        dynamicImports: [],
+        modules: ["/consumer/src/editor.js"],
+      },
+    ];
+    expect(audit.auditLazyEditorGraph(missing).join("\n")).toContain(
+      "no lazy engine chunk",
     );
   });
 
@@ -436,6 +846,32 @@ test.describe("release audit unit fixtures", () => {
       { limits: { singleControl: { maxBytes: 1, maxGzipBytes: 1 } } },
     );
     expect(violations.length).toBeGreaterThan(0);
+    // A measured bundle with no limit, a limit missing a bound, and a
+    // zero-byte measurement all fail instead of passing silently.
+    expect(
+      audit
+        .checkBudgets(
+          { singleControl: { sizeBytes: 1, gzipBytes: 1 } },
+          { limits: {} },
+        )
+        .join("\n"),
+    ).toContain("no limit defined");
+    expect(
+      audit
+        .checkBudgets(
+          { singleControl: { sizeBytes: 1, gzipBytes: 1 } },
+          { limits: { singleControl: { maxBytes: 10 } } },
+        )
+        .join("\n"),
+    ).toContain("must define positive maxBytes and maxGzipBytes");
+    expect(
+      audit
+        .checkBudgets(
+          { singleControl: { sizeBytes: 0, gzipBytes: 0 } },
+          { limits: { singleControl: { maxBytes: 10, maxGzipBytes: 10 } } },
+        )
+        .join("\n"),
+    ).toContain("measurement must be positive");
     // Real bundle measurements are asserted against the same budgets in
     // "browser: measured bundles stay within budgets..." below (and by
     // scripts/release.mjs itself), so this fixture never triggers the
@@ -471,15 +907,17 @@ test.describe("release audit unit fixtures", () => {
 
   test("generates public-import snippets for every spec and target", async () => {
     await ensurePackedState();
-    expect(await release.auditSnippets(ctx.registry)).toEqual([]);
+    expect(await release.auditSnippets(requireRegistry())).toEqual([]);
   });
 
   test("catches a shipped spec missing any of the three targets", async () => {
     await ensurePackedState();
-    const button = ctx.registry.find((s) => s.name === "Button");
+    const button = specByName("Button");
     expect(button).toBeTruthy();
-    for (const missing of ["react", "vanilla", "html"]) {
-      const targets = ["react", "vanilla", "html"].filter((t) => t !== missing);
+    for (const missing of ["react", "vanilla", "html"] as const) {
+      const targets = (["react", "vanilla", "html"] as const).filter(
+        (t) => t !== missing,
+      );
       const violations = audit.auditSpec({ ...button, targets });
       expect(violations.join("\n")).toContain(
         `must include target "${missing}"`,
@@ -489,9 +927,9 @@ test.describe("release audit unit fixtures", () => {
 
   test("isolated consumers pin exact package names and packed-tarball pnpm overrides", async () => {
     await ensureScaffold();
-    expect(release.auditConsumerScaffold(ctx.workDir, ctx.registry)).toEqual(
-      [],
-    );
+    expect(
+      release.auditConsumerScaffold(requireWorkDir(), requireRegistry()),
+    ).toEqual([]);
   });
 });
 
@@ -503,24 +941,38 @@ test.describe("packed archives", () => {
     expect([...result.packages.keys()].sort()).toEqual(
       [...audit.EXPECTED_PACKAGES].sort(),
     );
-    const vanilla = result.packages.get("@zpyoung/quirk-vanilla");
-    expect(vanilla.files).toContain("package/dist/quirk.js");
-    expect(vanilla.files).toContain("package/dist/quirk.css");
-    expect(result.packages.get("@zpyoung/quirk-ui").files).toContain(
+    const packageFiles = (name: string): string[] => {
+      const info = result.packages.get(name);
+      if (!info) throw new Error(`packed archive for ${name} is missing`);
+      return info.files;
+    };
+    expect(packageFiles("@zpyoung/quirk-vanilla")).toContain(
+      "package/dist/quirk.js",
+    );
+    expect(packageFiles("@zpyoung/quirk-vanilla")).toContain(
+      "package/dist/quirk.css",
+    );
+    expect(packageFiles("@zpyoung/quirk-ui")).toContain(
       "package/dist/styles.css",
     );
-    expect(result.packages.get("@zpyoung/quirk-css").files).toContain(
+    expect(packageFiles("@zpyoung/quirk-css")).toContain(
       "package/dist/quirk.css",
     );
     for (const [name, files] of Object.entries(audit.REQUIRED_SHIPPED_FILES)) {
       for (const rel of files)
-        expect(result.packages.get(name).files).toContain(`package/${rel}`);
+        expect(packageFiles(name)).toContain(`package/${rel}`);
     }
   });
 });
 
-function trackPage(page) {
-  const tracked = { errors: [], failed: [], bad: [] };
+interface TrackedPage {
+  errors: string[];
+  failed: string[];
+  bad: string[];
+}
+
+function trackPage(page: Page): TrackedPage {
+  const tracked: TrackedPage = { errors: [], failed: [], bad: [] };
   page.on("pageerror", (e) => tracked.errors.push(`pageerror: ${e.message}`));
   page.on("console", (m) => {
     if (m.type() === "error") tracked.errors.push(`console: ${m.text()}`);
@@ -534,14 +986,17 @@ function trackPage(page) {
   return tracked;
 }
 
-function expectClean(tracked, where) {
+function expectClean(tracked: TrackedPage, where: string): void {
   expect(tracked.errors, `${where}: page/console errors`).toEqual([]);
   expect(tracked.failed, `${where}: failed requests`).toEqual([]);
   expect(tracked.bad, `${where}: failed responses`).toEqual([]);
 }
 
-async function expectEveryComponentAttached(page, where) {
-  for (const spec of ctx.registry) {
+async function expectEveryComponentAttached(
+  page: Page,
+  where: string,
+): Promise<void> {
+  for (const spec of requireRegistry()) {
     await expect(
       page.locator(`[data-q-component="${spec.name}"]`).first(),
       `${where}: ${spec.name} renders`,
@@ -559,10 +1014,27 @@ test.describe("browser consumers", () => {
     expect(res?.ok()).toBe(true);
     expectClean(tracked, "react consumer (early)");
     await expectEveryComponentAttached(page, "react");
-    const button = page.getByRole("button").first();
+    // The first button in document order may be an icon-only IconButton
+    // (an empty text glyph with an accessible name), so the real Button
+    // is located by its component marker and checked for visible text.
+    const button = page.locator('[data-q-component="Button"]').first();
     await expect(button).toBeVisible();
     await expect(button).toBeEnabled();
     expect(((await button.textContent()) ?? "").trim()).not.toBe("");
+    // IconButton is asserted separately through its accessible name: its
+    // visible glyph is not text, but the registry example label must be
+    // the button's accessible name.
+    const iconLabel = specByName("IconButton").example.label;
+    if (typeof iconLabel !== "string" || !iconLabel.trim())
+      throw new Error("IconButton example must declare a non-empty label");
+    const iconButton = page.locator('[data-q-component="IconButton"]').first();
+    await expect(iconButton).toBeVisible();
+    await expect(iconButton).toBeEnabled();
+    await expect(iconButton).toHaveAccessibleName(iconLabel);
+    await expect(page.getByRole("button", { name: iconLabel })).toHaveAttribute(
+      "data-q-component",
+      "IconButton",
+    );
     await expect(page.locator("body")).not.toContainText("missing #root");
     expectClean(tracked, "react consumer");
   });
@@ -585,7 +1057,7 @@ test.describe("browser consumers", () => {
   }) => {
     await ensureServer();
     const tracked = trackPage(page);
-    for (const spec of ctx.registry) {
+    for (const spec of requireRegistry()) {
       tracked.errors.length = 0;
       tracked.failed.length = 0;
       tracked.bad.length = 0;
@@ -611,7 +1083,7 @@ test.describe("browser consumers", () => {
 
   test("browser: vanilla consumer tree contains no React, JSX runtime or lucide-react", async () => {
     await ensureConsumersBuilt();
-    const dir = path.join(ctx.workDir, "vanilla-consumer");
+    const dir = path.join(requireWorkDir(), "vanilla-consumer");
     expect(release.assertNoFrameworkInConsumer(dir)).toEqual([]);
     expect(
       fs.existsSync(path.join(dir, "node_modules", "@zpyoung", "quirk-ui")),
@@ -621,14 +1093,19 @@ test.describe("browser consumers", () => {
 
   test("browser: measured bundles stay within budgets without component leakage", async () => {
     await ensureMeasurements();
-    release.assertNonEmptyMeasurements(ctx.measurements);
-    expect(ctx.measurements.singleControl.files).toContain("bundle.js");
-    expect(ctx.measurements.interactive.files).toContain("bundle.js");
-    expect(ctx.leakage.singleControl).toEqual([]);
-    expect(ctx.leakage.interactive).toEqual([]);
+    const measurements = requireMeasurements();
+    release.assertNonEmptyMeasurements(measurements);
+    expect(measurements.singleControl.files).toContain("bundle.js");
+    expect(measurements.interactive.files).toContain("bundle.js");
+    const leakage = requireLeakage();
+    expect(leakage.singleControl).toEqual([]);
+    expect(leakage.interactive).toEqual([]);
+    expect(leakage.singleControlGraph ?? []).toEqual([]);
+    expect(leakage.editorLazy ?? []).toEqual([]);
+    expect(leakage.editorLazyChunks ?? []).not.toEqual([]);
     expect(
       audit.checkBudgets(
-        ctx.measurements,
+        measurements,
         audit.loadBudgets(path.join(ROOT, "scripts", "budgets.json")),
       ),
     ).toEqual([]);

@@ -35,7 +35,10 @@ const MATRIX_EXTRA = [
 const ASSERTION_MARKERS = {
   pointer: /\bclick\b|pointer/i,
   mouse: /\bclick\b|mouse/i,
-  touch: /touch/i,
+  // Touch must be exercised through a real touch dispatch API, not
+  // merely mentioned (e.g. CDP Input.dispatchTouchEvent / TouchEvent).
+  touch:
+    /touchscreen|dispatchTouchEvent|TouchEvent|touchstart|touchmove|touchend/i,
   form: /FormData|\bform\b/i,
   reset: /\breset\b/i,
   submit: /\bsubmit\b/i,
@@ -100,6 +103,54 @@ if (!matrixText) {
     fail("tests/matrix.ts does not use pixelmatch visual comparison");
   if (!/destroy/.test(matrixText))
     fail("tests/matrix.ts does not assert cleanup on destroy()");
+  if (!/requiredPartsFor/.test(matrixText))
+    fail(
+      "tests/matrix.ts does not bind the generic render assertion (requiredPartsFor)",
+    );
+  // Every matrix-extra assertion must be implemented in the matrix, not
+  // merely named in SUPPORTED_ASSERTIONS.
+  const MATRIX_IMPL_MARKERS = {
+    semantic: /semanticSnapshot/,
+    focus: /focusSnapshot/,
+    keyboard: /keyboard\.press/,
+    viewport: /setViewportSize/,
+    rtl: /rtl:\s*true|setAttribute\("dir",\s*"rtl"\)/,
+    "reduced-motion": /reducedMotion/,
+    motion: /q-parity-motion-off|reducedMotion/,
+  };
+  for (const [name, marker] of Object.entries(MATRIX_IMPL_MARKERS)) {
+    if (!marker.test(matrixText))
+      fail(
+        'tests/matrix.ts does not implement the "' +
+          name +
+          '" assertion it claims in SUPPORTED_ASSERTIONS',
+      );
+  }
+  // True initial emissions must be captured before the focus probe:
+  // Tab-probing Tabs/TreeView emits real value/focus changes that are
+  // probe effects, not initial-render events.
+  const initialEventsIndex = matrixText.indexOf("initialEvents");
+  const focusProbeIndex = matrixText.indexOf(
+    "focusSnapshot(page, mounted.root)",
+  );
+  if (
+    initialEventsIndex === -1 ||
+    focusProbeIndex === -1 ||
+    initialEventsIndex > focusProbeIndex
+  ) {
+    fail(
+      "tests/matrix.ts must capture true initial events before probing focus (focusSnapshot); focus-probe emissions are not initial-render events",
+    );
+  }
+  // The generic matrix must run every target: no skipped tests/targets.
+  if (
+    /(?:^|\n)\s*(?:test|it|describe)(?:\.\w+)*\.skip\s*\(/.test(matrixText) ||
+    /\b(?:xtest|xit)\s*\(/.test(matrixText)
+  ) {
+    fail(
+      "tests/matrix.spec.ts must not skip any test or target (every spec runs react, vanilla, and html)",
+    );
+  }
   // No literal-target source heuristic here: tests/matrix.ts imports
   // allTargets from tests/parity.ts (TARGETS = allTargets) rather than
   // repeating "react"/"vanilla"/"html" literals. Target coverage is

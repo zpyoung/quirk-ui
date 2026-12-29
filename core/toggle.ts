@@ -29,6 +29,36 @@ export type ToggleEventType =
 export type TogglePressedChange = (pressed: boolean) => void;
 
 /**
+ * Canonical normalized name for Toggle's single change event. The spec
+ * declares both surfaces of that one event — the `onPressedChange`
+ * callback prop and the vanilla `q:change` DOM event (callback alias
+ * `onChange`) — so reporters must collapse every alias to this one name
+ * and count one user action once, not once per surface.
+ */
+export const TOGGLE_EVENT_NAME = "change" as const;
+
+/** Raw event names (bare, `on`-prefixed, or `q:`-prefixed) for the Toggle change event, mapped to {@link TOGGLE_EVENT_NAME}. */
+export const TOGGLE_EVENT_ALIASES: { [name: string]: string } = {
+  change: TOGGLE_EVENT_NAME,
+  pressedChange: TOGGLE_EVENT_NAME,
+  onPressedChange: TOGGLE_EVENT_NAME,
+};
+
+/**
+ * Collapse any Toggle change alias (`onPressedChange`, `pressedChange`,
+ * `change`, each optionally `q:`-prefixed) to the single canonical
+ * {@link TOGGLE_EVENT_NAME}; other names pass through stripped of any
+ * `q:` / `on` prefix, matching the fixture's generic normalization.
+ */
+export function normalizeToggleEventName(raw: string): string {
+  const bare = raw.replace(/^q:/, "");
+  const stripped = /^on[A-Z]/.test(bare)
+    ? bare.charAt(2).toLowerCase() + bare.slice(3)
+    : bare;
+  return TOGGLE_EVENT_ALIASES[stripped] ?? stripped;
+}
+
+/**
  * Framework-agnostic toggle options shared by the React and vanilla
  * adapters and by the declarative HTML forms. `pressed` controls the
  * toggle; omit it for uncontrolled state seeded by `defaultPressed`.
@@ -40,7 +70,11 @@ export interface ToggleOptions {
   defaultPressed?: boolean;
   disabled?: boolean;
   onPressedChange?: TogglePressedChange;
-  /** Alias invoked with the same payload as {@link ToggleOptions.onPressedChange}. */
+  /**
+   * Alias for {@link ToggleOptions.onPressedChange}: the same single
+   * change event (canonical normalized name `change`), invoked with the
+   * same payload.
+   */
   onChange?: TogglePressedChange;
 }
 
@@ -115,9 +149,9 @@ export const toggleSpecs = [
     states: ["on", "off"],
     events: {
       onPressedChange:
-        "pressed boolean; fired when a user toggle changes the pressed state",
+        "pressed boolean; alias of the single Toggle change event whose canonical normalized name is `change`; fired when a user toggle changes the pressed state",
       change:
-        "pressed boolean; vanilla q:change CustomEvent detail matching the callback payload",
+        "pressed boolean; canonical normalized name of the Toggle change event; vanilla q:change CustomEvent detail matching the onPressedChange callback payload; onPressedChange and change are the same event and report once per user action",
     },
     methods: ["toggle", "setPressed", "reset"],
     accessibility:

@@ -1,8 +1,10 @@
 // Builds the four publishable packages in dependency order:
 //   generate -> boundaries -> clean -> node scripts/css.mjs -> core -> vanilla -> ui
 // JS: esbuild, single-file ESM bundles with package imports external
-// (vanilla/auto.ts is the exception: a standalone browser bundle with
-// splitting, no npm). Declarations: TypeScript program API extending the
+// (core additionally enables splitting so its dynamic imports — the lazy
+// ProseMirror editor engine — stay out of the entry bundle and load only
+// on demand; vanilla/auto.ts is the exception: a standalone browser
+// bundle with splitting, no npm). Declarations: TypeScript program API extending the
 // shared tsconfig.library.json base with per-package rootDir/outDir.
 import { spawnSync } from "node:child_process";
 import {
@@ -156,7 +158,8 @@ function pureMetadataPlugin() {
 async function bundleLib(pkg, extra = {}) {
   await esbuild({
     entryPoints: [join(ROOT, pkg, "index.ts")],
-    outfile: join(ROOT, pkg, "dist", "index.js"),
+    // Splitting requires outdir instead of a single outfile (core).
+    ...(extra.outdir ? {} : { outfile: join(ROOT, pkg, "dist", "index.js") }),
     bundle: true,
     format: "esm",
     platform: "neutral",
@@ -199,6 +202,23 @@ function assertNoLeakage(pkg) {
   }
 }
 
+// Entry bundles must never statically import the lazy ProseMirror editor
+// engine: quirk-core reaches it only via dynamic import() (dynamic
+// specifiers stay lazy, internal ones split into dist/chunks), and the
+// adapters reach it only through core. `import(` is dynamic and allowed;
+// static `from "prosemirror-…"` / `import "prosemirror-…"` is not. Lazy
+// chunk files themselves are not entry points and are exempt.
+const STATIC_PM = /(?:\bfrom\s*|\bimport\s+)["']prosemirror-[^"']*["']/;
+
+function assertNoStaticProseMirror(pkg) {
+  const file = join(ROOT, pkg, "dist", "index.js");
+  const text = readFileSync(file, "utf8");
+  if (STATIC_PM.test(text))
+    throw new Error(
+      `${file} statically imports the ProseMirror engine; it must stay lazy (dynamic import in quirk-core only)`,
+    );
+}
+
 function assertOutputs(relativePaths) {
   const missing = relativePaths.filter((p) => !existsSync(join(ROOT, p)));
   if (missing.length)
@@ -226,7 +246,15 @@ export async function build() {
   runCss(); // writes css/dist/quirk.css, ui/dist/styles.css, vanilla/dist/quirk.css (+ assets)
   copyTheme(); // ui/dist/theme.json, css/dist/theme.json
 
-  await bundleLib("core");
+  // Splitting: the entry never inlines dynamic-import targets (the lazy
+  // ProseMirror engine), so importing quirk-core — or either adapter,
+  // which imports core with packages external — never eagerly loads it.
+  await bundleLib("core", {
+    splitting: true,
+    outdir: join(ROOT, "core", "dist"),
+    entryNames: "[name]",
+    chunkNames: "chunks/[name]-[hash]",
+  });
   annotateDistPureMetadata("core");
   declarations("core");
 
@@ -254,6 +282,9 @@ export async function build() {
 
   assertNoLeakage("core");
   assertNoLeakage("vanilla");
+  assertNoStaticProseMirror("core");
+  assertNoStaticProseMirror("vanilla");
+  assertNoStaticProseMirror("ui");
   const uiJs = readFileSync(join(ROOT, "ui", "dist", "index.js"), "utf8");
   if (!uiJs.startsWith('"use client";'))
     throw new Error(

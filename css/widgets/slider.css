@@ -1,0 +1,159 @@
+/* Slider / RangeSlider: Zag machine parts (root, label, valueText, control,
+   track, range, thumb, hidden input) laid out and themed via custom
+   properties. Scoped to .q-ui. Horizontal sliders fill their column;
+   vertical sliders size to a fixed-height control. */
+
+.q-ui .q-slider {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--gap);
+  row-gap: 6px;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.q-ui .q-slider__label {
+  grid-column: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--accent) 78%, var(--ink));
+  cursor: pointer;
+}
+
+.q-ui .q-slider[data-invalid="true"] .q-slider__label,
+.q-ui .q-slider[data-invalid] .q-slider__label {
+  color: var(--danger);
+}
+
+.q-ui .q-slider__value-text {
+  grid-column: 2;
+  color: var(--muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.q-ui .q-slider__control {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  min-height: 24px;
+  min-width: 0;
+}
+
+.q-ui .q-slider__track {
+  flex: 1;
+  min-width: 0;
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 16%, var(--surface));
+}
+
+.q-ui .q-slider[data-invalid="true"] .q-slider__track,
+.q-ui .q-slider[data-invalid] .q-slider__track {
+  background: color-mix(in srgb, var(--danger) 35%, var(--surface));
+}
+
+.q-ui .q-slider__range {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.q-ui .q-slider[data-invalid="true"] .q-slider__range,
+.q-ui .q-slider[data-invalid] .q-slider__range {
+  background: var(--danger);
+}
+
+.q-ui .q-slider__thumb {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  cursor: grab;
+  touch-action: none;
+}
+
+.q-ui .q-slider__thumb[data-focus] {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.q-ui .q-slider__thumb[data-dragging] {
+  cursor: grabbing;
+  border-color: color-mix(in srgb, var(--accent) 70%, var(--ink));
+}
+
+.q-ui .q-slider[data-invalid="true"] .q-slider__thumb,
+.q-ui .q-slider[data-invalid] .q-slider__thumb {
+  border-color: var(--danger);
+}
+
+.q-ui .q-slider[data-disabled] .q-slider__control {
+  cursor: not-allowed;
+}
+
+.q-ui .q-slider[data-disabled] .q-slider__thumb {
+  opacity: 0.5;
+  cursor: not-allowed;
+  border-color: var(--muted);
+  box-shadow: none;
+}
+
+.q-ui .q-slider[data-readonly] .q-slider__thumb {
+  cursor: default;
+}
+
+.q-ui .q-slider__hidden-input {
+  display: none;
+}
+
+/* Vertical orientation: the control becomes a tall column, the track a
+   vertical bar, and the Zag range/thumb inline styles place both ends. */
+
+.q-ui .q-slider[data-orientation="vertical"] {
+  display: inline-grid;
+  grid-template-columns: auto;
+  justify-items: center;
+  width: auto;
+}
+
+.q-ui .q-slider[data-orientation="vertical"] .q-slider__label,
+.q-ui .q-slider[data-orientation="vertical"] .q-slider__value-text {
+  grid-column: 1;
+  text-align: center;
+}
+
+.q-ui .q-slider[data-orientation="vertical"] .q-slider__control {
+  grid-column: 1;
+  flex-direction: column;
+  height: 180px;
+  min-height: 180px;
+  min-width: 24px;
+}
+
+.q-ui .q-slider[data-orientation="vertical"] .q-slider__track {
+  flex: 1;
+  width: 6px;
+  height: auto;
+  min-height: 0;
+}
+
+.q-ui .q-slider[data-orientation="vertical"] .q-slider__range {
+  width: 100%;
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .q-ui .q-slider__thumb {
+    transition: none;
+  }
+}

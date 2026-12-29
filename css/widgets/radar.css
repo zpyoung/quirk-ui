@@ -1,0 +1,236 @@
+/* RadarChart: normalized radar polygons, guide rings, series legend and
+   the original-values table. Scoped to .q-ui; themed via custom
+   properties. Series colors cycle six encodings; dash patterns (set as
+   attributes by the renderers) keep series apart without color alone. */
+
+.q-ui .q-radar-chart {
+  --radar-series-5: #7c3aed;
+  --radar-series-6: #b45309;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  color: var(--ink);
+}
+
+.q-ui .q-radar-chart__plot {
+  width: 100%;
+  max-width: 400px;
+  margin-inline: auto;
+}
+
+.q-ui .q-radar-chart__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.q-ui .q-radar-chart__ring {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 16%, transparent);
+  stroke-width: 1;
+}
+
+.q-ui .q-radar-chart__axis {
+  stroke: var(--line);
+  stroke-width: 1;
+  opacity: 0.7;
+}
+
+.q-ui .q-radar-chart__axis-label {
+  fill: var(--muted);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.q-ui .q-radar-chart__series {
+  fill-opacity: 0.12;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.q-ui .q-radar-chart__series--0 {
+  stroke: var(--accent);
+  fill: var(--accent);
+}
+.q-ui .q-radar-chart__series--1 {
+  stroke: var(--positive);
+  fill: var(--positive);
+}
+.q-ui .q-radar-chart__series--2 {
+  stroke: var(--danger);
+  fill: var(--danger);
+}
+.q-ui .q-radar-chart__series--3 {
+  stroke: var(--muted);
+  fill: var(--muted);
+}
+.q-ui .q-radar-chart__series--4 {
+  stroke: var(--radar-series-5);
+  fill: var(--radar-series-5);
+}
+.q-ui .q-radar-chart__series--5 {
+  stroke: var(--radar-series-6);
+  fill: var(--radar-series-6);
+}
+
+.q-ui .q-radar-chart__dot {
+  fill: var(--surface);
+  stroke-width: 2.4;
+}
+
+.q-ui .q-radar-chart__dot--0 {
+  stroke: var(--accent);
+}
+.q-ui .q-radar-chart__dot--1 {
+  stroke: var(--positive);
+}
+.q-ui .q-radar-chart__dot--2 {
+  stroke: var(--danger);
+}
+.q-ui .q-radar-chart__dot--3 {
+  stroke: var(--muted);
+}
+.q-ui .q-radar-chart__dot--4 {
+  stroke: var(--radar-series-5);
+}
+.q-ui .q-radar-chart__dot--5 {
+  stroke: var(--radar-series-6);
+}
+
+.q-ui .q-radar-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--gap) * 0.6);
+  justify-content: center;
+}
+
+.q-ui .q-radar-chart__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.q-ui .q-radar-chart__legend-item--hidden {
+  opacity: 0.55;
+}
+
+.q-ui .q-radar-chart__legend-item:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.q-ui .q-radar-chart__legend-swatch {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border-radius: 3px;
+}
+
+.q-ui .q-radar-chart__legend-swatch--0 {
+  background: var(--accent);
+}
+.q-ui .q-radar-chart__legend-swatch--1 {
+  background: var(--positive);
+}
+.q-ui .q-radar-chart__legend-swatch--2 {
+  background: var(--danger);
+}
+.q-ui .q-radar-chart__legend-swatch--3 {
+  background: var(--muted);
+}
+.q-ui .q-radar-chart__legend-swatch--4 {
+  background: var(--radar-series-5);
+}
+.q-ui .q-radar-chart__legend-swatch--5 {
+  background: var(--radar-series-6);
+}
+
+.q-ui .q-radar-chart__table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.q-ui .q-radar-chart__table-wrap:focus-visible {
+  outline: var(--focus-ring, 2px solid var(--accent));
+  outline-offset: 3px;
+}
+
+.q-ui .q-radar-chart__table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 480px;
+  font-size: 0.875rem;
+}
+
+.q-ui .q-radar-chart__table caption {
+  padding: 10px 12px 4px;
+  text-align: start;
+  font-weight: 700;
+  letter-spacing: var(--tracking);
+}
+
+.q-ui .q-radar-chart__table th,
+.q-ui .q-radar-chart__table td {
+  padding: 8px 12px;
+  white-space: nowrap;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+}
+
+.q-ui .q-radar-chart__table thead th {
+  border-bottom: 2px solid var(--line);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: start;
+}
+
+.q-ui .q-radar-chart__table tbody th {
+  text-align: start;
+  font-weight: 600;
+}
+
+.q-ui .q-radar-chart__table [data-numeric] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.q-ui .q-radar-chart__table tbody tr:last-child th,
+.q-ui .q-radar-chart__table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.q-ui .q-radar-chart__row--hidden {
+  opacity: 0.55;
+}
+
+.q-ui .q-radar-chart__empty {
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.q-ui .q-radar-chart__empty p {
+  margin: 0;
+}

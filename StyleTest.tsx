@@ -26,6 +26,7 @@ import {
   type PickSide,
 } from "./trials";
 import { Button, TextField } from "@zpyoung/quirk-ui";
+import { Progress } from "./ui";
 import { createButton, createTextField } from "@zpyoung/quirk-vanilla";
 import {
   buttonVariantFor,
@@ -319,11 +320,13 @@ export default function StyleTest({
             {finished} / {tracks.size}
           </span>
         </div>
-        <progress
-          aria-label="Completed topics"
-          value={finished}
-          max={tracks.size}
-        />
+        <div className="q-ui">
+          <Progress
+            label="Completed topics"
+            value={finished}
+            max={tracks.size}
+          />
+        </div>
         <div className="topic-groups">
           {sections.map(({ name, items, done }) => {
             const Icon = groupIcons[name];

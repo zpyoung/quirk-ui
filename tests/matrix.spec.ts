@@ -10,6 +10,10 @@ import {
   assertStyleParity,
   assertVisualParity,
   collectPass,
+  controlledKeysOf,
+  openExample,
+  OPEN_CONTRACTS,
+  OPTIONAL_PARTS,
   requiredPartsFor,
   type SpecLike,
   type TargetPass,
@@ -25,9 +29,10 @@ function assertPassClean(
   spec: SpecLike,
   pass: TargetPass,
   assertions: string[],
+  opts: { open?: boolean; example?: { [key: string]: unknown } } = {},
 ): void {
   if (assertions.includes("render")) {
-    const missingParts = requiredPartsFor(spec).filter(
+    const missingParts = requiredPartsFor(spec, opts).filter(
       (p) => !pass.partsPresent.includes(p),
     );
     expect(
@@ -110,6 +115,61 @@ test("registry matrix is non-empty, unique, and fully targeted", () => {
       spec.example,
       `${spec.name} must ship a JSON-safe registry example`,
     ).toBeTruthy();
+    for (const part of OPTIONAL_PARTS[spec.name] ?? []) {
+      expect(
+        spec.parts,
+        `${spec.name} optional part "${part}" must be declared in parts`,
+      ).toContain(part);
+    }
+    const contract = OPEN_CONTRACTS[spec.name];
+    if (contract) {
+      for (const part of contract.parts) {
+        expect(
+          spec.parts,
+          `${spec.name} open part "${part}" must be declared in parts`,
+        ).toContain(part);
+      }
+      for (const key of contract.openKeys) {
+        expect(
+          spec.props?.[key],
+          `${spec.name} open key "${key}" must be a declared prop`,
+        ).toBeTruthy();
+      }
+      const effective = openExample(spec, contract);
+      expect(
+        contract.openKeys.some((key) => effective[key] === true),
+        `${spec.name} open override must explicitly open the component`,
+      ).toBe(true);
+      for (const key of controlledKeysOf(contract)) {
+        expect(
+          effective[key],
+          `${spec.name} open pass must mount uncontrolled: controlled "${key}" must not be true (Escape dismissal is user-driven, not a parent-owned close request)`,
+        ).not.toBe(true);
+      }
+      expect(
+        contract.openKeys.some(
+          (key) => /^default/i.test(key) && effective[key] === true,
+        ),
+        `${spec.name} open override must seed the open state via an uncontrolled default key`,
+      ).toBe(true);
+      const requiredOpen = requiredPartsFor(spec, {
+        open: true,
+        example: effective,
+      });
+      for (const part of contract.parts) {
+        // Optional open parts (e.g. Drawer footer) are only required
+        // when the effective example supplies their trigger.
+        if (
+          (OPTIONAL_PARTS[spec.name] ?? []).includes(part) &&
+          !requiredOpen.includes(part)
+        )
+          continue;
+        expect(
+          requiredOpen,
+          `${spec.name} open part "${part}" must be required in the open pass`,
+        ).toContain(part);
+      }
+    }
   }
 });
 
@@ -181,6 +241,79 @@ for (const spec of specs) {
       );
     }
   });
+
+  const contract = OPEN_CONTRACTS[spec.name];
+  if (contract) {
+    test(`${spec.name}: explicitly open state parity for ${targets.join(", ")} (focus, keyboard, labeling, portal parts)`, async ({
+      page,
+    }, testInfo) => {
+      test.setTimeout(180_000);
+      const passes: TargetPass[] = [];
+      for (const target of targets) {
+        passes.push(
+          await collectPass(page, spec, target, {
+            open: true,
+            includeAxe: assertions.includes("a11y"),
+          }),
+        );
+      }
+      const [baseline, ...others] = passes;
+      const effective = openExample(spec, contract);
+      for (const pass of passes) {
+        assertPassClean(spec, pass, assertions, {
+          open: true,
+          example: effective,
+        });
+        expect(
+          pass.labelingProblems,
+          `${spec.name} (${pass.target}) open labeling references must resolve to non-empty targets`,
+        ).toEqual([]);
+        expect(
+          pass.openFocus,
+          `${spec.name} (${pass.target}) open content must expose a focus/keyboard surface in scope`,
+        ).toBe(true);
+        if (contract.dismiss !== "none") {
+          // Exactly one *openChange* close: Dialog/Drawer also emit a
+          // cancelable closeRequest ({open:false}) before closing,
+          // which matrix.ts must not count as the final close.
+          expect(
+            pass.dismissClosedEvents,
+            `${spec.name} (${pass.target}) dismissal must emit exactly one closed open-change event`,
+          ).toBe(1);
+          if (pass.controlledOpen) {
+            // Controlled open (parent owns state, e.g. an example that
+            // carries `open: true` through the fixture merge): the
+            // gesture is a close request — it must emit the closed
+            // state and the component must stay open until the parent
+            // updates the prop. Asserting DOM closure here would test
+            // the controlled contract incorrectly.
+            expect(
+              pass.dismissEmitted,
+              `${spec.name} (${pass.target}) controlled-open dismissal via ${contract.dismiss === "trigger" ? "Enter on its trigger" : "Escape"} must emit the closed state`,
+            ).toBe(true);
+            expect(
+              pass.stillOpenAfterDismiss,
+              `${spec.name} (${pass.target}) controlled-open must stay open after the dismissal gesture until the parent updates the prop`,
+            ).toBe(true);
+          } else {
+            expect(
+              pass.dismissed,
+              `${spec.name} (${pass.target}) must close from the open state via ${contract.dismiss === "trigger" ? "Enter on its trigger" : "Escape"} and emit the closed state`,
+            ).toBe(true);
+          }
+        }
+      }
+      for (const other of others) {
+        await assertCrossTargetParity(
+          baseline,
+          other,
+          assertions,
+          `${spec.name} open ${baseline.target} vs ${other.target}`,
+          testInfo,
+        );
+      }
+    });
+  }
 }
 
 /** Toggle interaction is bound by its dedicated fixtures

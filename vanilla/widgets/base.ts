@@ -64,6 +64,7 @@ const HANDLED_KEYS = new Set([
   "style",
   "type",
   "disabled",
+  "pending",
   "key",
   "ref",
 ]);
@@ -320,6 +321,7 @@ export interface ButtonOptions extends CommonOptions {
   variant?: ButtonVariant;
   type?: ButtonType;
   disabled?: boolean;
+  pending?: boolean;
   onClick?: (event: MouseEvent) => void;
 }
 export interface BadgeOptions extends CommonOptions {
@@ -584,6 +586,33 @@ export function createButton(
     "q-button-danger",
   ]);
   const iconState = adoptIconSlot(host.snapshot, { button: true });
+  // Adopt a server-rendered pending spinner / "Loading: " prefix, if any,
+  // so enhancing pending HTML reuses the same single nodes React renders.
+  let spinnerEl: HTMLElement | null = null;
+  let loadingEl: HTMLElement | null = null;
+  let pendingApplied = false;
+  let prevPending = false;
+  for (const node of host.snapshot) {
+    if (!(node instanceof HTMLElement)) continue;
+    if (
+      !spinnerEl &&
+      (node.getAttribute("data-q-part") === "spinner" ||
+        node.classList.contains("q-spinner"))
+    )
+      spinnerEl = node;
+    else if (
+      !loadingEl &&
+      node.classList.contains("q-visually-hidden") &&
+      node.textContent?.trim() === "Loading:"
+    )
+      loadingEl = node;
+  }
+  if (spinnerEl || loadingEl) {
+    if (iconState.slot === spinnerEl) iconState.slot = null;
+    iconState.snapshotContent = iconState.snapshotContent.filter(
+      (n) => n !== spinnerEl && n !== loadingEl,
+    );
+  }
   const contentState: ContentState = {
     children: undefined,
     label: undefined,
@@ -592,9 +621,16 @@ export function createButton(
   const handle = mount(el, options, !element, (ctx) => {
     host.ensureTag("button");
     ctx.onDestroy(() => host.cleanup());
-    ctx.listen(host.current, "click", (event: MouseEvent) =>
-      emitClick(ctx, host, event),
-    );
+    ctx.listen(host.current, "click", (event: MouseEvent) => {
+      // Pending: suppress activation entirely (no onClick, no q:click, no
+      // form submission), matching React — this prevents a duplicate async
+      // submission while native disabled (and thus focus) stays untouched.
+      if (ctx.options.pending) {
+        event.preventDefault();
+        return;
+      }
+      emitClick(ctx, host, event);
+    });
     const attached = new Set<string>();
     const render = () => {
       const opts = ctx.options;
@@ -610,9 +646,65 @@ export function createButton(
       applyAttrsFor(cur, opts, new Set());
       btn.type = resolveButtonType(opts.type);
       if (opts.disabled !== undefined) btn.disabled = Boolean(opts.disabled);
+      const pending = Boolean(opts.pending);
+      if (pending) {
+        cur.setAttribute("aria-disabled", "true");
+        cur.setAttribute("aria-busy", "true");
+        cur.setAttribute("data-state", "pending");
+        pendingApplied = true;
+      } else if (pendingApplied) {
+        pendingApplied = false;
+        cur.removeAttribute("data-state");
+        for (const key of ["aria-disabled", "aria-busy"] as const) {
+          const value = opts[key];
+          if (value == null || value === false) cur.removeAttribute(key);
+          else if (value === true) cur.setAttribute(key, "true");
+          else if (typeof value === "string" || typeof value === "number")
+            cur.setAttribute(key, String(value));
+          else cur.removeAttribute(key);
+        }
+      }
       setRoot(cur, "Button");
       const resolved = resolveContent(opts, contentState);
-      renderIconContent(cur, opts, iconState, "Button", resolved);
+      if (pending) {
+        if (!spinnerEl) spinnerEl = document.createElement("span");
+        if (spinnerEl.className !== "q-button-icon q-spinner")
+          spinnerEl.className = "q-button-icon q-spinner";
+        spinnerEl.setAttribute("data-q-part", "spinner");
+        spinnerEl.setAttribute("aria-hidden", "true");
+        if (spinnerEl.childNodes.length) spinnerEl.replaceChildren();
+        if (!loadingEl) {
+          loadingEl = document.createElement("span");
+          loadingEl.className = "q-visually-hidden";
+          loadingEl.textContent = "Loading: ";
+        } else if (loadingEl.textContent !== "Loading: ") {
+          loadingEl.className = "q-visually-hidden";
+          loadingEl.textContent = "Loading: ";
+        }
+        const body =
+          resolved !== undefined
+            ? toNodes(resolved as Content)
+            : iconState.snapshotContent;
+        ensureChildren(cur, [spinnerEl, loadingEl, ...body]);
+      } else if (
+        prevPending &&
+        opts.icon === undefined &&
+        resolved === undefined
+      ) {
+        // Pending just cleared with no icon/content props: rebuild from the
+        // snapshot body so the spinner/loading prefix does not linger.
+        const iconSlot =
+          iconState.slot && iconState.slot !== spinnerEl
+            ? iconState.slot
+            : null;
+        ensureChildren(cur, [
+          ...(iconSlot ? [iconSlot] : []),
+          ...iconState.snapshotContent,
+        ]);
+      } else {
+        renderIconContent(cur, opts, iconState, "Button", resolved);
+      }
+      prevPending = pending;
       attachHandlers(ctx, host, attached, true);
     };
     ctx.onUpdate(render);

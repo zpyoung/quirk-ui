@@ -190,11 +190,65 @@ function declaresPlainContainer(spec) {
   if (specIsInteractive(spec)) return false;
   const text = String(spec?.accessibility ?? "").toLowerCase();
   return (
-    /\bplain\s+(?:div|span|section|article|header|footer|main|nav|figure|figcaption|ul|ol|li)\b/.test(
+    /\bplain\s+(?:[a-z-]+\s+)?(?:div|span|section|article|header|footer|main|nav|figure|figcaption|ul|ol|li|element|block|container)\b/.test(
       text,
     ) &&
-    /\bno semantics\b|\badds no semantics\b|\bchildren keep their own\b|\bdescendants keep their own\b/.test(
+    /\bno (?:added )?semantics\b|\badds no semantics\b|\bchildren keep their own\b|\bdescendants keep their own\b/.test(
       text,
+    )
+  );
+}
+
+/**
+ * Components whose accessible name comes from one specific, meaningful
+ * source. Only that source counts for them: a look-alike prop (a form
+ * `name`, a root `title` attribute, panel body text) is not the name.
+ * Collections require the field on every entry (each Accordion trigger,
+ * Timeline event and Splitter pane is named); plain containers require
+ * named descendant content via `children`.
+ */
+const MEANINGFUL_NAME_SOURCES = {
+  Calendar: {
+    field: "label",
+    contract: /\blabel(?:led|labeled|ling|s)?\b/i,
+  },
+  Accordion: {
+    collection: "items",
+    field: "title",
+    contract: /\b(?:items?\s*\.\s*title|title|trigger)\b/i,
+  },
+  Timeline: {
+    collection: "items",
+    field: "heading",
+    contract: /\bheading\b/i,
+  },
+  Splitter: {
+    collection: "panels",
+    field: "label",
+    contract: /\blabels?\b/i,
+  },
+  Box: { field: "children", plainContainer: true },
+  Container: { field: "children", plainContainer: true },
+  Flex: { field: "children", plainContainer: true },
+};
+
+/** Contract check for a mapped name source; null when the spec is unmapped. */
+function contractNamesMeaningfulSource(spec) {
+  const source = MEANINGFUL_NAME_SOURCES[spec?.name];
+  if (!source) return null;
+  if (source.plainContainer) return declaresPlainContainer(spec);
+  return source.contract.test(String(spec?.accessibility ?? ""));
+}
+
+function accessibilityContractNamesSource(spec) {
+  const meaningful = contractNamesMeaningfulSource(spec);
+  if (meaningful !== null) return meaningful;
+  return (
+    NAME_SOURCE_WORD.test(spec.accessibility) ||
+    declaresDecorativeNoName(spec) ||
+    declaresPlainContainer(spec) ||
+    Object.keys(spec?.props ?? {}).some((key) =>
+      new RegExp(`\\b${escapeRegExp(key)}\\b`).test(spec.accessibility),
     )
   );
 }
@@ -211,6 +265,26 @@ export function exampleHasAccessibleName(spec) {
   const example = spec?.example;
   if (!example || typeof example !== "object" || !Object.keys(example).length)
     return false;
+  const source = MEANINGFUL_NAME_SOURCES[spec?.name];
+  if (source) {
+    if (source.collection) {
+      const items = example[source.collection];
+      return (
+        Array.isArray(items) &&
+        items.length > 0 &&
+        items.every(
+          (item) =>
+            typeof item?.[source.field] === "string" &&
+            item[source.field].trim() !== "",
+        )
+      );
+    }
+    if (source.field === "children") return hasTextValue(example.children);
+    return (
+      typeof example[source.field] === "string" &&
+      example[source.field].trim() !== ""
+    );
+  }
   if (declaresDecorativeNoName(spec)) return true;
   for (const [key, value] of Object.entries(example))
     if (NAME_KEY.test(key) && hasTextValue(value)) return true;
@@ -243,14 +317,7 @@ export function auditSpec(spec, coverage = null) {
     violations.push(`${at}: parts must include "root"`);
   if (!spec?.accessibility?.trim())
     violations.push(`${at}: missing accessibility contract`);
-  else if (
-    !NAME_SOURCE_WORD.test(spec.accessibility) &&
-    !declaresDecorativeNoName(spec) &&
-    !declaresPlainContainer(spec) &&
-    !Object.keys(spec?.props ?? {}).some((key) =>
-      new RegExp(`\\b${escapeRegExp(key)}\\b`).test(spec.accessibility),
-    )
-  )
+  else if (!accessibilityContractNamesSource(spec))
     violations.push(
       `${at}: accessibility contract must name the accessible-name source (or explicitly declare a decorative/no-name or plain-container contract)`,
     );
@@ -408,17 +475,31 @@ export function loadBudgets(file = path.join(ROOT, "scripts", "budgets.json")) {
 export function checkBudgets(measurements, budgets) {
   const violations = [];
   const limits = budgets?.limits ?? budgets ?? {};
+  for (const key of Object.keys(measurements ?? {}))
+    if (!(key in limits))
+      violations.push(`budget ${key}: no limit defined for measured bundle`);
   for (const [key, limit] of Object.entries(limits)) {
+    const boundOk = (value) => Number.isFinite(value) && value > 0;
+    if (!boundOk(limit?.maxBytes) || !boundOk(limit?.maxGzipBytes)) {
+      violations.push(
+        `budget ${key}: limit must define positive maxBytes and maxGzipBytes`,
+      );
+      continue;
+    }
     const measured = measurements?.[key];
     if (!measured) {
       violations.push(`budget ${key}: no measurement recorded`);
       continue;
     }
-    if (limit.maxBytes != null && measured.sizeBytes > limit.maxBytes)
+    if (!boundOk(measured.sizeBytes) || !boundOk(measured.gzipBytes)) {
+      violations.push(`budget ${key}: measurement must be positive bytes`);
+      continue;
+    }
+    if (measured.sizeBytes > limit.maxBytes)
       violations.push(
         `budget ${key}: ${measured.sizeBytes} bytes exceeds limit ${limit.maxBytes}`,
       );
-    if (limit.maxGzipBytes != null && measured.gzipBytes > limit.maxGzipBytes)
+    if (measured.gzipBytes > limit.maxGzipBytes)
       violations.push(
         `budget ${key}: ${measured.gzipBytes} gzip bytes exceeds limit ${limit.maxGzipBytes}`,
       );
@@ -440,6 +521,114 @@ export function scanComponentLeakage(bundleText, allowedNames, allNames) {
       leaked.push(name);
   }
   return leaked;
+}
+
+/** Machine and editor-engine package ids found in bundle module ids. */
+export function modulePackages(moduleIds) {
+  const machines = new Set();
+  const engine = new Set();
+  for (const raw of moduleIds ?? []) {
+    const id = String(raw).replace(/\\/g, "/");
+    for (const m of id.matchAll(/@zag-js\+([a-z0-9-]+)@/g))
+      machines.add(`@zag-js/${m[1]}`);
+    for (const m of id.matchAll(/\/@zag-js\/([a-z0-9-]+)\//g))
+      machines.add(`@zag-js/${m[1]}`);
+    for (const m of id.matchAll(/prosemirror\+([a-z-]+)@/g))
+      engine.add(`prosemirror-${m[1]}`);
+    for (const m of id.matchAll(/\/prosemirror-([a-z-]+)\//g))
+      engine.add(`prosemirror-${m[1]}`);
+  }
+  return { machines: [...machines].sort(), engine: [...engine].sort() };
+}
+
+function graphReachability(graph) {
+  const chunks = Array.isArray(graph) ? graph : (graph?.chunks ?? []);
+  const byName = new Map(chunks.map((c) => [c.fileName, c]));
+  const entries = chunks.filter((c) => c.isEntry);
+  const closure = (seeds, followDynamic) => {
+    const seen = new Set();
+    const queue = [...seeds];
+    while (queue.length) {
+      const name = queue.shift();
+      if (!name || seen.has(name)) continue;
+      const chunk = byName.get(name);
+      if (!chunk) continue;
+      seen.add(name);
+      queue.push(...(chunk.imports ?? []));
+      if (followDynamic) queue.push(...(chunk.dynamicImports ?? []));
+    }
+    return seen;
+  };
+  const staticSeen = closure(
+    entries.map((c) => c.fileName),
+    false,
+  );
+  const lazySeeds = [];
+  for (const name of staticSeen)
+    lazySeeds.push(...(byName.get(name)?.dynamicImports ?? []));
+  const lazySeen = closure(lazySeeds, false);
+  return { byName, entries, staticSeen, lazySeen };
+}
+
+function packagesInChunks(byName, names) {
+  const modules = [];
+  for (const name of names) modules.push(...(byName.get(name)?.modules ?? []));
+  return modulePackages(modules);
+}
+
+/**
+ * A single-control entry must be self-contained: its static or lazy graph
+ * may not pull in any other @zag-js machine (the adapter package is not a
+ * machine) or the optional editor engine.
+ */
+export function auditSingleControlGraph(graph) {
+  const { byName, entries, staticSeen, lazySeen } = graphReachability(graph);
+  if (!entries.length) return ["single-control graph: no entry chunk found"];
+  const pkgs = packagesInChunks(byName, new Set([...staticSeen, ...lazySeen]));
+  const violations = [];
+  const machines = pkgs.machines.filter((m) => !ADAPTER_PACKAGES.has(m));
+  if (machines.length)
+    violations.push(
+      `single-control graph must not include other machines: ${machines.join(", ")}`,
+    );
+  if (pkgs.engine.length)
+    violations.push(
+      `single-control graph must not include the editor engine: ${pkgs.engine.join(", ")}`,
+    );
+  return violations;
+}
+
+/**
+ * The editor entry must keep the optional ProseMirror engine out of its
+ * static graph and load it only from lazy (dynamic) chunks, which must
+ * actually be present.
+ */
+export function auditLazyEditorGraph(graph) {
+  const { byName, entries, staticSeen, lazySeen } = graphReachability(graph);
+  if (!entries.length) return ["editor graph: no entry chunk found"];
+  const violations = [];
+  const inEntry = packagesInChunks(byName, staticSeen);
+  if (inEntry.engine.length)
+    violations.push(
+      `editor engine must load from lazy chunks, not the entry graph: ${inEntry.engine.join(", ")}`,
+    );
+  const lazy = packagesInChunks(byName, lazySeen);
+  if (!lazy.engine.length)
+    violations.push(
+      "editor entry has no lazy engine chunk (prosemirror-* must be dynamically imported)",
+    );
+  return violations;
+}
+
+/** File names of dynamic chunks carrying editor-engine modules. */
+export function lazyEngineChunks(graph) {
+  const chunks = Array.isArray(graph) ? graph : (graph?.chunks ?? []);
+  return chunks
+    .filter(
+      (c) => c.isDynamicEntry && modulePackages(c.modules ?? []).engine.length,
+    )
+    .map((c) => c.fileName)
+    .sort();
 }
 
 export function findTarballs(dir) {

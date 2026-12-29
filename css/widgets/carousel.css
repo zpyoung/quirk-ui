@@ -1,0 +1,194 @@
+/* Carousel: scroll-snap viewport, slide cards, and paging controls.
+   Scoped to .q-ui; themed via custom properties. The Zag connect layer
+   supplies the viewport layout inline (display, snap type, slide size
+   from --slides-per-page/--slide-spacing); these rules own the look. */
+
+.q-ui .q-carousel {
+  --q-carousel-viewport-height: 13.5rem;
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  color: var(--ink);
+  font-family: var(--font);
+}
+
+.q-ui .q-carousel__viewport {
+  height: var(--q-carousel-viewport-height);
+  overflow-y: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  scrollbar-width: none;
+}
+
+.q-ui .q-carousel__viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.q-ui .q-carousel[data-orientation="vertical"] .q-carousel__viewport {
+  --q-carousel-viewport-height: 20rem;
+}
+
+.q-ui .q-carousel__item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 20px 24px;
+  background:
+    radial-gradient(circle at 85% 15%, var(--tint), transparent 55%),
+    var(--surface);
+  text-align: start;
+}
+
+.q-ui .q-carousel__slide-title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.q-ui .q-carousel__slide-text {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--muted);
+}
+
+.q-ui .q-carousel__slide-content {
+  min-width: 0;
+}
+
+.q-ui .q-carousel__slide-action {
+  margin-top: 6px;
+  padding: 6px 14px;
+  border: 1px solid var(--accent);
+  border-radius: calc(var(--radius) * 0.6);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.q-ui .q-carousel__slide-action:hover {
+  background: color-mix(in srgb, var(--accent) 82%, var(--ink));
+  border-color: color-mix(in srgb, var(--accent) 82%, var(--ink));
+}
+
+.q-ui .q-carousel__slide-action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.q-ui .q-carousel__empty {
+  margin: 0;
+  padding: 24px;
+  align-self: center;
+  color: var(--muted);
+  text-align: center;
+}
+
+.q-ui .q-carousel__control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+}
+
+.q-ui .q-carousel__trigger {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    opacity 0.15s ease;
+}
+
+.q-ui .q-carousel__trigger:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.q-ui .q-carousel__trigger:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.q-ui .q-carousel__icon {
+  display: block;
+  flex: none;
+}
+
+.q-ui .q-carousel[dir="rtl"] .q-carousel__prev .q-carousel__icon,
+.q-ui .q-carousel[dir="rtl"] .q-carousel__next .q-carousel__icon {
+  transform: scaleX(-1);
+}
+
+.q-ui .q-carousel__indicators {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline: auto;
+}
+
+.q-ui .q-carousel__indicator {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: 1px solid var(--muted);
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.q-ui .q-carousel__indicator:hover {
+  border-color: var(--accent);
+}
+
+.q-ui .q-carousel__indicator[data-current] {
+  border-color: var(--accent);
+  background: var(--accent);
+  transform: scale(1.2);
+}
+
+.q-ui .q-carousel__progress {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .q-ui .q-carousel__viewport {
+    scroll-behavior: auto;
+  }
+  .q-ui .q-carousel__trigger,
+  .q-ui .q-carousel__indicator,
+  .q-ui .q-carousel__slide-action {
+    transition: none;
+  }
+}

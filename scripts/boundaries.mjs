@@ -26,6 +26,19 @@ const REACT = [
   "lucide-react",
   "@zag-js/react",
 ];
+// Lazy rich-text engine: declared only by quirk-core and reached only via
+// dynamic import() there (or import-type / export-type re-exports), so
+// entry points and adapters never eagerly load it.
+const PROSEMIRROR = [
+  "prosemirror-commands",
+  "prosemirror-history",
+  "prosemirror-keymap",
+  "prosemirror-model",
+  "prosemirror-schema-basic",
+  "prosemirror-schema-list",
+  "prosemirror-state",
+  "prosemirror-view",
+];
 const SRC = /\.(ts|tsx|js|jsx|mts|cts)$/;
 const SPEC =
   /(?:\bimport\s+(?:[^'";]*?\s+from\s+)?["']|\bexport\s+[^'";]*?\s+from\s+["']|\bimport\s*\(\s*["']|\brequire\s*\(\s*["'])([^"']+)["']/g;
@@ -54,12 +67,31 @@ function isReactSpec(spec) {
   );
 }
 
+function isProseMirrorSpec(spec) {
+  return PROSEMIRROR.some((p) => spec === p || spec.startsWith(`${p}/`));
+}
+
+// True for `import type … from`, `export type … from`, and brace lists
+// whose every named binding is inline `type …` (no value bindings).
+function isTypeOnlyImport(stmt) {
+  if (/^(?:import|export)\s+type\b/.test(stmt)) return true;
+  const braces = stmt.match(/^import\s*\{([^}]*)\}\s*from\b/);
+  return (
+    !!braces &&
+    braces[1]
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .every((s) => s.startsWith("type "))
+  );
+}
+
 export function checkBoundaries() {
   const violations = [];
   const pkgDir = Object.fromEntries(PACKAGES.map((p) => [p, join(ROOT, p)]));
 
   // Manifest-level leakage: non-React packages must not depend on React at all.
-  for (const p of ["core", "vanilla", "css"]) {
+  for (const p of ["core", "ui", "vanilla", "css"]) {
     const manifest = join(pkgDir[p], "package.json");
     if (!existsSync(manifest)) continue;
     const json = JSON.parse(readFileSync(manifest, "utf8"));
@@ -69,9 +101,14 @@ export function checkBoundaries() {
       "optionalDependencies",
     ]) {
       for (const dep of Object.keys(json[field] ?? {})) {
-        if (isReactSpec(dep) || dep === "@zag-js/react") {
+        if (p !== "ui" && (isReactSpec(dep) || dep === "@zag-js/react")) {
           violations.push(
             `${p}/package.json: ${field} "${dep}" — React/lucide/@zag-js/react only allowed in @zpyoung/quirk-ui`,
+          );
+        }
+        if (p !== "core" && isProseMirrorSpec(dep)) {
+          violations.push(
+            `${p}/package.json: ${field} "${dep}" — ProseMirror only allowed in @zpyoung/quirk-core (lazy editor engine)`,
           );
         }
       }
@@ -145,6 +182,18 @@ export function checkBoundaries() {
             violations.push(
               `${at} "${spec}" — quirk-css ships no JS; found a JS import of ${name}`,
             );
+        } else if (isProseMirrorSpec(spec)) {
+          const stmt = m[0].trim();
+          const dynamic = /^import\s*\(/.test(stmt);
+          if (p !== "core") {
+            violations.push(
+              `${at} "${spec}" — ProseMirror must be reached only through the lazy @zpyoung/quirk-core editor engine; import its types from @zpyoung/quirk-core instead`,
+            );
+          } else if (!dynamic && !isTypeOnlyImport(stmt)) {
+            violations.push(
+              `${at} "${spec}" — static ProseMirror value import would eagerly load the editor engine; use dynamic import("…") (import type for types) in quirk-core`,
+            );
+          }
         } else if (isReactSpec(spec)) {
           if (p !== "ui")
             violations.push(

@@ -1,0 +1,297 @@
+/* Navigation: Breadcrumb, Pagination, Timeline. Scoped to .q-ui;
+   themed through the saved custom-property tokens. Logical properties
+   keep every layout correct in RTL without mirrored overrides. */
+
+/* ------------------------------- Breadcrumb ------------------------------ */
+
+.q-ui .q-breadcrumb {
+  min-width: 0;
+  color: var(--ink);
+}
+
+.q-ui .q-breadcrumb__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--gap) * 0.35) calc(var(--gap) * 0.55);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.q-ui .q-breadcrumb__item {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--gap) * 0.55);
+  min-width: 0;
+}
+
+.q-ui .q-breadcrumb__link,
+.q-ui .q-breadcrumb__current,
+.q-ui .q-breadcrumb__ellipsis,
+.q-ui .q-breadcrumb__item a {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.q-ui .q-breadcrumb__item a,
+.q-ui .q-breadcrumb__link {
+  color: color-mix(in srgb, var(--accent) 78%, var(--ink));
+  text-decoration: none;
+}
+
+.q-ui .q-breadcrumb__item a:hover,
+.q-ui .q-breadcrumb__link:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.q-ui .q-breadcrumb__item a:focus-visible,
+.q-ui .q-breadcrumb__link:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: calc(var(--radius) * 0.3);
+}
+
+.q-ui .q-breadcrumb__current {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.q-ui .q-breadcrumb__item [aria-disabled="true"] {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.q-ui .q-breadcrumb__separator {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  color: var(--muted);
+}
+
+.q-ui .q-breadcrumb__ellipsis {
+  color: var(--muted);
+  letter-spacing: 0.1em;
+}
+
+/* ------------------------------- Pagination ------------------------------ */
+
+.q-ui .q-pagination {
+  min-width: 0;
+  color: var(--ink);
+}
+
+.q-ui .q-pagination__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--gap) * 0.35);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.q-ui .q-pagination__item {
+  display: inline-flex;
+}
+
+.q-ui .q-pagination__controlwrap {
+  display: inline-flex;
+}
+
+.q-ui .q-pagination__control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--gap) * 0.35);
+  min-width: 2rem;
+  height: var(--button-height);
+  padding-inline: calc(var(--gap) * 0.55);
+  padding-block: 0;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) * 0.55);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.q-ui .q-pagination__control:hover:not(:disabled) {
+  background: var(--tint);
+  border-color: var(--accent);
+}
+
+.q-ui .q-pagination__control:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.q-ui .q-pagination__control:disabled,
+.q-ui .q-pagination__control[aria-disabled="true"] {
+  color: var(--muted);
+  background: var(--subtle);
+  border-style: dashed;
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.q-ui .q-pagination__control.q-pagination__current,
+.q-ui .q-pagination__control[aria-current="page"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+.q-ui .q-pagination__ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: var(--button-height);
+  color: var(--muted);
+  letter-spacing: 0.1em;
+}
+
+.q-ui .q-pagination__summary {
+  display: block;
+  margin-block-start: calc(var(--gap) * 0.45);
+  color: var(--muted);
+  font-size: 0.875em;
+}
+
+/* -------------------------------- Timeline ------------------------------- */
+
+.q-ui .q-timeline {
+  min-width: 0;
+  color: var(--ink);
+}
+
+.q-ui .q-timeline__list {
+  position: relative;
+  display: grid;
+  gap: calc(var(--gap) * 0.9);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.q-ui .q-timeline__item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.1rem minmax(0, 1fr);
+  column-gap: calc(var(--gap) * 0.7);
+  align-items: start;
+  min-width: 0;
+}
+
+/* Connector: a token-coloured line behind the marker, stopping at the
+   last event. It is decoration only; text carries the meaning. */
+.q-ui .q-timeline__item::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(0.55rem - 0.5px);
+  top: 1.35rem;
+  bottom: calc(var(--gap) * -0.9);
+  width: 1px;
+  background: var(--line);
+}
+
+.q-ui .q-timeline__item:last-child::before {
+  display: none;
+}
+
+.q-ui .q-timeline__marker {
+  position: relative;
+  z-index: 1;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-block-start: 0.35rem;
+  margin-inline-start: 0.2rem;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--tone, var(--accent));
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.q-ui .q-timeline__content {
+  display: grid;
+  gap: calc(var(--gap) * 0.3);
+  min-width: 0;
+}
+
+.q-ui .q-timeline__heading {
+  margin: 0;
+  font-size: inherit;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.q-ui .q-timeline__time {
+  color: var(--muted);
+  font-size: 0.875em;
+  line-height: 1.3;
+}
+
+.q-ui .q-timeline__body {
+  margin: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.q-ui .q-timeline__status {
+  display: inline-flex;
+  justify-self: start;
+}
+
+.q-ui .q-timeline__action {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--button-height);
+  padding-inline: calc(var(--gap) * 0.6);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) * 0.55);
+  background: var(--surface);
+  color: color-mix(in srgb, var(--accent) 78%, var(--ink));
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.q-ui .q-timeline__action:hover {
+  background: var(--tint);
+  border-color: var(--accent);
+}
+
+.q-ui .q-timeline__action:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.q-ui .q-timeline__action[aria-disabled="true"] {
+  color: var(--muted);
+  background: var(--subtle);
+  cursor: not-allowed;
+}
+
+.q-ui .q-timeline__empty {
+  margin: 0;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .q-ui .q-pagination__control {
+    transition: none;
+  }
+}

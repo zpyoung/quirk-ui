@@ -1,0 +1,148 @@
+/* Number: filled locale-aware decimal field with stepper buttons and a
+   hidden normalized-value input. Scoped to .q-ui; themed via custom
+   properties shared with the field styles. */
+
+.q-ui .q-number {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  width: 100%;
+}
+
+.q-ui .q-number__label {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--accent) 78%, var(--ink));
+}
+
+.q-ui .q-number__required {
+  margin-inline-start: 2px;
+  color: var(--danger);
+}
+
+.q-ui .q-number--error .q-number__label {
+  color: color-mix(in srgb, var(--danger) 82%, var(--ink));
+}
+
+.q-ui .q-number__control {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  padding: 3px;
+  background: var(--subtle);
+  border: 1px solid transparent;
+  border-bottom: 2px solid color-mix(in srgb, var(--accent) 55%, var(--line));
+  border-radius: calc(var(--radius) * 0.45) calc(var(--radius) * 0.45) 0 0;
+}
+
+.q-ui .q-number__control:focus-within {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+  border-bottom-color: var(--accent);
+}
+
+.q-ui .q-number--error .q-number__control {
+  border-bottom-color: var(--danger);
+}
+
+.q-ui .q-number--disabled {
+  opacity: 0.55;
+}
+
+.q-ui .q-number__input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 5px 6px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.q-ui .q-number__input:focus-visible {
+  outline: none;
+}
+
+.q-ui .q-number__input:disabled {
+  cursor: not-allowed;
+}
+
+.q-ui .q-number__stepper {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  min-width: 30px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--radius) * 0.35);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.q-ui .q-number__stepper:hover:not(:disabled) {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.q-ui .q-number__stepper:active:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  color: var(--ink);
+}
+
+.q-ui .q-number__stepper:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.q-ui .q-number__stepper:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.q-ui .q-number__icon {
+  flex: none;
+  pointer-events: none;
+}
+
+.q-ui .q-number__hint,
+.q-ui .q-number__error {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.q-ui .q-number__hint {
+  color: var(--muted);
+}
+
+.q-ui .q-number__error {
+  color: var(--danger);
+}
+
+.q-ui .q-number input[type="hidden"] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .q-ui .q-number__stepper {
+    transition: none;
+  }
+}

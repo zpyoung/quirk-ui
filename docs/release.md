@@ -37,21 +37,119 @@ violations.
 2. `pnpm build` — generates barrels (`scripts/generate.mjs`), then builds
    core → css → ui/vanilla with `.d.ts` output.
 3. `pnpm pack:local` — four archives in `artifacts/`.
-4. `pnpm release` — audits the archives and builds three isolated consumers:
-   - a React 19 app whose `App` is `generateSnippet(buttonSpec, 'react')`,
-     type-checked with `tsc` and bundled with Vite;
-   - a framework-free vanilla JS app from `generateSnippet(buttonSpec, 'vanilla')`,
-     type-checked (`src/check.ts`) and bundled with Vite, with no React,
-     JSX runtime or `lucide-react` anywhere in its installed tree;
+4. `pnpm release` — audits the archives and builds three isolated consumers
+   covering every registry spec, not just Button:
+   - a React 19 app where every spec's react snippet is written verbatim
+     under `src/examples/` (one `.tsx` file per spec, named after the
+     spec), every default export is mounted by `src/main.tsx` in its own
+     section, and the whole set is type-checked with one strict `tsc`
+     pass and bundled with Vite;
+   - a framework-free vanilla JS app where every spec's vanilla snippet
+     is written verbatim under `src/examples/` (one `.js` file per spec)
+     and imported by the Vite entry `src/main.js`, plus a typed check
+     per spec under `src/check/` that calls the factory with options
+     typed from its signature (the registry example) and destroys the
+     handle; type-checked with `tsc -p tsconfig.check.json`, bundled
+     with Vite, with no React, JSX runtime or `lucide-react` anywhere
+     in its installed tree;
    - a static directory containing the shipped `vanilla/dist` assets
-     (`quirk.js`, `quirk.css`, fonts) beside the
-     `generateSnippet(buttonSpec, 'html')` page, served by a plain static
-     file server and verified in a real browser.
+     copied recursively (`quirk.js`, `quirk.css`, `chunks/`, `fonts/`)
+     beside one HTML page per spec from its html snippet (the Button
+     page is also `index.html`), served by a plain static file server
+     and verified in a real browser.
 5. Review `artifacts/release-report.json` and, when sizes moved,
    `scripts/budgets.json`. Commit the budgets with the change.
 6. Distribute the four tarballs from `artifacts/` (or publish the same
    versions through the normal channel once one exists). No registry
    publication is part of this rehearsal.
+
+## Clean repro without registry access for `@zpyoung`
+
+The packed `ui`/`vanilla` manifests depend on `@zpyoung/quirk-core`
+(`pnpm pack` rewrites the `workspace:*` specifier to the package
+version), and that package is not published — so a clean install of the
+tarballs would try the registry for `@zpyoung/quirk-core` unless every
+`@zpyoung/*` name is pinned locally. `scripts/release.mjs` does this in
+each generated consumer: direct dependencies are `file:` tarballs, and
+`pnpm.overrides` pins all four packages (core, css, ui, vanilla) to the
+packed archives. A manual consumer needs the same overrides. Paths
+below are relative to the consumer directory (the release script writes
+absolute `file:` paths); archive names carry the version — see
+`artifacts/`:
+
+```json
+{
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build"
+  },
+  "dependencies": {
+    "@zpyoung/quirk-core": "file:../artifacts/zpyoung-quirk-core-0.2.0.tgz",
+    "@zpyoung/quirk-css": "file:../artifacts/zpyoung-quirk-css-0.2.0.tgz",
+    "@zpyoung/quirk-ui": "file:../artifacts/zpyoung-quirk-ui-0.2.0.tgz",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "typescript": "^5.9.2",
+    "vite": "^7.1.7"
+  },
+  "pnpm": {
+    "overrides": {
+      "@zpyoung/quirk-core": "file:../artifacts/zpyoung-quirk-core-0.2.0.tgz",
+      "@zpyoung/quirk-css": "file:../artifacts/zpyoung-quirk-css-0.2.0.tgz",
+      "@zpyoung/quirk-ui": "file:../artifacts/zpyoung-quirk-ui-0.2.0.tgz",
+      "@zpyoung/quirk-vanilla": "file:../artifacts/zpyoung-quirk-vanilla-0.2.0.tgz"
+    }
+  }
+}
+```
+
+For the vanilla consumer, swap the `quirk-ui` direct dependency for
+`@zpyoung/quirk-vanilla` (same `file:` tarball), drop the React
+packages, and use its scripts instead: `tsc -p tsconfig.check.json` for
+typecheck, plus `vite build` for build. Keep all four overrides either
+way. Isolate the consumer from this workspace like the generated
+scaffolds do: an empty `pnpm-workspace.yaml` and an `.npmrc` with
+`ignore-workspace=true`, `prefer-offline=true` and
+`strict-peer-dependencies=false`.
+
+Runtime and compiler prerequisites for the React consumer: React 19
+and React DOM (`@zpyoung/quirk-ui` peers on `react`/`react-dom`
+`^19.0.0`); the vanilla consumer installs neither. TypeScript must keep
+`strict: true` and `lib: ["ES2023", "DOM", "DOM.Iterable"]` — ES2023 is
+required for the `Intl` types in the dependency graph (e.g.
+`Intl.NumberRangeFormatPart`) — with `target: ES2022`,
+`module: ESNext`, `moduleResolution: Bundler` and `jsx: react-jsx`. The
+scaffold audit rejects tsconfig `paths` aliases and `skipLibCheck`.
+
+CLI order (the release script runs the same sequence end to end:
+build → pack → audit → scaffold → install → typecheck/build →
+measure → browser):
+
+```sh
+pnpm build
+pnpm pack:local
+pnpm install --ignore-workspace --no-frozen-lockfile \
+  --strict-peer-dependencies=false --offline   # in the consumer dir
+pnpm run typecheck
+pnpm run build
+```
+
+Or one shot from the repo root, keeping the consumers for inspection:
+`node scripts/release.mjs --offline --workdir=/tmp/quirk-release`.
+`--offline` forces pnpm offline installs, so every non-`@zpyoung`
+dependency (React, Zag machines, ProseMirror, TypeScript, Vite) must
+already be in the local pnpm store; the default `--prefer-offline`
+falls back to the store first. Either way `@zpyoung/*` never comes from
+the registry: the overrides always resolve to the packed tarballs.
+
+When serving the static consumer by hand, copy the whole contents of
+`vanilla/dist` beside the page — `quirk.js`, `quirk.css`, `chunks/` and
+`fonts/` — not just the two entry files, and serve that directory with
+any static server.
 
 ## What the rehearsal proves
 
@@ -92,7 +190,7 @@ Public entry points (unchanged for existing consumers):
 | `ui/styles.css` copied or aliased by hand | `@zpyoung/quirk-ui/styles.css` |
 | theme JSON served from the repo root | `@zpyoung/quirk-ui/theme.json` (or `@zpyoung/quirk-css/theme.json`) |
 | hand-wired DOM + listeners | `@zpyoung/quirk-vanilla` factories (`createButton`, …), `init`/`destroy` |
-| static page with copied assets | `@zpyoung/quirk-vanilla/quirk.css` + `@zpyoung/quirk-vanilla/quirk.js` copied beside the page; markup uses `data-q-component` + `data-q-options` |
+| static page with copied assets | whole contents of `@zpyoung/quirk-vanilla/dist` (`quirk.js`, `quirk.css`, `chunks/`, `fonts/`) copied beside the page and the directory served statically; markup uses `data-q-component` + `data-q-options` |
 | stylesheet for static pages | `@zpyoung/quirk-css/quirk.css` |
 
 React stays a peer dependency of `@zpyoung/quirk-ui` only. Core, css and

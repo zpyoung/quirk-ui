@@ -1,0 +1,220 @@
+/* Tabs: Zag tablist/trigger/indicator/panel parts with segment (profile
+   default), line and pill appearances. Scoped to .q-ui; themed via custom
+   properties. The sliding indicator is sized from the machine's
+   --left/--top/--width/--height custom properties. */
+
+.q-ui .q-tabs {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  font-family: var(--font);
+  color: var(--ink);
+}
+
+.q-ui .q-tabs--vertical {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap);
+}
+
+.q-ui .q-tabs__list {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.q-ui .q-tabs__list::-webkit-scrollbar {
+  display: none;
+}
+
+.q-ui .q-tabs__trigger {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  min-width: 0;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: calc(var(--radius) * 0.6);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.q-ui .q-tabs__trigger:hover {
+  color: var(--ink);
+}
+
+.q-ui .q-tabs__trigger[data-selected] {
+  color: var(--ink);
+}
+
+.q-ui .q-tabs__trigger:disabled,
+.q-ui .q-tabs__trigger[data-disabled] {
+  color: var(--muted);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.q-ui .q-tabs__trigger:focus-visible {
+  outline: var(--focus-ring, 2px solid var(--accent));
+  outline-offset: 2px;
+}
+
+.q-ui .q-tabs__indicator {
+  position: absolute;
+  left: var(--left, 0px);
+  top: var(--top, 0px);
+  width: var(--width, 0px);
+  height: var(--height, 0px);
+  border-radius: calc(var(--radius) * 0.6);
+  pointer-events: none;
+}
+
+.q-ui .q-tabs__content {
+  min-width: 0;
+  padding: var(--gap) 2px 2px;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.q-ui .q-tabs__content:focus-visible {
+  outline: var(--focus-ring, 2px solid var(--accent));
+  outline-offset: 2px;
+}
+
+.q-ui .q-tabs__content[hidden] {
+  display: none;
+}
+
+/* --- segment: subtle track, raised selected pill (profile default) --- */
+
+.q-ui .q-tabs--segment .q-tabs__list {
+  gap: 2px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px;
+  border-radius: calc(var(--radius) * 0.6);
+  background: var(--subtle, color-mix(in srgb, var(--ink) 7%, transparent));
+}
+
+.q-ui .q-tabs--segment .q-tabs__trigger {
+  flex: 1 1 auto;
+}
+
+.q-ui .q-tabs--segment .q-tabs__indicator {
+  background: var(--surface);
+  box-shadow:
+    0 1px 4px color-mix(in srgb, var(--ink) 18%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.q-ui .q-tabs--segment.q-tabs--vertical .q-tabs__list {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.q-ui .q-tabs--segment.q-tabs--vertical .q-tabs__trigger {
+  text-align: start;
+}
+
+/* --- line: underlined selected tab --- */
+
+.q-ui .q-tabs--line .q-tabs__list {
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.q-ui .q-tabs--line .q-tabs__trigger {
+  padding: 8px 10px;
+  border-radius: 0;
+  font-weight: 500;
+}
+
+.q-ui .q-tabs--line .q-tabs__trigger[data-selected] {
+  font-weight: 600;
+}
+
+.q-ui .q-tabs--line .q-tabs__indicator {
+  top: auto !important;
+  bottom: 0;
+  height: 3px;
+  border-radius: 999px 999px 0 0;
+  background: var(--accent);
+}
+
+.q-ui .q-tabs--line.q-tabs--vertical .q-tabs__list {
+  flex-direction: column;
+  align-items: stretch;
+  border-bottom: 0;
+  border-inline-end: 1px solid var(--line);
+}
+
+.q-ui .q-tabs--line.q-tabs--vertical .q-tabs__trigger {
+  text-align: start;
+}
+
+.q-ui .q-tabs--line.q-tabs--vertical .q-tabs__indicator {
+  top: var(--top, 0px) !important;
+  bottom: auto;
+  left: auto !important;
+  inset-inline-end: 0;
+  width: 3px;
+  height: var(--height, 0px);
+  border-radius: 999px 0 0 999px;
+}
+
+/* --- pill: accent-filled selected tab --- */
+
+.q-ui .q-tabs--pill .q-tabs__list {
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.q-ui .q-tabs--pill .q-tabs__trigger {
+  border-radius: 999px;
+  padding: 7px 14px;
+}
+
+.q-ui .q-tabs--pill .q-tabs__trigger[data-selected] {
+  color: var(--on-accent);
+}
+
+.q-ui .q-tabs--pill .q-tabs__indicator {
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.q-ui .q-tabs--pill.q-tabs--vertical .q-tabs__list {
+  flex-direction: column;
+  align-items: stretch;
+  width: auto;
+}
+
+.q-ui .q-tabs--pill.q-tabs--vertical .q-tabs__trigger {
+  text-align: start;
+}
+
+.q-ui .q-tabs--vertical .q-tabs__content {
+  flex: 1 1 0;
+  padding-top: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .q-ui .q-tabs__trigger,
+  .q-ui .q-tabs__indicator {
+    transition: none !important;
+  }
+}

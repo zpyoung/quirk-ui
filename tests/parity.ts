@@ -115,21 +115,84 @@ export async function mount(
     { timeout: 15_000 },
   );
 
-  await page.evaluate(
+  const mounted = await page.evaluate(
     async (req: any) => {
       return await (window as any).__quirkFixture.mount(req);
     },
     { target, name: canonical, options: cleanOptions },
+  );
+  const desc = mounted as {
+    mounted?: boolean;
+    target?: string;
+    name?: string;
+  } | null;
+  if (
+    !desc ||
+    desc.mounted !== true ||
+    desc.target !== target ||
+    desc.name !== canonical
+  ) {
+    throw new Error(
+      "[quirk-parity] mount did not produce fresh " +
+        canonical +
+        " [" +
+        target +
+        "] UI (descriptor=" +
+        JSON.stringify(desc) +
+        ")",
+    );
+  }
+  // Guard against stale or still-in-flight UI from a previous target being
+  // mistaken for the requested mount after switching targets on one page.
+  await page.waitForFunction(
+    (exp: { target: string; name: string }) => {
+      const holder = window as unknown as {
+        __quirkFixture?: {
+          current?: () =>
+            { mounted?: boolean; target?: string; name?: string } | undefined;
+        };
+      };
+      const d = holder.__quirkFixture?.current?.();
+      return Boolean(
+        d &&
+        d.mounted === true &&
+        d.target === exp.target &&
+        d.name === exp.name,
+      );
+    },
+    { target, name: canonical },
+    { timeout: 15_000 },
   );
 
   const root = page.locator("#q-fixture-root");
 
   const update = async (patch: { [key: string]: unknown }): Promise<void> => {
     const clean = sanitizeProps(patch);
-    await page.evaluate(
+    const updated = await page.evaluate(
       (p: any) => (window as any).__quirkFixture.update(p),
       clean,
     );
+    const updatedDesc = updated as {
+      mounted?: boolean;
+      target?: string;
+      name?: string;
+    } | null;
+    if (
+      !updatedDesc ||
+      updatedDesc.mounted !== true ||
+      updatedDesc.target !== target ||
+      updatedDesc.name !== canonical
+    ) {
+      throw new Error(
+        "[quirk-parity] update did not retain fresh " +
+          canonical +
+          " [" +
+          target +
+          "] UI (descriptor=" +
+          JSON.stringify(updatedDesc) +
+          ")",
+      );
+    }
     Object.assign(merged, clean);
   };
 

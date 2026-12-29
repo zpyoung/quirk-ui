@@ -16,9 +16,11 @@ const NAME = /^[A-Z][A-Za-z0-9]*$/;
 const ATTR = /^[A-Za-z_][A-Za-z0-9_-]*$/;
 
 // Root element tag carrying data-q-component/data-q-part="root" for a
-// registry component. Mirrors ROOT_TAGS/rootTag in tests/fixture.ts (the
-// shared contract the fixture HTML mounts use); unknown names use the
-// generic enhancing placeholder div.
+// registry component. This map is the single source of truth shared with
+// tests/fixture.ts (imported there); unknown names use the generic
+// enhancing placeholder div. Only semantic (non-div) hosts are listed;
+// Box/Container/Flex/Grid (allowlisted `as`) and Text (`as: "span"`) are
+// resolved dynamically in rootTag below.
 const ROOT_TAGS = Object.freeze({
   QuirkProvider: "div",
   Stack: "div",
@@ -36,16 +38,36 @@ const ROOT_TAGS = Object.freeze({
   SelectField: "div",
   Switch: "label",
   SegmentedControl: "div",
+  RadioGroup: "fieldset",
   Link: "a",
   IconButton: "button",
+  Spinner: "span",
   Text: "p",
   Separator: "hr",
   Metric: "div",
   Table: "div",
   AreaChart: "figure",
+  LineChart: "figure",
+  BarChart: "figure",
+  Sparkline: "figure",
   Workflow: "figure",
   Toggle: "button",
 });
+
+// Tags Box/Container/Flex/Grid may select via their `as` prop (core
+// normalizeLayoutTag allowlist); anything else falls back to div.
+const LAYOUT_AS_TAGS = new Set([
+  "div",
+  "section",
+  "article",
+  "header",
+  "footer",
+  "main",
+  "aside",
+  "nav",
+  "span",
+]);
+const LAYOUT_AS_COMPONENTS = new Set(["Box", "Container", "Flex", "Grid"]);
 
 const VOID_TAGS = new Set([
   "area",
@@ -75,7 +97,9 @@ function pascalName(name) {
 /**
  * Root tag for a registry component's data-q-component element.
  * @param {string | object} nameOrSpec spec object or PascalCase name
- * @param {object} [props] merged props; only Heading reads props.level
+ * @param {object} [props] merged props: Heading reads props.level (default
+ *   h2); Box/Container/Flex/Grid read the allowlisted props.as (default
+ *   div); Text reads props.as ("span" stays inline, otherwise p)
  * @returns {string} lowercase tag name (Heading: h1/h2/.../h6, default h2)
  */
 export function rootTag(nameOrSpec, props) {
@@ -94,6 +118,14 @@ export function rootTag(nameOrSpec, props) {
       level === 6
       ? `h${level}`
       : "h2";
+  }
+  if (LAYOUT_AS_COMPONENTS.has(name)) {
+    const as = props?.as ?? spec?.example?.as;
+    return typeof as === "string" && LAYOUT_AS_TAGS.has(as) ? as : "div";
+  }
+  if (name === "Text") {
+    const as = props?.as ?? spec?.example?.as;
+    return as === "span" ? "span" : "p";
   }
   return ROOT_TAGS[name] ?? "div";
 }
@@ -214,39 +246,29 @@ function reactEventProp(event, spec) {
   return specific ?? `on${event[0].toUpperCase()}${event.slice(1)}`;
 }
 
-function vanillaEventName(event) {
-  return /^on[A-Z]/.test(event)
-    ? event[2].toLowerCase() + event.slice(3)
-    : event;
-}
-
-// Native change-event element for field widgets whose React `onChange`
-// is a DOM handler rather than a detail callback: Field, TextField and
-// Switch receive the native input change event, SelectField the native
-// select change event. SegmentedControl is the exception: its React
-// `onChange` receives the selected value string, not an event.
-const REACT_CHANGE_ELEMENTS = Object.freeze({
-  Field: "HTMLInputElement",
-  TextField: "HTMLInputElement",
-  SelectField: "HTMLSelectElement",
-  Switch: "HTMLInputElement",
-});
-
-function reactChangeElement(spec, prop) {
-  return prop === "onChange" ? REACT_CHANGE_ELEMENTS[spec.name] : undefined;
+function vanillaEventName(event, spec) {
+  if (!/^on[A-Z]/.test(event)) return event;
+  // Alias pair (Toggle's onPressedChange/change): vanilla emits only the
+  // bare name, so the on-prefixed alias must resolve to it (and dedupe
+  // with the bare listener) instead of a name that never fires.
+  const bare = spec
+    ? eventNames(spec).find(
+        (name) =>
+          !/^on[A-Z]/.test(name) &&
+          event.slice(2).toLowerCase().endsWith(name.toLowerCase()),
+      )
+    : undefined;
+  return bare ?? event[2].toLowerCase() + event.slice(3);
 }
 
 function reactEventHandler(spec, event, prop) {
-  const log = (param) =>
-    `console.log(${JSON.stringify(vanillaEventName(event))}, ${param})`;
-  if (prop === "onChange" && spec.name === "SegmentedControl") {
-    return `(value: string) => ${log("value")}`;
-  }
-  const element = reactChangeElement(spec, prop);
-  if (element) {
-    return `(event: ChangeEvent\u003c${element}\u003e) => ${log("event")}`;
-  }
-  return `(detail: unknown) => ${log("detail")}`;
+  // The parameter is deliberately unannotated: TypeScript infers its exact
+  // type from the prop it is assigned to (native MouseEvent/ChangeEvent
+  // for DOM handlers, the typed detail payload for controlled callbacks,
+  // the value string for SegmentedControl), so the copied snippet needs
+  // neither a lossy unknown annotation nor a cast.
+  const param = prop === "onClick" ? "event" : "detail";
+  return `(${param}) => console.log(${JSON.stringify(vanillaEventName(event, spec))}, ${param})`;
 }
 
 function splitChildren(example) {
@@ -260,8 +282,11 @@ function splitChildren(example) {
 
 function jsxChildren(child) {
   // Plain text stays readable; anything with JSX-significant characters is
-  // emitted as a string expression so the snippet always compiles.
-  return /[{}\u003c\u003e&]/.test(child) ? `{${JSON.stringify(child)}}` : child;
+  // emitted as a string expression so the snippet always compiles (and
+  // preserves exact whitespace instead of JSX text collapsing).
+  return /[{}\u003c\u003e&\n\r]/.test(child)
+    ? `{${JSON.stringify(child)}}`
+    : child;
 }
 
 function reactSnippet(spec, example) {
@@ -271,9 +296,12 @@ function reactSnippet(spec, example) {
   for (const [key, value] of Object.entries(props)) {
     if (!ATTR.test(key))
       fail(`Cannot emit JSX attribute ${JSON.stringify(key)} for ${name}`);
+    // JSX attribute string literals cannot carry quotes or other
+    // JSX-significant characters (JSON escapes are not decoded there), so
+    // such values are emitted as expression containers instead.
     attrs.push(
-      typeof value === "string"
-        ? `${key}=${JSON.stringify(value)}`
+      typeof value === "string" && !/["\u003c\u003e&{}\n\r]/.test(value)
+        ? `${key}="${value}"`
         : `${key}={${jsValue(value, `${name}.${key}`)}}`,
     );
   }
@@ -281,12 +309,10 @@ function reactSnippet(spec, example) {
     attrs.push(`children={${jsValue(rawChildren, `${name}.children`)}}`);
   }
   const seen = new Set(attrs.map((a) => a.split("=")[0]));
-  let needsChangeEvent = false;
   for (const event of eventNames(spec)) {
     const prop = reactEventProp(event, spec);
     if (seen.has(prop)) continue;
     seen.add(prop);
-    if (reactChangeElement(spec, prop)) needsChangeEvent = true;
     attrs.push(`${prop}={${reactEventHandler(spec, event, prop)}}`);
   }
   const indent = "      ";
@@ -307,7 +333,6 @@ function reactSnippet(spec, example) {
   return [
     `// ${name} - React. Requires react and react-dom ^19 (peers of @zpyoung/quirk-ui).`,
     `import '@zpyoung/quirk-ui/styles.css';`,
-    ...(needsChangeEvent ? [`import type { ChangeEvent } from 'react';`] : []),
     imports,
     "",
     "export default function App() {",
@@ -326,10 +351,13 @@ function vanillaSnippet(spec, example) {
     .split("\n")
     .map((line, i) => (i === 0 ? line : `  ${line}`))
     .join("\n");
-  const listeners = eventNames(spec)
+  const listenerNames = [
+    ...new Set(eventNames(spec).map((event) => vanillaEventName(event, spec))),
+  ];
+  const listeners = listenerNames
     .map(
-      (event) =>
-        `  handle.on(${JSON.stringify(vanillaEventName(event))}, (detail) => console.log(${JSON.stringify(vanillaEventName(event))}, detail));`,
+      (eventName) =>
+        `  handle.on(${JSON.stringify(eventName)}, (detail) => console.log(${JSON.stringify(eventName)}, detail));`,
     )
     .join("\n");
   return [
@@ -366,7 +394,9 @@ function htmlSnippet(spec, example) {
   const options = escapeAttr(JSON.stringify(example));
   const child =
     typeof example.children === "string" ? escapeHtml(example.children) : "";
-  const events = eventNames(spec);
+  const events = [
+    ...new Set(eventNames(spec).map((event) => vanillaEventName(event, spec))),
+  ];
   const tag = rootTag(spec, example);
   const rootAttrs = `data-q-component="${spec.name}" data-q-part="root" data-q-options='${options}'`;
   const rootElement = VOID_TAGS.has(tag)

@@ -1,0 +1,100 @@
+/* Splitter: resizable panes with separator handles. Scoped to .q-ui;
+   themed via custom properties. The machine supplies the flex layout and
+   per-pane flex sizes inline; this file owns surfaces, the handle track,
+   its grip indicator and focus/drag states. */
+
+.q-ui .q-splitter {
+  --q-splitter-handle-size: 14px;
+}
+
+.q-ui .q-splitter__panel {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--gap);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--body-size);
+  line-height: var(--leading);
+  overflow-wrap: anywhere;
+}
+
+.q-ui .q-splitter[data-orientation="vertical"] .q-splitter__panel {
+  width: 100%;
+}
+
+.q-ui .q-splitter__handle {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  background: var(--subtle);
+  color: var(--muted);
+  touch-action: none;
+}
+
+.q-ui .q-splitter[data-orientation="horizontal"] .q-splitter__handle {
+  width: var(--q-splitter-handle-size);
+  min-height: 0;
+  border-inline: 1px solid var(--line);
+  cursor: col-resize;
+}
+
+.q-ui .q-splitter[data-orientation="vertical"] .q-splitter__handle {
+  height: var(--q-splitter-handle-size);
+  min-width: 0;
+  border-block: 1px solid var(--line);
+  cursor: row-resize;
+}
+
+.q-ui .q-splitter__handle:hover {
+  background: var(--tint);
+  color: var(--accent);
+}
+
+.q-ui .q-splitter__handle[data-focus],
+.q-ui .q-splitter__handle:focus-visible {
+  background: var(--tint);
+  color: var(--accent);
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.q-ui .q-splitter__handle[data-dragging] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.q-ui .q-splitter__handle[data-disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.q-ui .q-splitter__indicator {
+  box-sizing: border-box;
+  display: block;
+  flex: none;
+  border-radius: 999px;
+  background: currentColor;
+  pointer-events: none;
+}
+
+.q-ui .q-splitter[data-orientation="horizontal"] .q-splitter__indicator {
+  width: 4px;
+  height: 28px;
+}
+
+.q-ui .q-splitter[data-orientation="vertical"] .q-splitter__indicator {
+  width: 28px;
+  height: 4px;
+}
+
+.q-ui .q-splitter__handle[data-focus] .q-splitter__indicator,
+.q-ui .q-splitter__handle:focus-visible .q-splitter__indicator {
+  background: var(--accent);
+}
+
+.q-ui .q-splitter__handle[data-dragging] .q-splitter__indicator {
+  background: var(--on-accent);
+}

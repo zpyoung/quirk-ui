@@ -12,6 +12,7 @@ import {
   Users,
 } from "lucide-react";
 import "./specimen.css";
+import { Progress } from "./ui";
 
 const team = [
   ["AR", "#5055ed"],
@@ -59,14 +60,8 @@ function Workspace() {
           Jun 18
         </span>
       </div>
-      <div>
-        <div className="spec-row">
-          <b>Progress</b>
-          <span className="muted">18 of 25 tasks</span>
-        </div>
-        <div className="spec-progress">
-          <div />
-        </div>
+      <div className="q-ui">
+        <Progress label="Progress · 18 of 25 tasks" value={18} max={25} />
       </div>
       <div>
         {tasks.map(({ title, Icon, detail }) => (

@@ -16,13 +16,16 @@ import {
   BASELINE_COMPONENTS,
   EXPECTED_PACKAGES,
   ROOT,
+  auditLazyEditorGraph,
   auditRegistryCoverage,
+  auditSingleControlGraph,
   auditSources,
   auditTarballs,
   checkBudgets,
   extractTarball,
   findTarballs,
   gzipSize,
+  lazyEngineChunks,
   loadBudgets,
   readTarPackageJson,
   scanComponentLeakage,
@@ -469,6 +472,7 @@ export async function createConsumers({
       {
         compilerOptions: {
           target: "ES2022",
+          lib: ["ES2023", "DOM", "DOM.Iterable"],
           module: "ESNext",
           moduleResolution: "Bundler",
           jsx: "react-jsx",
@@ -533,6 +537,7 @@ export async function createConsumers({
       {
         compilerOptions: {
           target: "ES2022",
+          lib: ["ES2023", "DOM", "DOM.Iterable"],
           module: "ESNext",
           moduleResolution: "Bundler",
           strict: true,
@@ -669,6 +674,17 @@ export function auditConsumerScaffold(workDir, registry = null) {
       if (ts.compilerOptions?.skipLibCheck === true)
         violations.push(
           `${at}: ${tsRel} must not suppress library type errors (skipLibCheck)`,
+        );
+      if (ts.compilerOptions?.strict !== true)
+        violations.push(`${at}: ${tsRel} must retain strict type checking`);
+      const lib = ts.compilerOptions?.lib;
+      const requiredLib = ["ES2023", "DOM", "DOM.Iterable"];
+      if (
+        !Array.isArray(lib) ||
+        requiredLib.some((name) => !lib.includes(name))
+      )
+        violations.push(
+          `${at}: ${tsRel} must set lib to ES2023, DOM and DOM.Iterable (@internationalized/number needs Intl.NumberRangeFormatPart)`,
         );
     } catch {
       violations.push(`${at}: missing or unreadable ${tsRel}`);
@@ -892,15 +908,48 @@ export function measureBundles({ workDir, registry, map }) {
     "src/measure-interactive.ts",
     `export { ${single.name}, ${interactive.name} } from '@zpyoung/quirk-ui';\n`,
   );
+  const editor = (registry ?? []).find((s) => s.name === "RichTextEditor");
+  if (editor)
+    writeFile(
+      reactDir,
+      "src/measure-editor.ts",
+      `export { ${editor.name} } from '@zpyoung/quirk-ui';\n`,
+    );
+  // Production sizes only: measure bundles are minified, and a small
+  // plugin records each chunk module graph so machine/engine leakage can
+  // be asserted on module ids rather than bundle text.
   writeFile(
     reactDir,
     "vite.measure.mjs",
     [
       "import { defineConfig } from 'vite';",
+      "import fs from 'node:fs';",
+      "",
+      "const graphPlugin = {",
+      "  name: 'quirk-measure-graph',",
+      "  generateBundle(_options, bundle) {",
+      "    const chunks = [];",
+      "    for (const [fileName, chunk] of Object.entries(bundle)) {",
+      "      if (chunk.type !== 'chunk') continue;",
+      "      chunks.push({",
+      "        fileName,",
+      "        isEntry: Boolean(chunk.isEntry),",
+      "        isDynamicEntry: Boolean(chunk.isDynamicEntry),",
+      "        imports: chunk.imports ?? [],",
+      "        dynamicImports: chunk.dynamicImports ?? [],",
+      "        modules: Object.keys(chunk.modules ?? {}),",
+      "      });",
+      "    }",
+      "    if (process.env.MEASURE_GRAPH)",
+      "      fs.writeFileSync(process.env.MEASURE_GRAPH, JSON.stringify(chunks));",
+      "  },",
+      "};",
       "",
       "export default defineConfig({",
+      "  plugins: [graphPlugin],",
       "  publicDir: false,",
       "  build: {",
+      "    minify: 'esbuild',",
       "    outDir: process.env.MEASURE_OUT,",
       "    lib: { entry: process.env.MEASURE_ENTRY, formats: ['es'], fileName: () => 'bundle.js' },",
       "    rollupOptions: { external: ['react', 'react-dom', 'react/jsx-runtime', 'react-dom/client'] },",
@@ -912,6 +961,10 @@ export function measureBundles({ workDir, registry, map }) {
       .replace(/&gt;/g, ">"),
   );
   const buildEntry = (entry, outDir) => {
+    const graphFile = path.join(
+      reactDir,
+      `measure-graph-${entry.replace(/[^A-Za-z0-9-]/g, "-")}.json`,
+    );
     runCommand(
       bin(reactDir, "vite"),
       ["build", "--config", "vite.measure.mjs"],
@@ -920,6 +973,7 @@ export function measureBundles({ workDir, registry, map }) {
         env: {
           MEASURE_ENTRY: path.join(reactDir, "src", entry),
           MEASURE_OUT: outDir,
+          MEASURE_GRAPH: graphFile,
         },
         label: `measure ${entry}`,
       },
@@ -934,13 +988,22 @@ export function measureBundles({ workDir, registry, map }) {
         `measure ${entry}: expected Vite to emit bundle.js in ${outDir}, found: ${found}`,
       );
     }
-    return files;
+    if (!fs.existsSync(graphFile))
+      throw new Error(
+        `measure ${entry}: chunk module graph was not written to ${graphFile}`,
+      );
+    return { files, graph: JSON.parse(fs.readFileSync(graphFile, "utf8")) };
   };
-  const singleFiles = buildEntry("measure-single.ts", "dist-measure-single");
-  const interactiveFiles = buildEntry(
+  const singleBuilt = buildEntry("measure-single.ts", "dist-measure-single");
+  const interactiveBuilt = buildEntry(
     "measure-interactive.ts",
     "dist-measure-interactive",
   );
+  const editorBuilt = editor
+    ? buildEntry("measure-editor.ts", "dist-measure-editor")
+    : null;
+  const singleFiles = singleBuilt.files;
+  const interactiveFiles = interactiveBuilt.files;
   const readAll = (files) =>
     files.map((f) => fs.readFileSync(f, "utf8")).join("\n");
   const allNames = (registry ?? []).map((s) => s.name);
@@ -955,6 +1018,9 @@ export function measureBundles({ workDir, registry, map }) {
       [single.name, interactive.name, "QuirkProvider"],
       allNames,
     ),
+    singleControlGraph: auditSingleControlGraph(singleBuilt.graph),
+    editorLazy: editorBuilt ? auditLazyEditorGraph(editorBuilt.graph) : [],
+    editorLazyChunks: editorBuilt ? lazyEngineChunks(editorBuilt.graph) : [],
   };
   const vanillaPkg = extractTarball(
     map.get("@zpyoung/quirk-vanilla"),
@@ -1038,7 +1104,13 @@ export async function runRelease({
   });
   violations.push(...auditConsumerScaffold(effectiveWorkDir, registry));
   let measurements = {};
-  let leakage = { singleControl: [], interactive: [] };
+  let leakage = {
+    singleControl: [],
+    interactive: [],
+    singleControlGraph: [],
+    editorLazy: [],
+    editorLazyChunks: [],
+  };
   if (!violations.length) {
     installConsumers(effectiveWorkDir, { offline });
     violations.push(...assertNoFrameworkInConsumer(consumers.vanillaDir));
@@ -1062,6 +1134,8 @@ export async function runRelease({
       violations.push(
         `interactive bundle leaks other components (unused code not tree-shaken): ${leakage.interactive.join(", ")}`,
       );
+    violations.push(...(leakage.singleControlGraph ?? []));
+    violations.push(...(leakage.editorLazy ?? []));
     if (updateBudgetFile)
       updateBudgets(measurements, path.join(root, "scripts", "budgets.json"));
   }

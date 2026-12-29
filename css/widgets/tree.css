@@ -1,0 +1,162 @@
+/* Tree: normalized dynamic tree view. Scoped to .q-ui; themed via
+   custom properties. Row indentation comes from the --depth custom
+   property Zag sets on each branch/item (1 at the top level). */
+
+.q-ui .q-tree-view {
+  --tree-view-indent: 18px;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  width: 100%;
+}
+
+.q-ui .q-tree-view__label {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.q-ui .q-tree-view__tree {
+  display: block;
+  min-width: 0;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) * 0.6);
+  background: var(--surface);
+}
+
+.q-ui .q-tree-view__branch {
+  display: block;
+  min-width: 0;
+}
+
+.q-ui .q-tree-view__branch-control,
+.q-ui .q-tree-view__item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  min-width: 0;
+  padding: 4px 8px 4px
+    calc(8px + (var(--depth, 1) - 1) * var(--tree-view-indent));
+  border-radius: calc(var(--radius) * 0.35);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.q-ui .q-tree-view__branch-control:hover,
+.q-ui .q-tree-view__item:hover {
+  background: var(--subtle);
+}
+
+.q-ui .q-tree-view__branch-control[data-focus],
+.q-ui .q-tree-view__item[data-focus] {
+  background: var(--subtle);
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.q-ui .q-tree-view__branch-control:focus-visible,
+.q-ui .q-tree-view__item:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.q-ui .q-tree-view__branch-control[data-selected],
+.q-ui .q-tree-view__item[data-selected] {
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+}
+
+.q-ui .q-tree-view__branch-control[data-disabled][data-selected],
+.q-ui .q-tree-view__item[data-disabled][data-selected] {
+  background: transparent;
+}
+
+.q-ui .q-tree-view__branch-control[data-disabled],
+.q-ui .q-tree-view__item[data-disabled] {
+  color: var(--muted);
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.q-ui .q-tree-view__branch-trigger {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+
+.q-ui .q-tree-view__branch-indicator {
+  display: inline-block;
+  font-size: 14px;
+  line-height: 1;
+  transition: transform 120ms ease;
+}
+
+.q-ui .q-tree-view__branch-indicator[data-state="open"] {
+  transform: rotate(90deg);
+}
+
+.q-ui .q-tree-view__branch[data-loading] .q-tree-view__branch-trigger {
+  opacity: 0.45;
+}
+
+.q-ui .q-tree-view__branch-text,
+.q-ui .q-tree-view__item-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.q-ui .q-tree-view__branch-content {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+.q-ui .q-tree-view__branch-content[hidden] {
+  display: none;
+}
+
+.q-ui .q-tree-view__branch-guide {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(16px + (var(--depth, 1) - 1) * var(--tree-view-indent));
+  border-left: 1px solid var(--line);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.q-ui .q-tree-view__item-indicator {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  color: var(--accent);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.q-ui .q-tree-view__item-indicator[hidden] {
+  display: none;
+}
+
+.q-ui .q-tree-view__item-indicator:not([hidden])::after {
+  content: "✓";
+}
+
+.q-ui .q-tree-view[data-disabled] {
+  opacity: 0.65;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .q-ui .q-tree-view__branch-indicator {
+    transition: none;
+  }
+}
