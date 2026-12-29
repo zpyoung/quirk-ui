@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import {
   ArrowUpRight,
   Eye,
@@ -12,6 +12,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import Chart from "./Chart";
+import { EmptyState } from "./ui";
 import { tokens, type Style } from "./styles";
 import "./preview.css";
 
@@ -113,6 +114,7 @@ export default function Preview({
   d: Demo;
 }) {
   const [adding, setAdding] = useState(false);
+  const searchRef = useRef<HTMLInputElement>(null);
   const rows = d.rows.filter(
     ([name, cat]) =>
       (name + " " + cat).toLowerCase().includes(d.query.toLowerCase()) &&
@@ -296,6 +298,7 @@ export default function Preview({
                   <label>
                     <Search />
                     <input
+                      ref={searchRef}
                       aria-label="Search transactions"
                       placeholder="Search…"
                       value={d.query}
@@ -336,7 +339,21 @@ export default function Preview({
                   </span>
                 </div>
               ))}
-              {!rows.length && <p>No matching transactions</p>}
+              {!rows.length && (
+                <div className="q-ui">
+                  <EmptyState
+                    title="No matching transactions"
+                    detail="Try a different search term or clear the filters."
+                    actionLabel="Clear search and filters"
+                    announce
+                    onAction={() => {
+                      d.setQuery("");
+                      d.setFilter("All");
+                      searchRef.current?.focus();
+                    }}
+                  />
+                </div>
+              )}
             </div>
           </>
         )}

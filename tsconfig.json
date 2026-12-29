@@ -4,10 +4,11 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "resolveJsonModule": true,
-    "types": ["vite/client"],
+    "types": ["node", "vite/client"],
     "jsx": "react-jsx",
     "strict": true,
     "skipLibCheck": true
   },
-  "include": ["*.tsx", "*.ts", "ui"]
+  "include": ["*.ts", "*.tsx", "core", "css", "ui", "vanilla", "tests"],
+  "exclude": ["node_modules", "**/dist/**", "**/fixtures/**"]
 }

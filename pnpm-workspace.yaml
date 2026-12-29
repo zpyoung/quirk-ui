@@ -1,0 +1,6 @@
+packages:
+  - .
+  - core
+  - css
+  - ui
+  - vanilla

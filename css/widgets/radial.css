@@ -1,0 +1,261 @@
+/* Radial charts (PieChart / DonutChart): shared arc layout, pattern
+   encodings, keyed legend and sr-only textual breakdown.
+   Scoped to .q-ui; themed via custom properties. */
+
+.q-ui .q-radial {
+  --q-radial-1: var(--accent);
+  --q-radial-2: var(--positive);
+  --q-radial-3: var(--danger);
+  --q-radial-4: color-mix(in srgb, var(--accent) 55%, var(--positive));
+  --q-radial-5: color-mix(in srgb, var(--accent) 50%, var(--danger));
+  --q-radial-6: color-mix(in srgb, var(--ink) 45%, var(--surface));
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  color: var(--ink);
+}
+
+.q-ui .q-radial__body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--gap);
+}
+
+.q-ui .q-radial__plot {
+  position: relative;
+  flex: 0 1 240px;
+  width: min(240px, 100%);
+  border-radius: var(--radius);
+}
+
+.q-ui .q-radial__plot:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.q-ui .q-radial__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.q-ui .q-radial__slice {
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.q-ui .q-radial:not([data-disabled="true"]) .q-radial__slice {
+  cursor: pointer;
+}
+
+.q-ui .q-radial__slice--selected {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+
+.q-ui .q-radial__pat-bg--0 {
+  fill: var(--q-radial-1);
+}
+.q-ui .q-radial__pat-bg--1 {
+  fill: var(--q-radial-2);
+}
+.q-ui .q-radial__pat-bg--2 {
+  fill: var(--q-radial-3);
+}
+.q-ui .q-radial__pat-bg--3 {
+  fill: var(--q-radial-4);
+}
+.q-ui .q-radial__pat-bg--4 {
+  fill: var(--q-radial-5);
+}
+.q-ui .q-radial__pat-bg--5 {
+  fill: var(--q-radial-6);
+}
+
+.q-ui .q-radial__pat-line {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 38%, transparent);
+  stroke-width: 1.4;
+}
+
+.q-ui .q-radial__pat-dots {
+  fill: color-mix(in srgb, var(--ink) 38%, transparent);
+  stroke: none;
+}
+
+.q-ui .q-radial__center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  pointer-events: none;
+  padding: 0 22%;
+}
+
+.q-ui .q-radial__center-value {
+  font-weight: 700;
+  font-size: 1.3rem;
+  line-height: 1.2;
+  letter-spacing: var(--tracking);
+  overflow-wrap: anywhere;
+}
+
+.q-ui .q-radial__center-label {
+  color: var(--muted);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.q-ui .q-radial__legend {
+  flex: 1 1 200px;
+  min-width: 180px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+
+.q-ui .q-radial__legend-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  text-align: start;
+  font: inherit;
+}
+
+.q-ui .q-radial__legend-item:hover:not(:disabled) {
+  background: var(--subtle);
+}
+
+.q-ui .q-radial__legend-item--selected {
+  border-color: var(--line);
+  background: var(--subtle);
+  font-weight: 600;
+}
+
+.q-ui .q-radial__legend-item:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.q-ui .q-radial__swatch {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--surface);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.q-ui .q-radial__swatch--0 {
+  background-color: var(--q-radial-1);
+}
+.q-ui .q-radial__swatch--1 {
+  background-color: var(--q-radial-2);
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent 0 3px,
+    rgb(255 255 255 / 0.45) 3px 4px
+  );
+}
+.q-ui .q-radial__swatch--2 {
+  background-color: var(--q-radial-3);
+  background-image: radial-gradient(
+    circle,
+    rgb(255 255 255 / 0.55) 1.2px,
+    transparent 1.3px
+  );
+  background-size: 6px 6px;
+}
+.q-ui .q-radial__swatch--3 {
+  background-color: var(--q-radial-4);
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent 0 3px,
+    rgb(255 255 255 / 0.45) 3px 4px
+  );
+}
+.q-ui .q-radial__swatch--4 {
+  background-color: var(--q-radial-5);
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      transparent 0 3px,
+      rgb(255 255 255 / 0.4) 3px 4px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      transparent 0 3px,
+      rgb(255 255 255 / 0.4) 3px 4px
+    );
+}
+.q-ui .q-radial__swatch--5 {
+  background-color: var(--q-radial-6);
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 3px,
+    rgb(255 255 255 / 0.45) 3px 4px
+  );
+}
+
+.q-ui .q-radial__legend-label {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.q-ui .q-radial__legend-value,
+.q-ui .q-radial__legend-share {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.q-ui .q-radial__legend-share {
+  color: var(--muted);
+}
+
+.q-ui .q-radial__detail {
+  margin: 0;
+  font-weight: 600;
+}
+
+.q-ui .q-radial__empty {
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  padding: 24px var(--gap);
+  text-align: center;
+  color: var(--muted);
+}
+
+.q-ui .q-radial__empty p {
+  margin: 0;
+}
+
+.q-ui .q-radial__sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .q-ui .q-radial__plot {
+    margin-inline: auto;
+  }
+}

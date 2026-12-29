@@ -1,0 +1,20 @@
+{
+  "name": "@zpyoung/quirk-css",
+  "version": "0.2.0",
+  "description": "Quirk UI stylesheet and theme tokens",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    "./quirk.css": "./dist/quirk.css",
+    "./theme.json": "./dist/theme.json",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": [
+    "./dist/quirk.css"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,10 +1,19 @@
 {
+  // Reusable base for per-package declaration builds. Each package extends
+  // this and sets its own rootDir, outDir, and include (e.g. rootDir "core",
+  // outDir "core/dist", include ["core"]); run tsc --declaration
+  // --emitDeclarationOnly via that per-package config (bundler resolution is
+  // inherited from tsconfig.json and reinforced below).
   "extends": "./tsconfig.json",
   "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
     "declaration": true,
+    "declarationMap": false,
     "emitDeclarationOnly": true,
-    "rootDir": "ui",
-    "outDir": "dist/ui"
-  },
-  "include": ["ui"]
+    "noEmit": false,
+    "sourceMap": false,
+    "forceConsistentCasingInFileNames": true
+  }
 }

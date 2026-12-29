@@ -1,0 +1,181 @@
+/* Typography: Text (body copy with clamping), Separator (meaningful or
+   decorative rules) and Link (native anchors). Scoped to .q-ui; themed
+   via the saved profile tokens (--body-size, --leading, --line, --gap,
+   --accent …). No bare resets: margins are cleared on these components
+   only so containers own the spacing. */
+
+/* --- Text --- */
+
+.q-ui .q-text {
+  --q-text-clamp: 0;
+  color: var(--ink);
+  font-size: var(--body-size);
+  line-height: var(--leading);
+  font-weight: 400;
+  margin: 0;
+  text-align: start;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.q-ui .q-text[data-size="sm"] {
+  font-size: calc(var(--body-size) * 0.875);
+}
+
+.q-ui .q-text[data-size="lg"] {
+  font-size: calc(var(--body-size) * 1.125);
+}
+
+.q-ui .q-text[data-weight="medium"] {
+  font-weight: 500;
+}
+
+.q-ui .q-text[data-weight="semibold"] {
+  font-weight: 600;
+}
+
+.q-ui .q-text[data-weight="bold"] {
+  font-weight: 700;
+}
+
+.q-ui .q-text[data-leading="tight"] {
+  line-height: 1.25;
+}
+
+.q-ui .q-text[data-leading="relaxed"] {
+  line-height: 1.75;
+}
+
+.q-ui .q-text[data-align="center"] {
+  text-align: center;
+}
+
+.q-ui .q-text[data-align="end"] {
+  text-align: end;
+}
+
+.q-ui .q-text[data-align="justify"] {
+  text-align: justify;
+}
+
+.q-ui .q-text[data-tone="muted"],
+.q-ui .q-text[data-tone="neutral"] {
+  color: var(--muted);
+}
+
+.q-ui .q-text[data-tone="info"] {
+  /* Darkened accent (same mix as dates/fields text) so the tone meets
+     minimum contrast against --bg; raw --accent does not. */
+  color: color-mix(in srgb, var(--accent) 78%, var(--ink));
+}
+
+.q-ui .q-text[data-tone="success"] {
+  color: var(--positive);
+}
+
+.q-ui .q-text[data-tone="warning"] {
+  /* Same warning hue as the .q-warning tone in ui/styles.css. */
+  color: #945300;
+}
+
+.q-ui .q-text[data-tone="danger"] {
+  color: var(--danger);
+}
+
+/* Multiline clamping; the full text stays in the DOM. */
+.q-ui .q-text[data-clamp]:not([data-clamp="0"]):not([data-clamp="1"]) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--q-text-clamp);
+  overflow: hidden;
+}
+
+/* One-line ellipsis. */
+.q-ui .q-text[data-clamp="1"] {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+/* --- Separator --- */
+
+.q-ui .q-separator {
+  border: 0;
+  border-top: 1px solid var(--line);
+  width: 100%;
+  /* In a wrapping flex row the rule takes its own full-width line. */
+  flex-basis: 100%;
+  height: 0;
+  margin: calc(var(--gap) * 0.5) 0;
+}
+
+.q-ui .q-separator[data-orientation="vertical"] {
+  flex-basis: auto;
+  align-self: stretch;
+  border-top: 0;
+  border-inline-start: 1px solid var(--line);
+  inline-size: 0;
+  block-size: auto;
+  min-block-size: 1em;
+  margin: 0 calc(var(--gap) * 0.5);
+}
+
+/* --- Link --- */
+
+.q-ui .q-link {
+  /* Darkened accent (same mix as dates/fields text) so links meet
+     minimum contrast against --bg; raw --accent does not. */
+  color: color-mix(in srgb, var(--accent) 78%, var(--ink));
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.q-ui .q-link:hover {
+  color: var(--ink);
+  text-decoration-thickness: 2px;
+}
+
+.q-ui .q-link:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.q-ui .q-link-icon {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: -0.125em;
+  margin-inline-end: 0.35em;
+  flex: none;
+}
+
+.q-ui .q-link-icon svg {
+  inline-size: 1em;
+  block-size: 1em;
+}
+
+.q-ui .q-link-trailing-icon {
+  margin-inline-end: 0;
+  margin-inline-start: 0.35em;
+}
+
+.q-ui .q-link-external {
+  white-space: nowrap;
+}
+
+.q-ui .q-link-external-icon {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: -0.125em;
+  margin-inline-start: 0.25em;
+  font-size: 0.85em;
+  flex: none;
+}
+
+.q-ui .q-link-external-icon svg {
+  inline-size: 1em;
+  block-size: 1em;
+}

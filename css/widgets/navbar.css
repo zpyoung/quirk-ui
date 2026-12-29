@@ -1,0 +1,114 @@
+/* Navbar: brand + primary NavItems + overflow Menu + slot actions, with a
+   mobile Drawer below 48rem. Logical properties throughout so RTL mirrors
+   brand/actions edges and the drawer start edge without extra rules.
+   The 48rem breakpoint here matches NAVBAR_BREAKPOINT_PX in core. */
+.q-ui .q-navbar {
+  --q-navbar-height: 56px;
+  --q-navbar-drawer-width: min(20rem, 85vw);
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  min-block-size: var(--q-navbar-height);
+  padding-inline: var(--gap);
+  background: var(--surface);
+  border-block-end: 1px solid var(--line);
+  color: var(--ink);
+  font-family: var(--font);
+  min-width: 0;
+}
+.q-ui .q-navbar .q-nav-item.q-navbar__brand {
+  font-weight: 700;
+  padding-inline: 4px;
+  flex: none;
+}
+.q-ui .q-navbar__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.q-ui .q-navbar__list,
+.q-ui .q-navbar__drawer-list {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+.q-ui .q-navbar__drawer-list {
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+}
+.q-ui .q-navbar__item {
+  display: flex;
+  min-width: 0;
+}
+.q-ui .q-navbar__drawer-nav {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  inline-size: var(--q-navbar-drawer-width);
+  max-inline-size: 100%;
+}
+.q-ui .q-navbar__drawer-list .q-navbar__item,
+.q-ui .q-navbar__drawer-list .q-nav-item {
+  width: 100%;
+}
+.q-ui .q-navbar__link--disabled,
+.q-ui .q-navbar__link--disabled:hover {
+  color: var(--muted);
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: transparent;
+  text-decoration: none;
+}
+.q-ui .q-navbar__overflow {
+  display: inline-flex;
+  flex: none;
+}
+.q-ui .q-navbar__overflow[data-state="current"] > * {
+  background: var(--tint);
+  border-radius: var(--button-radius);
+}
+.q-ui .q-navbar__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+  flex: none;
+  min-width: 0;
+}
+.q-ui .q-navbar__mobile {
+  display: none;
+}
+.q-ui .q-navbar__mobile > * {
+  display: inline-flex;
+}
+@media (hover: hover) {
+  .q-ui .q-navbar__overflow:hover > * {
+    background: var(--subtle);
+    border-radius: var(--button-radius);
+  }
+}
+@media (max-width: 47.999rem) {
+  .q-ui .q-navbar__nav {
+    display: none;
+  }
+  .q-ui .q-navbar__mobile {
+    display: inline-flex;
+    margin-inline-start: auto;
+    flex: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .q-ui .q-navbar *,
+  .q-ui .q-navbar *::before,
+  .q-ui .q-navbar *::after {
+    transition: none;
+    animation: none;
+  }
+}

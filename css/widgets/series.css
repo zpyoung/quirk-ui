@@ -1,0 +1,308 @@
+/* Series charts: LineChart, BarChart, Sparkline. Scoped to .q-ui;
+   series hues cycle locally from existing theme tokens. */
+
+.q-ui .q-series {
+  --q-series-1: var(--accent);
+  --q-series-2: var(--positive);
+  --q-series-3: var(--danger);
+  --q-series-4: color-mix(in srgb, var(--ink) 62%, var(--surface));
+  --q-series-5: color-mix(in srgb, var(--accent) 55%, var(--positive));
+  --q-series-color: var(--q-series-1);
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+  position: relative;
+  color: var(--ink);
+}
+
+.q-ui .q-series__plot {
+  position: relative;
+  width: 100%;
+  height: 190px;
+  border-radius: 6px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.q-ui .q-sparkline__plot {
+  height: 48px;
+}
+
+.q-ui .q-series__plot:focus-visible {
+  outline: var(--focus-ring, 2px solid var(--accent));
+  outline-offset: 3px;
+}
+
+.q-ui .q-series__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: pan-y;
+  overflow: visible;
+}
+
+.q-ui .q-sparkline__svg {
+  cursor: default;
+}
+
+.q-ui .q-series__axis-label {
+  fill: var(--muted);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.q-ui .q-series__grid-h {
+  stroke: color-mix(in srgb, var(--ink) 16%, transparent);
+  stroke-width: 1;
+}
+
+.q-ui .q-series__grid-v {
+  stroke: color-mix(in srgb, var(--ink) 16%, transparent);
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+  opacity: 0.55;
+}
+
+.q-ui .q-series__axis {
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.q-ui .q-series__baseline {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.q-ui .q-series__line,
+.q-ui .q-series__sparkline-path {
+  fill: none;
+  stroke: var(--q-series-color);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.q-ui .q-series__sparkline-path {
+  stroke-width: 2;
+}
+
+.q-ui .q-series__bar {
+  fill: var(--q-series-color);
+}
+
+.q-ui .q-series__bar--active {
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+
+.q-ui .q-series__dot {
+  fill: var(--surface);
+  stroke: var(--q-series-color);
+  stroke-width: 2.4;
+}
+
+.q-ui .q-series__halo {
+  fill: var(--q-series-color);
+  opacity: 0.16;
+}
+
+.q-ui .q-series__sparkline-end {
+  fill: var(--q-series-color);
+}
+
+.q-ui .q-series__line--1,
+.q-ui .q-series__dot--1,
+.q-ui .q-series__halo--1,
+.q-ui .q-series__bar--1,
+.q-ui .q-series__sparkline-path--1,
+.q-ui .q-series__sparkline-end--1,
+.q-ui .q-series__legend-dash--line-1,
+.q-ui .q-series__legend-dash--bar-1,
+.q-ui .q-series__legend-dash--sparkline-1 {
+  --q-series-color: var(--q-series-2);
+  color: var(--q-series-2);
+}
+
+.q-ui .q-series__line--2,
+.q-ui .q-series__dot--2,
+.q-ui .q-series__halo--2,
+.q-ui .q-series__bar--2,
+.q-ui .q-series__sparkline-path--2,
+.q-ui .q-series__sparkline-end--2,
+.q-ui .q-series__legend-dash--line-2,
+.q-ui .q-series__legend-dash--bar-2,
+.q-ui .q-series__legend-dash--sparkline-2 {
+  --q-series-color: var(--q-series-3);
+  color: var(--q-series-3);
+}
+
+.q-ui .q-series__line--3,
+.q-ui .q-series__dot--3,
+.q-ui .q-series__halo--3,
+.q-ui .q-series__bar--3,
+.q-ui .q-series__sparkline-path--3,
+.q-ui .q-series__sparkline-end--3,
+.q-ui .q-series__legend-dash--line-3,
+.q-ui .q-series__legend-dash--bar-3,
+.q-ui .q-series__legend-dash--sparkline-3 {
+  --q-series-color: var(--q-series-4);
+  color: var(--q-series-4);
+}
+
+.q-ui .q-series__line--4,
+.q-ui .q-series__dot--4,
+.q-ui .q-series__halo--4,
+.q-ui .q-series__bar--4,
+.q-ui .q-series__sparkline-path--4,
+.q-ui .q-series__sparkline-end--4,
+.q-ui .q-series__legend-dash--line-4,
+.q-ui .q-series__legend-dash--bar-4,
+.q-ui .q-series__legend-dash--sparkline-4 {
+  --q-series-color: var(--q-series-5);
+  color: var(--q-series-5);
+}
+
+.q-ui .q-series__guide {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  opacity: 0.8;
+}
+
+.q-ui .q-series__tooltip {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 12px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 6px 11px 7px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--surface);
+  box-shadow: 0 8px 20px rgb(16 24 40 / 0.22);
+  white-space: nowrap;
+}
+
+.q-ui .q-series__tooltip--below {
+  transform: translate(-50%, 12px);
+}
+
+.q-ui .q-series__tooltip-value {
+  font-size: 13px;
+  line-height: 1.15;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.q-ui .q-series__tooltip-label {
+  font-size: 11px;
+  line-height: 1.15;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--surface) 68%, transparent);
+}
+
+.q-ui .q-series__empty {
+  height: 190px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.q-ui .q-sparkline .q-series__empty {
+  height: 48px;
+}
+
+.q-ui .q-series__empty p {
+  margin: 0;
+}
+
+.q-ui .q-series__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px var(--gap, 14px);
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.q-ui .q-series__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.q-ui .q-series__legend-dash {
+  flex: none;
+  width: 22px;
+  height: 0;
+  border-top: 2px solid currentColor;
+  color: var(--q-series-1);
+}
+
+.q-ui .q-series__legend-dash[data-dash="7 4"],
+.q-ui .q-series__legend-dash[data-dash="11 4 3 4"],
+.q-ui .q-series__legend-dash[data-dash="5 5"] {
+  border-top-style: dashed;
+}
+
+.q-ui .q-series__legend-dash[data-dash="2 3"] {
+  border-top-style: dotted;
+}
+
+.q-ui .q-bar-chart .q-series__legend-dash {
+  width: 10px;
+  height: 10px;
+  border-top: none;
+  background: currentColor;
+  border-radius: 2px;
+}
+
+.q-ui .q-series__summary {
+  margin: 6px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.q-ui .q-series__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  border: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .q-ui .q-series__axis-label {
+    font-size: 10px;
+  }
+
+  .q-ui .q-series__tooltip {
+    white-space: normal;
+    max-width: 180px;
+    text-align: center;
+  }
+
+  .q-ui .q-series__legend {
+    gap: 4px 10px;
+  }
+}

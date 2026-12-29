@@ -1,0 +1,179 @@
+/* TagsInput: filled box of removable tags plus a growing draft input,
+   matching the field treatment. Scoped to .q-ui; themed via tokens. */
+
+.q-ui .q-tags-input {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  width: 100%;
+}
+
+.q-ui .q-tags-input__label {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--accent) 78%, var(--ink));
+}
+
+.q-ui .q-tags-input__required {
+  margin-inline-start: 2px;
+  color: var(--danger);
+}
+
+.q-ui .q-tags-input--error .q-tags-input__label {
+  color: color-mix(in srgb, var(--danger) 82%, var(--ink));
+}
+
+.q-ui .q-tags-input__box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 7px 11px 8px;
+  background: var(--subtle);
+  border: 1px solid transparent;
+  border-bottom: 2px solid color-mix(in srgb, var(--accent) 55%, var(--line));
+  border-radius: calc(var(--radius) * 0.45) calc(var(--radius) * 0.45) 0 0;
+}
+
+.q-ui .q-tags-input__box:focus-within {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+  border-bottom-color: var(--accent);
+}
+
+.q-ui .q-tags-input--error .q-tags-input__box {
+  border-bottom-color: var(--danger);
+}
+
+.q-ui .q-tags-input--disabled .q-tags-input__box {
+  opacity: 0.55;
+}
+
+.q-ui .q-tags-input__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 2px 3px 2px 9px;
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.q-ui .q-tags-input__tag:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.q-ui .q-tags-input--readonly .q-tags-input__tag {
+  background: var(--subtle);
+  padding-inline-end: 9px;
+}
+
+.q-ui .q-tags-input__tag-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.q-ui .q-tags-input__remove {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.q-ui .q-tags-input__remove:hover:not(:disabled) {
+  background: var(--surface);
+}
+
+.q-ui .q-tags-input__remove:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.q-ui .q-tags-input__remove:disabled {
+  cursor: not-allowed;
+}
+
+.q-ui .q-tags-input__editor {
+  min-width: 4rem;
+  max-width: 12rem;
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+}
+
+.q-ui .q-tags-input__editor:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.q-ui .q-tags-input__input {
+  flex: 1 1 8rem;
+  min-width: 6rem;
+  max-width: 100%;
+  margin: 0;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.q-ui .q-tags-input__input:focus-visible {
+  outline: none;
+}
+
+.q-ui .q-tags-input__input:disabled {
+  cursor: not-allowed;
+}
+
+.q-ui .q-tags-input__input::placeholder {
+  color: var(--muted);
+}
+
+.q-ui .q-tags-input__hint,
+.q-ui .q-tags-input__error {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.q-ui .q-tags-input__hint {
+  color: var(--muted);
+}
+
+.q-ui .q-tags-input__error {
+  color: var(--danger);
+}
+
+.q-ui .q-tags-input__error:empty {
+  display: none;
+}

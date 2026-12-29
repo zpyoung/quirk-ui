@@ -1,0 +1,191 @@
+/* Layout: Box, Flex, Grid, Container. Scoped to .q-ui.
+   Breakpoints: sm >=480px, md >=768px, lg >=1024px (see BREAKPOINTS in core).
+   Component props arrive as --q-* custom properties; responsive variants are
+   --q-*-sm/md/lg and only override when the matching var is present. */
+
+.q-ui .q-box {
+  padding: var(--q-box-padding, 0px);
+  background: var(--q-box-background, transparent);
+  border: var(--q-box-border, none);
+  border-radius: var(--q-box-radius, 0px);
+  overflow-wrap: anywhere;
+}
+
+.q-ui .q-flex {
+  overflow-wrap: anywhere;
+  display: var(--q-flex-display, flex);
+  flex-direction: var(--q-flex-direction, row);
+  flex-wrap: var(--q-flex-wrap, nowrap);
+  align-items: var(--q-flex-align, stretch);
+  justify-content: var(--q-flex-justify, flex-start);
+  gap: var(--q-flex-gap, var(--gap));
+}
+/* Items may shrink below content size so long unbroken content cannot
+   force horizontal overflow; DOM/source order is never changed. */
+.q-ui .q-flex > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 480px) {
+  .q-ui .q-flex {
+    flex-direction: var(--q-flex-direction-sm, var(--q-flex-direction, row));
+    gap: var(--q-flex-gap-sm, var(--q-flex-gap, var(--gap)));
+  }
+}
+@media (min-width: 768px) {
+  .q-ui .q-flex {
+    flex-direction: var(
+      --q-flex-direction-md,
+      var(--q-flex-direction-sm, var(--q-flex-direction, row))
+    );
+    gap: var(
+      --q-flex-gap-md,
+      var(--q-flex-gap-sm, var(--q-flex-gap, var(--gap)))
+    );
+  }
+}
+@media (min-width: 1024px) {
+  .q-ui .q-flex {
+    flex-direction: var(
+      --q-flex-direction-lg,
+      var(
+        --q-flex-direction-md,
+        var(--q-flex-direction-sm, var(--q-flex-direction, row))
+      )
+    );
+    gap: var(
+      --q-flex-gap-lg,
+      var(--q-flex-gap-md, var(--q-flex-gap-sm, var(--q-flex-gap, var(--gap))))
+    );
+  }
+}
+
+.q-ui .q-grid {
+  overflow-wrap: anywhere;
+  display: grid;
+  gap: var(--q-grid-gap, var(--gap));
+  grid-template-columns: repeat(var(--q-grid-columns, 1), minmax(0, 1fr));
+}
+.q-ui .q-grid[data-q-grid-mode="tracks"] {
+  grid-template-columns: var(
+    --q-grid-tracks,
+    repeat(var(--q-grid-columns, 1), minmax(0, 1fr))
+  );
+}
+.q-ui .q-grid[data-q-grid-mode="min"] {
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, var(--q-grid-min, 16rem)), 1fr)
+  );
+}
+.q-ui .q-grid > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* Child spans: consumers set data-q-span on direct children. */
+.q-ui .q-grid > [data-q-span="2"] {
+  grid-column: span 2;
+}
+.q-ui .q-grid > [data-q-span="3"] {
+  grid-column: span 3;
+}
+.q-ui .q-grid > [data-q-span="4"] {
+  grid-column: span 4;
+}
+.q-ui .q-grid > [data-q-span="5"] {
+  grid-column: span 5;
+}
+.q-ui .q-grid > [data-q-span="6"] {
+  grid-column: span 6;
+}
+.q-ui .q-grid > [data-q-span="8"] {
+  grid-column: span 8;
+}
+.q-ui .q-grid > [data-q-span="12"] {
+  grid-column: span 12;
+}
+.q-ui .q-grid > [data-q-span="full"] {
+  grid-column: 1 / -1;
+}
+@media (min-width: 480px) {
+  .q-ui .q-grid {
+    gap: var(--q-grid-gap-sm, var(--q-grid-gap, var(--gap)));
+  }
+  .q-ui .q-grid[data-q-grid-mode="columns"] {
+    grid-template-columns: repeat(
+      var(--q-grid-columns-sm, var(--q-grid-columns, 1)),
+      minmax(0, 1fr)
+    );
+  }
+}
+@media (min-width: 768px) {
+  .q-ui .q-grid {
+    gap: var(
+      --q-grid-gap-md,
+      var(--q-grid-gap-sm, var(--q-grid-gap, var(--gap)))
+    );
+  }
+  .q-ui .q-grid[data-q-grid-mode="columns"] {
+    grid-template-columns: repeat(
+      var(
+        --q-grid-columns-md,
+        var(--q-grid-columns-sm, var(--q-grid-columns, 1))
+      ),
+      minmax(0, 1fr)
+    );
+  }
+}
+@media (min-width: 1024px) {
+  .q-ui .q-grid {
+    gap: var(
+      --q-grid-gap-lg,
+      var(--q-grid-gap-md, var(--q-grid-gap-sm, var(--q-grid-gap, var(--gap))))
+    );
+  }
+  .q-ui .q-grid[data-q-grid-mode="columns"] {
+    grid-template-columns: repeat(
+      var(
+        --q-grid-columns-lg,
+        var(
+          --q-grid-columns-md,
+          var(--q-grid-columns-sm, var(--q-grid-columns, 1))
+        )
+      ),
+      minmax(0, 1fr)
+    );
+  }
+}
+
+.q-ui .q-container {
+  width: 100%;
+  max-width: var(--q-container-max, 64rem);
+  margin-inline: auto;
+  padding-inline: var(--q-container-gutter, var(--gap));
+}
+@media (min-width: 480px) {
+  .q-ui .q-container {
+    padding-inline: var(
+      --q-container-gutter-sm,
+      var(--q-container-gutter, var(--gap))
+    );
+  }
+}
+@media (min-width: 768px) {
+  .q-ui .q-container {
+    padding-inline: var(
+      --q-container-gutter-md,
+      var(--q-container-gutter-sm, var(--q-container-gutter, var(--gap)))
+    );
+  }
+}
+@media (min-width: 1024px) {
+  .q-ui .q-container {
+    padding-inline: var(
+      --q-container-gutter-lg,
+      var(
+        --q-container-gutter-md,
+        var(--q-container-gutter-sm, var(--q-container-gutter, var(--gap)))
+      )
+    );
+  }
+}

@@ -1,0 +1,125 @@
+/* Collapsible + Accordion: heading-button sections and a single trigger/panel.
+   Scoped to .q-ui; themed via custom properties. Closed panels keep the
+   native `hidden` attribute (author display below would otherwise win). */
+
+.q-ui .q-accordion,
+.q-ui .q-collapsible {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.q-ui .q-accordion {
+  display: flex;
+  flex-direction: column;
+}
+
+.q-ui .q-accordion__item + .q-accordion__item {
+  border-top: 1px solid var(--line);
+}
+
+.q-ui .q-accordion__heading {
+  margin: 0;
+  font-size: inherit;
+}
+
+.q-ui .q-accordion__trigger,
+.q-ui .q-collapsible__trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.q-ui .q-accordion__trigger:hover,
+.q-ui .q-collapsible__trigger:hover {
+  background: var(--subtle);
+}
+
+.q-ui .q-accordion__trigger:focus-visible,
+.q-ui .q-collapsible__trigger:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.q-ui .q-accordion__trigger:disabled,
+.q-ui .q-collapsible__trigger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.q-ui .q-accordion__indicator,
+.q-ui .q-collapsible__indicator {
+  display: inline-flex;
+  flex: none;
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.q-ui .q-accordion__indicator svg,
+.q-ui .q-collapsible__indicator svg {
+  display: block;
+  width: 1em;
+  height: 1em;
+  transition: transform 180ms ease;
+}
+
+.q-ui .q-accordion__trigger[data-state="open"] .q-accordion__indicator svg,
+.q-ui .q-collapsible__trigger[data-state="open"] .q-collapsible__indicator svg {
+  transform: rotate(180deg);
+}
+
+.q-ui .q-accordion__content,
+.q-ui .q-collapsible__content {
+  display: block;
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.q-ui .q-accordion__content[hidden],
+.q-ui .q-collapsible__content[hidden] {
+  display: none !important;
+}
+
+.q-ui .q-accordion__content:not([hidden]),
+.q-ui .q-collapsible__content:not([hidden]) {
+  padding: 0 16px 14px;
+  animation: q-collapsible-open 180ms ease;
+}
+
+@keyframes q-collapsible-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.q-ui .q-accordion[data-disabled="true"] .q-accordion__trigger,
+.q-ui .q-collapsible[data-disabled="true"] .q-collapsible__trigger {
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .q-ui .q-accordion__indicator svg,
+  .q-ui .q-collapsible__indicator svg {
+    transition: none;
+  }
+  .q-ui .q-accordion__content:not([hidden]),
+  .q-ui .q-collapsible__content:not([hidden]) {
+    animation: none;
+  }
+}

@@ -1,0 +1,171 @@
+/* Toaster: mountable notification region with bounded, queued toasts.
+   Scoped to .q-ui; tone comes from the shared q-info/q-success/q-warning/
+   q-danger/q-neutral classes which define --tone. Placement aligns toasts
+   inside the region (top = normal order, bottom = column-reverse). */
+
+.q-ui .q-toaster {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--gap) * 0.7);
+  width: 100%;
+  min-width: 0;
+  align-items: stretch;
+  font-family: var(--font);
+  color: var(--ink);
+}
+
+.q-ui .q-toaster--top-start {
+  align-items: flex-start;
+}
+
+.q-ui .q-toaster--top-end {
+  align-items: flex-end;
+}
+
+.q-ui .q-toaster--top-center {
+  align-items: center;
+}
+
+.q-ui .q-toaster--bottom-start {
+  flex-direction: column-reverse;
+  align-items: flex-start;
+}
+
+.q-ui .q-toaster--bottom-end {
+  flex-direction: column-reverse;
+  align-items: flex-end;
+}
+
+.q-ui .q-toaster--bottom-center {
+  flex-direction: column-reverse;
+  align-items: center;
+}
+
+.q-ui .q-toaster:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.q-ui .q-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: min(22rem, 100%);
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--tone, var(--accent));
+  border-radius: calc(var(--radius) * 0.6);
+  background: color-mix(in srgb, var(--tone, var(--accent)) 8%, var(--surface));
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  animation: q-toast-in 0.18s ease-out;
+}
+
+.q-ui .q-toast--urgent {
+  background: color-mix(
+    in srgb,
+    var(--tone, var(--accent)) 14%,
+    var(--surface)
+  );
+  border-inline-start-width: 6px;
+}
+
+.q-ui .q-toast[data-state="paused"],
+.q-ui .q-toast--paused {
+  opacity: 0.75;
+}
+
+.q-ui .q-toast__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.q-ui .q-toast__title {
+  display: block;
+  font-weight: 650;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.q-ui .q-toast__message {
+  display: block;
+  line-height: var(--leading);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.q-ui .q-toast__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  align-self: center;
+}
+
+.q-ui .q-toast__action {
+  flex: none;
+  padding: 5px 10px;
+  border: 1px solid
+    color-mix(in srgb, var(--tone, var(--accent)) 55%, var(--line));
+  border-radius: calc(var(--radius) * 0.5);
+  background: transparent;
+  color: var(--ink);
+  font: 600 13px/1.35 var(--font);
+  cursor: pointer;
+}
+
+.q-ui .q-toast__action:hover {
+  background: color-mix(
+    in srgb,
+    var(--tone, var(--accent)) 12%,
+    var(--surface)
+  );
+}
+
+.q-ui .q-toast__dismiss {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--radius) * 0.45);
+  background: transparent;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.q-ui .q-toast__dismiss:hover {
+  color: var(--ink);
+  background: color-mix(
+    in srgb,
+    var(--tone, var(--accent)) 12%,
+    var(--surface)
+  );
+}
+
+@keyframes q-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .q-ui .q-toast {
+    animation: none;
+  }
+}

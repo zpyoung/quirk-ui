@@ -17,16 +17,82 @@ export const samples = {
 } as const;
 export type Sample = keyof typeof samples;
 export type Topic = "style" | Exclude<keyof Style, "name">;
-export type Option = { label: string; patch: Partial<Style>; preset?: Style };
+export type TopicKind = "token" | "layout" | "control";
+export type Option = {
+  id: string;
+  label: string;
+  patch: Partial<Style>;
+  preset?: Style;
+};
 export type Test = {
+  id: string;
   topic: Topic;
+  kind: TopicKind;
   title: string;
   sample: Sample;
   question: string;
   options: Option[] | number;
 };
 
-// Sessions store votes by position. Append new options rather than reordering existing ones.
+export function optionIdForValue(value: unknown): string {
+  return (
+    String(value)
+      .replace(/^#/, "")
+      .replace(/[^a-zA-Z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "value"
+  );
+}
+export function pixelOptionId(n: number): string {
+  return n + "px";
+}
+export const topicKinds = {
+  style: "token",
+  dark: "token",
+  tone: "token",
+  accent: "token",
+  iconWeight: "token",
+  font: "token",
+  headingCase: "token",
+  tracking: "token",
+  bodySize: "token",
+  leading: "token",
+  density: "token",
+  divider: "token",
+  depth: "token",
+  radius: "token",
+  buttonStyle: "control",
+  buttonIcon: "control",
+  buttonSize: "token",
+  buttonRadius: "token",
+  field: "control",
+  labelPosition: "control",
+  tabs: "control",
+  switchShape: "control",
+  badge: "control",
+  alert: "control",
+  navigation: "layout",
+  navActive: "control",
+  inboxLayout: "layout",
+  unread: "control",
+  avatar: "control",
+  chartKind: "layout",
+  chartGrid: "control",
+  metricLayout: "layout",
+  delta: "control",
+  tableStyle: "control",
+  layout: "layout",
+  connectors: "control",
+  grid: "layout",
+  nodeShape: "layout",
+  nodeColor: "control",
+  ports: "layout",
+  edgeStyle: "control",
+} as const;
+export function kindForTopic(topic: Topic): TopicKind {
+  return topicKinds[topic];
+}
+// Option IDs are stable within a topic. Append new options rather than
+// reordering existing ones; v1 positional votes are migrated in trials.ts.
 function choice<K extends keyof Style>(
   topic: K & Topic,
   title: string,
@@ -36,11 +102,14 @@ function choice<K extends keyof Style>(
   labels?: string[],
 ): Test {
   return {
+    id: topic,
     topic,
+    kind: topicKinds[topic],
     title,
     sample,
     question,
     options: values.map((value, i) => ({
+      id: optionIdForValue(value),
       label:
         labels?.[i] ??
         (typeof value === "string" && !value.startsWith("#")
@@ -56,11 +125,14 @@ export const groups: { name: string; tests: Test[] }[] = [
     name: "Look and feel",
     tests: [
       {
+        id: "style",
         topic: "style",
+        kind: "token",
         title: "Overall style",
         sample: "workspace",
         question: "Which workspace feels more like you?",
         options: presets.map((preset) => ({
+          id: optionIdForValue(preset.name),
           label: preset.name,
           patch: preset,
           preset,
@@ -169,7 +241,9 @@ export const groups: { name: string; tests: Test[] }[] = [
         ["Flat", "Subtle", "Offset"],
       ),
       {
+        id: "radius",
         topic: "radius",
+        kind: "token",
         title: "Card corners",
         sample: "cards",
         question: "Which card corners look better?",
@@ -204,7 +278,9 @@ export const groups: { name: string; tests: Test[] }[] = [
         ["32px", "40px", "48px", "56px"],
       ),
       {
+        id: "buttonRadius",
         topic: "buttonRadius",
+        kind: "token",
         title: "Button radius",
         sample: "button",
         question: "Which button shape feels right?",
@@ -394,4 +470,19 @@ export const groups: { name: string; tests: Test[] }[] = [
     ],
   },
 ];
-export const tests = groups.flatMap((group) => group.tests);
+export const catalogVersion = 2;
+const originalTests = groups.flatMap((group) => group.tests);
+// The v1 topic/option ordering is frozen above. Migration of positional v1
+// votes replays against v1Tests, so append any future topics after this
+// snapshot (and extend `tests`) without disturbing saved choices.
+export const v1Tests = originalTests;
+export const v1TopicOrder = originalTests.map((t) => t.topic);
+export const v1OptionIds = Object.fromEntries(
+  originalTests.map((t) => [
+    t.topic,
+    typeof t.options === "number" ? [] : t.options.map((o) => o.id),
+  ]),
+);
+export const tests = originalTests;
+export const testsByTopic = new Map(originalTests.map((t) => [t.topic, t]));
+export const testsById = new Map(originalTests.map((t) => [t.id, t]));

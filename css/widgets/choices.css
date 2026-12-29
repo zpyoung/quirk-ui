@@ -1,0 +1,270 @@
+/* Combobox / Select: labelled choice fields with a Zag listbox popup.
+   Scoped to .q-ui; themed via custom properties. */
+
+.q-ui .q-choice {
+  --q-choice-radius: calc(var(--radius) * 0.6);
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  width: 100%;
+  font-family: var(--font);
+  color: var(--ink);
+}
+
+.q-ui .q-choice__label {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.q-ui .q-choice__required {
+  margin-inline-start: 2px;
+  color: var(--danger);
+}
+
+.q-ui .q-choice[data-invalid="true"] .q-choice__label {
+  color: var(--danger);
+}
+
+.q-ui .q-choice__control {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 4px 6px 4px 11px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--q-choice-radius);
+}
+
+.q-ui .q-choice__control:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-color: var(--accent);
+}
+
+.q-ui .q-choice[data-invalid="true"] .q-choice__control {
+  border-color: var(--danger);
+}
+
+.q-ui .q-choice[data-disabled="true"] {
+  opacity: 0.55;
+}
+
+.q-ui .q-choice__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 4px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.q-ui .q-choice__input:focus {
+  outline: none;
+}
+
+.q-ui .q-choice__input::placeholder {
+  color: var(--muted);
+}
+
+.q-ui .q-choice__input:disabled {
+  cursor: not-allowed;
+}
+
+.q-ui .q-choice__trigger,
+.q-ui .q-choice__clear {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 5px;
+  border: 0;
+  border-radius: calc(var(--q-choice-radius) * 0.7);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.q-ui .q-choice__trigger:hover,
+.q-ui .q-choice__clear:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.q-ui .q-choice__trigger:focus-visible,
+.q-ui .q-choice__clear:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.q-ui .q-choice__trigger:disabled,
+.q-ui .q-choice__clear:disabled {
+  cursor: not-allowed;
+}
+
+.q-ui .q-choice__select-trigger {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: auto;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 4px 2px;
+  color: var(--ink);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.q-ui .q-choice__select-trigger:hover {
+  background: transparent;
+}
+
+.q-ui .q-choice__value-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.q-ui .q-choice__value-text[data-placeholder] {
+  color: var(--muted);
+}
+
+.q-ui .q-choice__indicator {
+  flex: 0 0 auto;
+  display: inline-flex;
+  color: var(--muted);
+  font-size: 12px;
+  transition: transform 120ms ease;
+}
+
+.q-ui .q-choice__indicator[data-state="open"] {
+  transform: rotate(180deg);
+}
+
+.q-ui .q-choice__clear[hidden],
+.q-ui .q-choice__content[hidden],
+.q-ui .q-choice__positioner[hidden] {
+  display: none !important;
+}
+
+.q-ui .q-choice__positioner {
+  z-index: 30;
+}
+
+.q-ui .q-choice__content {
+  min-width: 180px;
+  max-height: 248px;
+  overflow-y: auto;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--q-choice-radius);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+}
+
+.q-ui .q-choice__list {
+  display: grid;
+  gap: 2px;
+}
+
+.q-ui .q-choice__group {
+  display: grid;
+  gap: 2px;
+}
+
+.q-ui .q-choice__group-label {
+  padding: 6px 8px 2px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.q-ui .q-choice__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: calc(var(--q-choice-radius) * 0.7);
+  font-size: 14px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.q-ui .q-choice__item[data-highlighted] {
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+}
+
+.q-ui .q-choice__item[data-state="checked"] {
+  font-weight: 600;
+}
+
+.q-ui .q-choice__item[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.q-ui .q-choice__item-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.q-ui .q-choice__item-indicator {
+  flex: 0 0 auto;
+  color: var(--accent);
+  font-size: 13px;
+  line-height: 1;
+}
+
+/* The check is generated content, not a text node: it must not become
+   part of the option's text or accessible name. */
+.q-ui .q-choice__item-indicator[data-state="checked"]::after {
+  content: "✓";
+}
+
+.q-ui .q-choice__item-indicator[hidden] {
+  display: none !important;
+}
+
+.q-ui .q-choice__status {
+  padding: 10px 8px;
+  font-size: 13px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.q-ui .q-choice__hint {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.q-ui .q-choice__error {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .q-ui .q-choice__indicator {
+    transition: none;
+  }
+}

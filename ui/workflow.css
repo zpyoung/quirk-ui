@@ -89,7 +89,7 @@
 }
 
 .q-ui .q-workflow__card--start .q-workflow__kind {
-  color: color-mix(in srgb, var(--on-accent, #fff) 78%, transparent);
+  color: var(--on-accent, #fff);
 }
 
 .q-ui .q-workflow__icon {
@@ -121,7 +121,7 @@
   line-height: 1.2;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--q-wf-node);
+  color: color-mix(in srgb, var(--q-wf-node) 72%, black);
 }
 
 .q-ui .q-workflow__name {

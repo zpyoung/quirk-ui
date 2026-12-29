@@ -1,0 +1,314 @@
+/* Fields: filled fields with inside/above/beside labels, round-pill switch,
+   segmented control. Scoped to .q-ui; themed via custom properties. */
+
+/* --- Field / TextField / SelectField --- */
+
+.q-ui .q-field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  width: 100%;
+}
+
+.q-ui .q-field__box {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  padding: 7px 11px 8px;
+  background: var(--subtle);
+  border: 1px solid transparent;
+  border-bottom: 2px solid color-mix(in srgb, var(--accent) 55%, var(--line));
+  border-radius: calc(var(--radius) * 0.45) calc(var(--radius) * 0.45) 0 0;
+}
+
+/* Above/beside: the label leaves the box, so the box only holds the control. */
+.q-ui .q-field[data-label-position="above"] .q-field__box,
+.q-ui .q-field[data-label-position="beside"] .q-field__box {
+  padding: 8px 11px;
+}
+
+.q-ui .q-field[data-label-position="beside"] {
+  grid-template-columns: minmax(5rem, auto) minmax(0, 1fr);
+  align-items: center;
+}
+
+.q-ui .q-field[data-label-position="beside"] .q-field__label {
+  grid-column: 1;
+}
+
+.q-ui .q-field[data-label-position="beside"] .q-field__box {
+  grid-column: 2;
+}
+
+.q-ui .q-field[data-label-position="beside"] .q-field__hint,
+.q-ui .q-field[data-label-position="beside"] .q-field__error {
+  grid-column: 2;
+}
+
+.q-ui .q-field__box:focus-within {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+  border-bottom-color: var(--accent);
+}
+
+.q-ui .q-field--error .q-field__box {
+  border-bottom-color: var(--danger);
+}
+
+.q-ui .q-field--disabled .q-field__box {
+  opacity: 0.55;
+}
+
+.q-ui .q-field__label {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--accent) 78%, var(--ink));
+}
+
+.q-ui .q-field__required {
+  margin-inline-start: 2px;
+  color: var(--danger);
+}
+
+.q-ui .q-field--error .q-field__label {
+  color: color-mix(in srgb, var(--danger) 82%, var(--ink));
+}
+
+.q-ui .q-field__control {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.q-ui .q-field__control:focus-visible {
+  outline: none;
+}
+
+.q-ui .q-field__control:disabled {
+  cursor: not-allowed;
+}
+
+.q-ui .q-field__select-wrap {
+  position: relative;
+  min-width: 0;
+}
+
+.q-ui .q-field__select {
+  padding-right: 26px;
+  appearance: none;
+  cursor: pointer;
+}
+
+.q-ui .q-field__select:disabled {
+  cursor: not-allowed;
+}
+
+.q-ui .q-field__chevron {
+  position: absolute;
+  top: 50%;
+  right: 1px;
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--muted);
+}
+
+.q-ui .q-field__hint,
+.q-ui .q-field__error {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.q-ui .q-field__hint {
+  color: var(--muted);
+}
+
+.q-ui .q-field__error {
+  color: var(--danger);
+}
+
+/* --- Switch --- */
+
+.q-ui .q-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.q-ui .q-switch__input {
+  flex: none;
+  width: 44px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  position: relative;
+  appearance: none;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--subtle);
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.q-ui .q-switch__input::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--ink) 28%, transparent);
+  transition: transform 0.15s ease;
+}
+
+.q-ui .q-switch__input:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.q-ui .q-switch__input:checked::before {
+  transform: translateX(20px);
+}
+
+.q-ui .q-switch__input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.q-ui .q-switch__input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.q-ui .q-switch__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* --- SegmentedControl --- */
+
+.q-ui .q-segmented {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  width: 100%;
+}
+
+.q-ui .q-segmented__label {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--accent) 78%, var(--ink));
+}
+
+.q-ui .q-segmented[aria-disabled="true"] .q-segmented__label {
+  opacity: 0.55;
+}
+
+.q-ui .q-segmented__track {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+  padding: 3px;
+  border-radius: calc(var(--radius) * 0.6);
+  background: var(--subtle);
+}
+
+.q-ui .q-segmented__option {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.q-ui .q-segmented__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  appearance: none;
+}
+
+.q-ui .q-segmented__text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 100%;
+  padding: 7px 6px;
+  border-radius: calc(var(--radius) * 0.6 - 3px);
+  overflow-wrap: anywhere;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.25;
+  color: var(--muted);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.q-ui .q-segmented__option:hover .q-segmented__text {
+  color: var(--ink);
+}
+
+.q-ui .q-segmented__input:checked + .q-segmented__text {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow:
+    0 1px 4px color-mix(in srgb, var(--ink) 18%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.q-ui .q-segmented__input:focus-visible + .q-segmented__text {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.q-ui .q-segmented__input:disabled {
+  cursor: not-allowed;
+}
+
+.q-ui .q-segmented__input:disabled + .q-segmented__text {
+  opacity: 0.5;
+}
+
+.q-ui .q-segmented--disabled .q-segmented__option {
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .q-ui .q-switch__input,
+  .q-ui .q-switch__input::before,
+  .q-ui .q-segmented__text {
+    transition: none;
+  }
+}

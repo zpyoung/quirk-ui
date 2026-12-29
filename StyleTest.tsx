@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   ArrowRight,
   Check,
@@ -25,7 +25,15 @@ import {
   type Session,
   type PickSide,
 } from "./trials";
-import { tokens, type Style } from "./styles";
+import { Button, TextField } from "@zpyoung/quirk-ui";
+import { Progress } from "./ui";
+import { createButton, createTextField } from "@zpyoung/quirk-vanilla";
+import {
+  buttonVariantFor,
+  labelPositionFor,
+  tokens,
+  type Style,
+} from "./styles";
 import Specimen from "./Specimen";
 import Flowchart from "./Flowchart";
 import { groups, samples, type Topic, type Sample } from "./catalog";
@@ -46,6 +54,103 @@ const groupIcons: Record<string, typeof Type> = {
 };
 const allSamples = Object.keys(samples) as Sample[];
 const contexts: Sample[] = ["workspace", "inbox", "insights", "flowchart"];
+export type PreviewTarget = "react" | "vanilla" | "both";
+const pairedSamples: Sample[] = ["button", "fields"];
+
+function TargetSelector({
+  value,
+  onChange,
+}: {
+  value: PreviewTarget;
+  onChange: (t: PreviewTarget) => void;
+}) {
+  return (
+    <label className="sample-picker">
+      Preview target
+      <select
+        aria-label="Preview target"
+        value={value}
+        onChange={(e) => onChange(e.target.value as PreviewTarget)}
+      >
+        <option value="react">React</option>
+        <option value="vanilla">Vanilla</option>
+        <option value="both">React + vanilla</option>
+      </select>
+    </label>
+  );
+}
+
+function VanillaPreview({ style }: { style: Style }) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<ReturnType<typeof createButton> | null>(null);
+  const fieldRef = useRef<ReturnType<typeof createTextField> | null>(null);
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    const button = createButton({
+      children: "Save changes",
+      variant: buttonVariantFor(style),
+    });
+    const field = createTextField({
+      label: "Workspace name",
+      labelPosition: labelPositionFor(style),
+      placeholder: "Design team",
+    });
+    host.append(button.element, field.element);
+    buttonRef.current = button;
+    fieldRef.current = field;
+    return () => {
+      button.destroy();
+      field.destroy();
+      buttonRef.current = null;
+      fieldRef.current = null;
+    };
+  }, []);
+  useEffect(() => {
+    buttonRef.current?.update({ variant: buttonVariantFor(style) });
+    fieldRef.current?.update({ labelPosition: labelPositionFor(style) });
+  }, [style]);
+  return (
+    <div
+      ref={hostRef}
+      className="q-ui paired-vanilla"
+      data-preview-target="vanilla"
+      data-field={style.field ?? "outline"}
+      data-label-position={labelPositionFor(style)}
+    />
+  );
+}
+
+function PairedPreview({
+  style,
+  target,
+}: {
+  style: Style;
+  target: PreviewTarget;
+}) {
+  const showReact = target === "react" || target === "both";
+  const showVanilla = target === "vanilla" || target === "both";
+  return (
+    <div
+      className="paired-preview"
+      data-target={target}
+      data-field={style.field ?? "outline"}
+      data-label-position={labelPositionFor(style)}
+    >
+      {showReact && (
+        <div className="q-ui" data-preview-target="react">
+          <Button variant={buttonVariantFor(style)}>Save changes</Button>
+          <TextField
+            label="Workspace name"
+            labelPosition={labelPositionFor(style)}
+            placeholder="Design team"
+          />
+        </div>
+      )}
+      {showVanilla && <VanillaPreview style={style} />}
+    </div>
+  );
+}
 
 function SamplePicker({
   value,
@@ -73,7 +178,15 @@ function SamplePicker({
   );
 }
 
-function SampleContent({ style, sample }: { style: Style; sample: Sample }) {
+function SampleContent({
+  style,
+  sample,
+  target,
+}: {
+  style: Style;
+  sample: Sample;
+  target: PreviewTarget;
+}) {
   switch (sample) {
     case "flowchart":
       return <Flowchart {...style} />;
@@ -81,7 +194,9 @@ function SampleContent({ style, sample }: { style: Style; sample: Sample }) {
       return <Inbox style={style} />;
     case "insights":
       return <Insights style={style} />;
+    case "button":
     case "fields":
+      return <PairedPreview style={style} target={target} />;
     case "selection":
     case "badges":
     case "alerts":
@@ -94,9 +209,11 @@ function SampleContent({ style, sample }: { style: Style; sample: Sample }) {
 export function SampleView({
   style,
   sample,
+  target = "both",
 }: {
   style: Style;
   sample: Sample;
+  target?: PreviewTarget;
 }) {
   return (
     <div
@@ -108,7 +225,7 @@ export function SampleView({
         } as CSSProperties
       }
     >
-      <SampleContent style={style} sample={sample} />
+      <SampleContent style={style} sample={sample} target={target} />
     </div>
   );
 }
@@ -131,6 +248,7 @@ export default function StyleTest({
   const { active, review } = session;
   const [preview, setPreview] = useState<Sample>("workspace");
   const [context, setContext] = useState<Sample>("workspace");
+  const [target, setTarget] = useState<PreviewTarget>("both");
   const chooseContext =
     active === "style" || active === "tone" || active === "dark";
   const sample = chooseContext ? context : trial.sample;
@@ -202,11 +320,13 @@ export default function StyleTest({
             {finished} / {tracks.size}
           </span>
         </div>
-        <progress
-          aria-label="Completed topics"
-          value={finished}
-          max={tracks.size}
-        />
+        <div className="q-ui">
+          <Progress
+            label="Completed topics"
+            value={finished}
+            max={tracks.size}
+          />
+        </div>
         <div className="topic-groups">
           {sections.map(({ name, items, done }) => {
             const Icon = groupIcons[name];
@@ -337,7 +457,10 @@ export default function StyleTest({
                   choices={allSamples}
                   onChange={setPreview}
                 />
-                <SampleView sample={preview} style={style} />
+                {pairedSamples.includes(preview) && (
+                  <TargetSelector value={target} onChange={setTarget} />
+                )}
+                <SampleView sample={preview} style={style} target={target} />
               </div>
             </div>
           </div>
@@ -368,6 +491,7 @@ export default function StyleTest({
                 <div className="test-option" key={index}>
                   <SampleView
                     sample={sample}
+                    target={target}
                     style={option.preset ?? { ...style, ...option.patch }}
                   />
                   <button
@@ -390,6 +514,9 @@ export default function StyleTest({
                 {reveal ? <EyeOff /> : <Eye />}
                 {reveal ? "Hide values" : "Show values"}
               </button>
+              {pairedSamples.includes(sample) && (
+                <TargetSelector value={target} onChange={setTarget} />
+              )}
               {chooseContext && (
                 <SamplePicker
                   value={context}

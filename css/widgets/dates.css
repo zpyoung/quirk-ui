@@ -1,0 +1,291 @@
+/* Dates: DatePicker (text entry + popup grid) and inline Calendar.
+   Shared date-only grid; scoped under .q-ui; themed via custom properties. */
+
+.q-ui .q-dates {
+  display: grid;
+  gap: 6px;
+  width: 320px;
+  max-width: 100%;
+  min-width: 0;
+  color-scheme: light;
+}
+
+.q-ui .q-dates__label {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--accent) 78%, var(--ink));
+}
+
+.q-ui .q-dates__required {
+  margin-inline-start: 2px;
+  color: var(--danger);
+}
+
+.q-ui .q-dates__control {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 6px 6px 11px;
+  background: var(--subtle);
+  border: 1px solid transparent;
+  border-bottom: 2px solid color-mix(in srgb, var(--accent) 55%, var(--line));
+  border-radius: calc(var(--radius) * 0.45) calc(var(--radius) * 0.45) 0 0;
+}
+
+.q-ui .q-dates__control:focus-within {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+  border-bottom-color: var(--accent);
+}
+
+.q-ui .q-dates[data-invalid] .q-dates__control {
+  border-bottom-color: var(--danger);
+}
+
+.q-ui .q-dates__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  font-size: 14px;
+}
+
+.q-ui .q-dates__input:focus-visible {
+  outline: none;
+}
+
+.q-ui .q-dates__input:disabled {
+  cursor: not-allowed;
+}
+
+.q-ui .q-dates__trigger,
+.q-ui .q-dates__clear {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--radius) * 0.35);
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.q-ui .q-dates__trigger:hover,
+.q-ui .q-dates__clear:hover {
+  background: var(--tint);
+  color: var(--ink);
+}
+
+.q-ui .q-dates__trigger:focus-visible,
+.q-ui .q-dates__clear:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.q-ui .q-dates__positioner {
+  z-index: 50;
+}
+
+.q-ui .q-dates__content {
+  display: grid;
+  gap: 8px;
+  width: 300px;
+  max-width: 100%;
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) * 0.7);
+  box-shadow: var(--shadow);
+}
+
+/* Zag's date-picker positioner carries no `hidden` prop, so both adapters
+   mirror the popup state onto it; without this (and the content rule) the
+   author `display: grid` below would override the UA `[hidden]` rule and
+   leave a closed grid laid out at data-state="closed". The inline
+   Calendar has no positioner and its content is never hidden. */
+.q-ui .q-dates__positioner[hidden],
+.q-ui .q-dates__content[hidden],
+.q-ui .q-dates__view[hidden] {
+  display: none !important;
+}
+
+.q-ui .q-dates[data-q-component="Calendar"] .q-dates__content {
+  width: 100%;
+  box-shadow: none;
+}
+
+.q-ui .q-dates__view-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.q-ui .q-dates__prev,
+.q-ui .q-dates__next {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1;
+}
+
+.q-ui .q-dates__prev:hover:not(:disabled),
+.q-ui .q-dates__next:hover:not(:disabled) {
+  background: var(--tint);
+}
+
+.q-ui .q-dates__prev:disabled,
+.q-ui .q-dates__next:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.q-ui .q-dates__view-trigger {
+  padding: 4px 8px;
+  border: 0;
+  border-radius: calc(var(--radius) * 0.35);
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.q-ui .q-dates__view-trigger:hover:not(:disabled) {
+  background: var(--tint);
+}
+
+.q-ui .q-dates__prev:focus-visible,
+.q-ui .q-dates__next:focus-visible,
+.q-ui .q-dates__view-trigger:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.q-ui .q-dates__table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.q-ui .q-dates__weekday {
+  padding: 2px 0 6px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.q-ui .q-dates__cell-wrap {
+  padding: 1px;
+  text-align: center;
+}
+
+.q-ui .q-dates__cell {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: 0 auto;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.q-ui .q-dates__cell:hover:not([data-disabled]) {
+  background: var(--tint);
+}
+
+.q-ui .q-dates__cell:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.q-ui .q-dates__cell[data-selected] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 650;
+}
+
+.q-ui .q-dates__cell[data-in-range]:not([data-selected]) {
+  background: var(--tint);
+  border-radius: 6px;
+}
+
+.q-ui .q-dates__cell[data-range-start]:not([data-selected]),
+.q-ui .q-dates__cell[data-range-end]:not([data-selected]) {
+  background: color-mix(in srgb, var(--accent) 24%, var(--surface));
+}
+
+.q-ui .q-dates__cell[data-today]:not([data-selected]) {
+  border-color: var(--accent);
+  font-weight: 650;
+}
+
+.q-ui .q-dates__cell[data-outside-range]:not([data-selected]) {
+  color: var(--muted);
+}
+
+.q-ui .q-dates__cell[data-disabled] {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.q-ui .q-dates__cell[data-unavailable] {
+  text-decoration: line-through;
+}
+
+.q-ui .q-dates__hint,
+.q-ui .q-dates__error {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.q-ui .q-dates__hint {
+  color: var(--muted);
+}
+
+.q-ui .q-dates__error {
+  color: var(--danger);
+}
+
+.q-ui .q-dates__value {
+  display: none;
+}
+
+.q-ui .q-dates[data-disabled] .q-dates__control {
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .q-ui .q-dates__trigger,
+  .q-ui .q-dates__clear,
+  .q-ui .q-dates__cell,
+  .q-ui .q-dates__prev,
+  .q-ui .q-dates__next {
+    transition: none;
+  }
+}

@@ -1,0 +1,201 @@
+/* Tour: spotlight backdrop, positioned step card, root-scoped targets. Scoped to .q-ui. */
+
+.q-ui .q-tour {
+  --tour-card-width: 320px;
+  --tour-dim: color-mix(in srgb, var(--ink) 48%, transparent);
+  display: grid;
+  gap: var(--gap);
+  justify-items: start;
+  font-family: var(--font);
+  color: var(--ink);
+}
+
+.q-ui .q-tour__trigger,
+.q-ui .q-tour__target,
+.q-ui .q-tour__action,
+.q-ui .q-tour__close {
+  font: inherit;
+  cursor: pointer;
+}
+
+.q-ui .q-tour__trigger {
+  min-height: var(--button-height);
+  padding: 6px 14px;
+  border: var(--border);
+  border-radius: var(--button-radius);
+  background: var(--button-bg);
+  color: var(--button-ink);
+  box-shadow: var(--shadow);
+}
+
+.q-ui .q-tour__trigger:disabled {
+  opacity: 0.5;
+  cursor: default;
+  box-shadow: none;
+}
+
+.q-ui .q-tour__targets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+}
+
+.q-ui .q-tour__target {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.q-ui .q-tour__target[data-tour-highlighted] {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.q-ui .q-tour__backdrop {
+  position: fixed !important;
+  inset: 0;
+  background: var(--tour-dim);
+}
+
+.q-ui .q-tour__spotlight {
+  position: fixed !important;
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 30%, transparent);
+  z-index: 55;
+}
+
+.q-ui .q-tour__positioner {
+  position: fixed !important;
+  z-index: 60;
+  width: var(--tour-card-width);
+  max-width: calc(100vw - 16px);
+}
+
+/* Zag toggles the closed card, backdrop and spotlight with the `hidden`
+   attribute; the card's `display: grid` below would otherwise override
+   the UA `[hidden]` rule and leave a closed tour visible. */
+.q-ui .q-tour [hidden] {
+  display: none !important;
+}
+
+.q-ui .q-tour__content {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.q-ui .q-tour__content:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.q-ui .q-tour__header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--gap);
+}
+
+.q-ui .q-tour__title {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.35;
+  letter-spacing: var(--tracking);
+}
+
+.q-ui .q-tour__close {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  line-height: 1;
+}
+
+.q-ui .q-tour__description {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--body-size);
+  line-height: var(--leading);
+}
+
+.q-ui .q-tour__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+  flex-wrap: wrap;
+}
+
+.q-ui .q-tour__progress {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.q-ui .q-tour__actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.q-ui .q-tour__action {
+  min-height: var(--button-height);
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--button-radius);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.q-ui .q-tour__action--next,
+.q-ui .q-tour__action--finish {
+  border-color: var(--border);
+  background: var(--button-bg);
+  color: var(--button-ink);
+}
+
+.q-ui .q-tour__action:disabled,
+.q-ui .q-tour__action[data-disabled] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.q-ui .q-tour__arrow {
+  z-index: 1;
+}
+
+.q-ui .q-tour__arrow-tip {
+  width: 12px;
+  height: 12px;
+  background: var(--surface);
+  border-inline-start: var(--border);
+  border-top: var(--border);
+  transform: rotate(45deg);
+}
+
+.q-ui .q-tour__trigger:focus-visible,
+.q-ui .q-tour__target:focus-visible,
+.q-ui .q-tour__action:focus-visible,
+.q-ui .q-tour__close:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .q-ui .q-tour__backdrop,
+  .q-ui .q-tour__spotlight,
+  .q-ui .q-tour__positioner,
+  .q-ui .q-tour__content {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Quirk UI · Toggle fixture</title>
+    <style>
+      body { font-family: sans-serif; margin: 2rem; }
+      .q-toggle { padding: 0.4rem 0.9rem; }
+      .q-toggle[data-state="on"] { outline: 2px solid green; }
+    </style>
+  </head>
+  <body>
+    <div class="q-ui" id="app">
+      <section aria-label="React toggles">
+        <h2>React</h2>
+        <div data-fixture="react:a"></div>
+        <div data-fixture="react:b"></div>
+      </section>
+      <section aria-label="Vanilla toggles">
+        <h2>Vanilla</h2>
+        <div data-fixture="vanilla:a"></div>
+        <div data-fixture="vanilla:b"></div>
+      </section>
+      <div role="group" aria-label="Fixture lifecycle controls">
+        <button type="button" data-action="start">Start both</button>
+        <button type="button" data-action="update">Update both</button>
+        <button type="button" data-action="reset">Reset both</button>
+        <button type="button" data-action="stop">Stop both</button>
+      </div>
+      <output data-trace aria-live="polite"></output>
+    </div>
+    <script type="module">
+      import React from "react";
+      import { createRoot } from "react-dom/client";
+      import { Toggle } from "../ui/toggle.tsx";
+      import { createToggle } from "../vanilla/toggle.ts";
+
+      const containers = {};
+      document.querySelectorAll("[data-fixture]").forEach((el) => {
+        containers[el.getAttribute("data-fixture")] = el;
+      });
+      const instances = new Map();
+      const keyOf = (target, name) => target + ":" + name;
+
+      function recordFor(target, name) {
+        const key = keyOf(target, name);
+        if (!instances.has(key)) {
+          instances.set(key, {
+            target: target,
+            name: name,
+            callbacks: [],
+            events: [],
+            initial: null,
+            root: null,
+            setProps: null,
+            handle: null,
+            off: null,
+          });
+        }
+        return instances.get(key);
+      }
+
+      function traceOf(target, name) {
+        const key = keyOf(target, name);
+        const rec = instances.get(key);
+        const host = containers[key];
+        const btn = host ? host.querySelector("button") : null;
+        return {
+          target: target,
+          name: name,
+          mounted: Boolean(btn),
+          pressed: btn ? btn.getAttribute("aria-pressed") === "true" : null,
+          disabled: btn ? btn.hasAttribute("disabled") : null,
+          dataState: btn ? btn.getAttribute("data-state") : null,
+          id: btn ? btn.id : null,
+          text: btn ? btn.textContent.trim() : null,
+          callbacks: rec ? rec.callbacks.slice() : [],
+          events: rec ? rec.events.slice() : [],
+        };
+      }
+
+      function publish() {
+        const trace = document.querySelector("[data-trace]");
+        if (trace) {
+          trace.textContent = JSON.stringify([
+            traceOf("react", "a"),
+            traceOf("vanilla", "a"),
+          ]);
+        }
+      }
+
+      function start(target, name, options) {
+        const rec = recordFor(target, name);
+        if (rec.root || rec.handle) return traceOf(target, name);
+        const opts = Object.assign({}, options || {});
+        const label =
+          opts.children !== undefined ? opts.children : opts.label;
+        rec.initial = Object.assign(
+          { defaultPressed: false, disabled: false },
+          opts,
+          label !== undefined ? { label: label, children: label } : {},
+        );
+        const container = containers[keyOf(target, name)];
+        if (target === "react") {
+          function Harness() {
+            const pair = React.useState(rec.initial);
+            const props = pair[0];
+            rec.setProps = pair[1];
+            const userCallback = props.onPressedChange;
+            const rest = Object.assign({}, props);
+            delete rest.onPressedChange;
+            delete rest.label;
+            return React.createElement(
+              React.StrictMode,
+              null,
+              React.createElement(
+                Toggle,
+                Object.assign({}, rest, {
+                  onPressedChange: (value) => {
+                    rec.callbacks.push(value);
+                    if (userCallback) userCallback(value);
+                    publish();
+                  },
+                }),
+                props.children !== undefined ? props.children : props.label,
+              ),
+            );
+          }
+          rec.root = createRoot(container);
+          rec.root.render(React.createElement(Harness));
+        } else {
+          const vanillaOptions = {
+            label: rec.initial.label,
+            pressed: rec.initial.pressed,
+            defaultPressed: rec.initial.defaultPressed,
+            disabled: rec.initial.disabled,
+            onPressedChange: (value) => {
+              rec.callbacks.push(value);
+              publish();
+            },
+          };
+          rec.handle = createToggle(vanillaOptions, container);
+          rec.off = rec.handle.on("change", (value) => {
+            rec.events.push(value);
+            publish();
+          });
+        }
+        publish();
+        return traceOf(target, name);
+      }
+
+      function update(target, name, patch) {
+        const rec = recordFor(target, name);
+        const next = Object.assign({}, patch || {});
+        if (next.children !== undefined && next.label === undefined) {
+          next.label = next.children;
+        }
+        if (rec.setProps) {
+          rec.setProps((prev) => Object.assign({}, prev, next));
+        }
+        if (rec.handle) {
+          rec.handle.update(next);
+        }
+        publish();
+        return traceOf(target, name);
+      }
+
+      function stop(target, name) {
+        const rec = recordFor(target, name);
+        if (rec.root) {
+          rec.root.unmount();
+          rec.root = null;
+          rec.setProps = null;
+        }
+        if (rec.handle) {
+          if (rec.off) rec.off();
+          rec.handle.destroy();
+          rec.handle = null;
+          rec.off = null;
+        }
+        publish();
+        return traceOf(target, name);
+      }
+
+      function reset(target, name) {
+        const rec = recordFor(target, name);
+        const initial = rec.initial ? Object.assign({}, rec.initial) : {};
+        stop(target, name);
+        return start(target, name, initial);
+      }
+
+      function stopAll() {
+        ["react:a", "react:b", "vanilla:a", "vanilla:b"].forEach((key) => {
+          const parts = key.split(":");
+          stop(parts[0], parts[1]);
+        });
+      }
+
+      window.__toggle = {
+        start: start,
+        update: update,
+        reset: reset,
+        stop: stop,
+        stopAll: stopAll,
+        trace: traceOf,
+        traces: () => [
+          traceOf("react", "a"),
+          traceOf("react", "b"),
+          traceOf("vanilla", "a"),
+          traceOf("vanilla", "b"),
+        ],
+      };
+
+      document.querySelectorAll("[data-action]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const action = btn.getAttribute("data-action");
+          if (action === "start") {
+            start("react", "a", { children: "Alpha" });
+            start("vanilla", "a", { label: "Alpha" });
+          } else if (action === "update") {
+            update("react", "a", { disabled: false });
+            update("vanilla", "a", { disabled: false });
+          } else if (action === "reset") {
+            reset("react", "a");
+            reset("vanilla", "a");
+          } else if (action === "stop") {
+            stop("react", "a");
+            stop("vanilla", "a");
+          }
+        });
+      });
+      publish();
+    </script>
+  </body>
+</html>

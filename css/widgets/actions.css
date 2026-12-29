@@ -1,0 +1,61 @@
+/* Actions: square icon-only buttons and token-sized spinners.
+   Scoped to .q-ui; themed via custom properties. The spinner sizes declare
+   --spinner-size/--spinner-width locally on the element. */
+
+/* --- IconButton --- */
+
+/* Square at the Button height token; padding drops the Button label inset
+   so the width is exactly --button-height in every state, pending included. */
+.q-ui .q-icon-button {
+  width: var(--button-height);
+  min-width: var(--button-height);
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  flex: none;
+}
+
+/* The icon is the sole visible affordance, so it stays visible even when
+   the decorative-icon setting sets --button-icon to none (which hides
+   ordinary Button icons). This outranks the base .q-button-icon rule. */
+.q-ui .q-icon-button .q-button-icon {
+  display: block;
+}
+
+.q-ui .q-icon-button .q-button-icon svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+/* --- Spinner --- */
+
+.q-ui .q-spinner {
+  display: inline-block;
+  box-sizing: border-box;
+  flex: none;
+  width: var(--spinner-size, 16px);
+  height: var(--spinner-size, 16px);
+  border-width: var(--spinner-width, 2px);
+}
+
+.q-ui .q-spinner-sm {
+  --spinner-size: 12px;
+  --spinner-width: 2px;
+}
+
+.q-ui .q-spinner-md {
+  --spinner-size: 16px;
+  --spinner-width: 2px;
+}
+
+.q-ui .q-spinner-lg {
+  --spinner-size: 24px;
+  --spinner-width: 3px;
+}
+
+/* Still indicator under reduced motion: no rotation, ring stays visible. */
+@media (prefers-reduced-motion: reduce) {
+  .q-ui .q-spinner {
+    animation: none;
+  }
+}

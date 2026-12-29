@@ -1,0 +1,49 @@
+{
+  "name": "@zpyoung/quirk-core",
+  "version": "0.2.0",
+  "description": "Framework-agnostic Quirk UI contracts, registry, and Zag machines",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@zag-js/accordion": "1.50.0",
+    "@zag-js/carousel": "1.50.0",
+    "@zag-js/combobox": "1.50.0",
+    "@zag-js/date-picker": "1.50.0",
+    "@zag-js/dialog": "1.50.0",
+    "@zag-js/menu": "1.50.0",
+    "@zag-js/number-input": "1.50.0",
+    "@zag-js/popover": "1.50.0",
+    "@zag-js/select": "1.50.0",
+    "@zag-js/slider": "1.50.0",
+    "@zag-js/splitter": "1.50.0",
+    "@zag-js/tabs": "1.50.0",
+    "@zag-js/toggle": "1.50.0",
+    "@zag-js/tooltip": "1.50.0",
+    "@zag-js/tour": "1.50.0",
+    "@zag-js/tree-view": "1.50.0",
+    "prosemirror-commands": "1.7.3",
+    "prosemirror-history": "1.5.3",
+    "prosemirror-keymap": "1.2.3",
+    "prosemirror-model": "1.26.0",
+    "prosemirror-schema-list": "1.6.1",
+    "prosemirror-state": "1.4.4",
+    "prosemirror-view": "1.46.0"
+  }
+}

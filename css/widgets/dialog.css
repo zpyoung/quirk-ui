@@ -1,0 +1,267 @@
+/* Dialog (FAB-553) and Drawer (FAB-557): backdrop, centered positioner,
+   content panel, pinned drawer header/footer and scrollable body.
+   Scoped to .q-ui; themed via the saved custom properties. Drawer shares
+   the q-dialog__* part classes and adds q-drawer modifiers; edge
+   placement uses logical properties so start/end flip in RTL. */
+
+.q-ui .q-dialog__backdrop {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in srgb, var(--ink) 48%, transparent);
+}
+
+.q-ui .q-dialog__positioner {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  box-sizing: border-box;
+}
+
+.q-ui .q-dialog__content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  box-sizing: border-box;
+  width: min(30rem, 100%);
+  max-height: min(85dvh, 100%);
+  overflow-y: auto;
+  padding: calc(var(--gap) * 1.25);
+  background: var(--surface);
+  color: var(--ink);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  font-family: var(--font);
+  font-size: var(--body-size);
+  line-height: var(--leading);
+}
+
+.q-ui .q-dialog [hidden],
+.q-ui .q-dialog__content[hidden],
+.q-ui .q-dialog__backdrop[hidden],
+.q-ui .q-dialog__positioner[hidden] {
+  display: none !important;
+}
+
+.q-ui .q-dialog__children {
+  display: contents;
+}
+
+.q-ui .q-dialog__title {
+  margin: 0;
+  padding-inline-end: 2.5rem;
+  font-size: 1.125rem;
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.q-ui .q-dialog__description {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.q-ui .q-dialog__close {
+  position: absolute;
+  inset-block-start: 0.75rem;
+  inset-inline-end: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius) * 0.5);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.125rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.q-ui .q-dialog__close:hover {
+  border-color: var(--line);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.q-ui .q-dialog__close:focus-visible,
+.q-ui .q-dialog__trigger:focus-visible,
+.q-ui .q-dialog__content:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.q-ui .q-dialog__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--button-height, 2rem);
+  padding: 0.35rem 0.85rem;
+  border: var(--border);
+  border-radius: var(--button-radius, var(--radius));
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.q-ui .q-dialog__trigger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .q-ui .q-dialog__backdrop[data-state="open"] {
+    animation: q-dialog-fade 0.18s ease-out;
+  }
+
+  .q-ui .q-dialog__content[data-state="open"] {
+    animation: q-dialog-in 0.18s ease-out;
+  }
+
+  .q-ui .q-drawer__content[data-state="open"] {
+    animation: q-drawer-in 0.22s ease-out;
+  }
+}
+
+@keyframes q-dialog-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes q-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes q-drawer-in {
+  from {
+    opacity: 0.6;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* --- Drawer (composed on Dialog parts) --- */
+
+.q-ui .q-drawer__positioner {
+  display: block;
+  padding: 0;
+}
+
+.q-ui .q-drawer__content {
+  position: absolute;
+  gap: 0;
+  max-height: none;
+  overflow: hidden;
+  padding: 0;
+  border-radius: 0;
+}
+
+.q-ui .q-drawer__content[data-edge="start"] {
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: min(24rem, 90vw);
+  max-width: 90vw;
+  height: 100%;
+  border-block: none;
+  border-inline-start: none;
+  border-start-end-radius: var(--radius);
+  border-end-end-radius: var(--radius);
+}
+
+.q-ui .q-drawer__content[data-edge="end"] {
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: min(24rem, 90vw);
+  max-width: 90vw;
+  height: 100%;
+  border-block: none;
+  border-inline-end: none;
+  border-start-start-radius: var(--radius);
+  border-end-start-radius: var(--radius);
+}
+
+.q-ui .q-drawer__content[data-edge="top"] {
+  inset-block-start: 0;
+  inset-inline: 0;
+  width: 100%;
+  max-height: 85dvh;
+  border-inline: none;
+  border-block-start: none;
+  border-end-start-radius: var(--radius);
+  border-end-end-radius: var(--radius);
+}
+
+.q-ui .q-drawer__content[data-edge="bottom"] {
+  inset-block-end: 0;
+  inset-inline: 0;
+  width: 100%;
+  max-height: 85dvh;
+  border-inline: none;
+  border-block-end: none;
+  border-start-start-radius: var(--radius);
+  border-start-end-radius: var(--radius);
+}
+
+.q-ui .q-drawer__header {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: var(--gap);
+  padding: var(--gap);
+  border-block-end: 1px solid var(--line);
+}
+
+.q-ui .q-drawer__header .q-dialog__title {
+  padding-inline-end: 0;
+}
+
+.q-ui .q-drawer__header .q-dialog__close {
+  position: static;
+  flex: none;
+  margin-inline-start: auto;
+}
+
+.q-ui .q-drawer__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--gap);
+}
+
+.q-ui .q-drawer__footer {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  padding: var(--gap);
+  border-block-start: 1px solid var(--line);
+  font-size: 0.875rem;
+  color: var(--muted);
+}
