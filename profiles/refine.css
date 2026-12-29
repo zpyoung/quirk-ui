@@ -1,0 +1,207 @@
+.pf-refine {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.pf-refine-controls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: end;
+  gap: 8px 10px;
+}
+
+.pf-refine-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  color: var(--pf-muted);
+  font-size: 0.8125rem;
+}
+
+.pf-refine-progress progress {
+  width: min(100%, 12rem);
+  accent-color: var(--pf-accent);
+}
+
+.pf-refine-heading h3,
+.pf-refine-heading p,
+.pf-refine-status h3,
+.pf-refine-reference h4 {
+  margin: 0;
+}
+
+.pf-refine-heading h3 {
+  margin-top: 3px;
+  font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+}
+
+.pf-refine-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: stretch;
+}
+
+.pf-workbench .pf-refine .pf-refine-side {
+  padding: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pf-refine-label {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 10px 14px;
+  font-size: 0.875rem;
+}
+
+.pf-refine-label span {
+  color: var(--pf-muted);
+  overflow-wrap: anywhere;
+}
+
+.pf-refine-side .sample-view {
+  min-height: 250px;
+  flex: 1 0 auto;
+}
+
+.pf-refine-side .sample-view[data-page-preview] {
+  min-height: 0;
+}
+
+.pf-refine-side .sample-flowchart {
+  height: 420px;
+}
+
+.pf-refine-side .pf-refine-pick {
+  margin: auto 12px 12px;
+  justify-content: space-between;
+}
+
+.pf-refine-side .pf-screen {
+  margin-bottom: 12px;
+}
+
+.pf-refine-empty {
+  padding: 12px;
+  flex: 1;
+}
+
+.pf-refine kbd {
+  font: inherit;
+  min-width: 1.3em;
+  text-align: center;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  margin-inline-start: 0.25em;
+  padding: 0 0.2em;
+}
+
+.pf-refine-tools {
+  align-items: center;
+}
+
+.pf-refine-reference {
+  width: min(100%, 50rem);
+}
+
+.pf-motion-preview {
+  padding: 12px 14px;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font: 0.875rem var(--font);
+}
+
+.pf-motion-details {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.pf-motion-details[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.pf-motion-details > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pf-motion-details span {
+  display: block;
+  padding-top: 8px;
+}
+
+/* The playground shell is not part of the reusable component stylesheet. */
+.app[data-motion="reduced"],
+.app[data-motion="reduced"] *,
+.app[data-motion="reduced"] *::before,
+.app[data-motion="reduced"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+.app[data-motion="reduced"] .q-ui .q-button:enabled:active {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app,
+  .app *,
+  .app::before,
+  .app::after,
+  .app *::before,
+  .app *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pf-motion-preview[data-reduced="false"] .pf-motion-details {
+    transition:
+      grid-template-rows 180ms ease-out,
+      opacity 180ms ease-out;
+  }
+
+  /* Only the alternative sample may demonstrate motion inside a reduced shell. */
+  .app[data-motion="reduced"]
+    .pf-refine-pair
+    > .pf-refine-side
+    + .pf-refine-side
+    .pf-motion-preview[data-reduced="false"]
+    .pf-motion-details {
+    transition:
+      grid-template-rows 180ms ease-out,
+      opacity 180ms ease-out !important;
+  }
+}
+
+@media (max-width: 840px) {
+  .pf-refine {
+    gap: 10px;
+  }
+
+  .pf-refine-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .pf-refine-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pf-refine-side .sample-view:not([data-page-preview]) {
+    min-height: 0;
+  }
+}

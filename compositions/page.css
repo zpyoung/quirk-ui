@@ -6,8 +6,9 @@
   min-height: 0;
   overflow: auto;
   isolation: isolate;
-  font-size: 14px;
-  line-height: 1.45;
+  /* Profile pages follow the resolved reading scale; legacy previews keep
+     their original compact composition scale. */
+  font: var(--profile-reading, 14px/1.45 var(--font));
 }
 
 :where(.qp-page) :where(h1, h2, h3, p, figure) {

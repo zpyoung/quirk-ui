@@ -1,0 +1,28 @@
+.pf-screen {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 8px;
+  background: var(--pf-bg);
+  box-shadow: inset 0 0 0 1px var(--pf-border);
+}
+.pf-screen > iframe,
+.pf-screen > img {
+  position: absolute;
+  display: block;
+  inset: 0 auto auto 0;
+  border: 0;
+  max-width: none;
+  pointer-events: none;
+}
+.pf-screen > iframe {
+  transform-origin: top left;
+}
+.pf-screen > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}

@@ -31,6 +31,7 @@ import {
   type VoteV2,
 } from "../trials";
 import { pairedPropsFor, tokenNames, tokens, type Style } from "../styles";
+import { darkStudies } from "../dark";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const fixtures = join(root, "tests", "fixtures");
@@ -61,6 +62,19 @@ eq(
   JSON.parse(readFileSync(join(root, "quirk-style.json"), "utf8")),
   "saved session replays to the exported profile, including study variants",
 );
+const savedDark = JSON.parse(
+  readFileSync(join(root, "dark-theme.json"), "utf8"),
+);
+for (const { topic, token, options } of darkStudies) {
+  const pick = currentStyle.variants?.[topic];
+  if (pick) {
+    eq(
+      savedDark[token],
+      options.find(([id]) => id === pick)?.[2],
+      `dark palette matches ${topic}`,
+    );
+  }
+}
 
 // --- Replay of the saved v1 session: 115 votes across 41 topics ---
 eq(saved.votes.length, 115, "saved v1 vote count");

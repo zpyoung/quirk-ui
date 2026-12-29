@@ -45,9 +45,9 @@ select:focus-visible {
   display: flex;
   flex-direction: column;
 }
-header {
+.app > header {
   display: grid;
-  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  grid-template-columns: max-content minmax(max-content, 1fr) max-content;
   column-gap: 16px;
   align-items: center;
   border-bottom: 1px solid var(--rule);
@@ -121,9 +121,7 @@ header {
   flex: none;
   white-space: nowrap;
 }
-/* Long/short pieces of the one continue label. The .app/header prefix
-   outranks the generic `.actions span` rules in library.css/test.css,
-   which otherwise hide both pieces or show both at once. */
+/* Keep one continue label visible despite the shared action-label rules. */
 .app header .actions .continue-new .continue-label-full {
   display: inline;
 }
@@ -170,7 +168,10 @@ header {
     0 0 0 1px #14142008;
   background: white;
 }
-.app header .segment button {
+.app > header .segment {
+  justify-self: center;
+}
+.app > header .segment button {
   flex: 1 0 auto;
   font-size: 13px;
   padding: 7px 16px;
@@ -525,6 +526,54 @@ output {
   min-height: 0;
   min-width: 0;
 }
+.profiles-shell {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+}
+.profile-notice {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 8px clamp(8px, 3vw, 24px);
+  border-bottom: 1px solid var(--rule);
+}
+.profile-notice .btn {
+  padding: 5px 9px;
+  border-color: var(--rule);
+}
+.personal-test-action {
+  white-space: nowrap;
+}
+.profile-preview-toggle {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.profile-preview-toggle[aria-pressed="true"] {
+  border-color: currentColor;
+}
+.app > header .segment button:last-child:not([aria-pressed="true"]) {
+  color: var(--shell-profile-link, #423abc);
+}
+.app[data-theme="dark"] {
+  --shell-profile-link: var(--shell-accent);
+}
+.app[data-theme="dark"] .profile-notice .btn:hover {
+  color: var(--shell-ink);
+  background: var(--shell-selection);
+}
+.app[data-motion="reduced"],
+.app[data-motion="reduced"] *,
+.app[data-motion="reduced"] *::before,
+.app[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
 .workspace {
   flex: 1;
   min-width: 0;
@@ -601,27 +650,38 @@ article {
 .mobile {
   max-width: 390px;
 }
-@media (max-width: 1280px) {
-  .wordmark span {
+@media (max-width: 1500px) {
+  .wordmark span,
+  .app > header .segment svg {
     display: none;
   }
-  .app header .segment button {
+  .app > header .segment button {
     font-size: 12.5px;
     padding: 7px 11px;
   }
 }
-@media (max-width: 1100px) {
+@media (max-width: 1220px) {
+  .app > header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    height: auto;
+    padding-block: 8px;
+    row-gap: 8px;
+  }
+  .app > header .wordmark {
+    grid-area: 1 / 1;
+  }
+  .app > header .actions {
+    grid-area: 1 / 2;
+  }
+  .app > header .segment {
+    grid-area: 2 / 1 / 3 / -1;
+    max-width: 100%;
+  }
   .actions span:not(.continue-label-full):not(.continue-label-short) {
     display: none;
   }
 }
 @media (max-width: 1000px) {
-  .app header .actions .continue-new .continue-label-full {
-    display: none;
-  }
-  .app header .actions .continue-new .continue-label-short {
-    display: inline;
-  }
   .compare {
     gap: 12px;
     padding: 12px;
@@ -631,23 +691,8 @@ article {
     padding-inline: 17px;
   }
 }
-/* Five view buttons crowd the one-row header above the mobile two-row
-   layout; labels alone stay clear until the row has room for icons. */
-@media (min-width: 681px) and (max-width: 900px) {
-  .app header .segment svg {
-    display: none;
-  }
-}
-@media (min-width: 681px) and (max-width: 750px) {
-  .app > header .wordmark > svg {
-    display: none;
-  }
-  .app > header .segment button {
-    padding-inline: 6px;
-  }
-}
 @media (max-width: 800px) {
-  header {
+  .app > header {
     padding: 0 12px;
     column-gap: 8px;
   }
@@ -675,12 +720,9 @@ article {
   .wordmark > svg {
     width: 23px;
   }
-  .app header .segment button {
+  .app > header .segment button {
     font-size: 12px;
     padding: 7px 6px;
-  }
-  .app header .segment svg {
-    display: none;
   }
   .actions {
     gap: 4px;
@@ -688,25 +730,8 @@ article {
   .actions button {
     padding: 7px;
   }
-  header {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto;
-    height: auto;
-    padding: 8px;
-    column-gap: 8px;
-    row-gap: 8px;
-  }
-  .wordmark {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  header .segment {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-  .actions {
-    grid-column: 2;
-    grid-row: 1;
+  .app > header {
+    padding-inline: 8px;
   }
   .continue-new.caught-up {
     padding: 7px;
@@ -721,36 +746,36 @@ article {
     border-radius: 11px;
   }
 }
-@media (max-width: 360px) {
-  .app header .segment svg {
-    display: none;
-  }
-  .app header .segment button {
-    font-size: 11px;
-    padding-inline: 3px;
+@media (max-width: 490px) {
+  .app > header .segment {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    justify-self: stretch;
   }
 }
-@media (max-width: 320px) {
-  .app:has(.lib) > header .wordmark > svg {
+@media (max-width: 360px) {
+  .app > header .wordmark > svg {
     display: none;
+  }
+}
+@media (max-width: 300px) {
+  .app > header .actions {
+    grid-area: 2 / 1 / 3 / -1;
+    justify-self: start;
+  }
+  .app > header .actions:empty {
+    display: none;
+  }
+  .app > header .segment {
+    grid-area: 3 / 1 / 4 / -1;
   }
 }
 
 /* Shell colors live outside the specimen token namespace. In particular,
    don't set color-scheme on .app or body: a preview can be explicitly light. */
 body:has(.app[data-theme="dark"]) {
-  --shell-bg: #11151d;
-  --shell-surface: #1d2430;
-  --shell-ink: #f1f5fb;
-  --shell-accent: #65d4e7;
-  --shell-on-accent: #081b22;
-  --shell-control: #121822;
-  --shell-selection: #194650;
-  --shell-positive: #63d9a4;
-  --shell-dot: #505e74;
-  --shell-scrim: rgb(0 0 0 / 0.64);
-  --rule: #536076;
-  --quiet: #afbcd0;
+  --rule: var(--shell-line);
+  --quiet: var(--shell-muted);
   background: var(--shell-bg);
   color: var(--shell-ink);
 }
@@ -876,7 +901,7 @@ body:has(.app[data-theme="dark"]) .playground-backdrop {
 }
 .app[data-theme="dark"] > main > .workspace > .canvas {
   background:
-    radial-gradient(var(--shell-dot) 0.85px, transparent 1px) 0 0/16px 16px,
+    radial-gradient(var(--shell-flow-dot) 0.85px, transparent 1px) 0 0/16px 16px,
     var(--shell-bg);
   > article > :is(.frame, .pick) {
     background: var(--shell-surface);

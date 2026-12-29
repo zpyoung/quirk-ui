@@ -34,6 +34,7 @@ import "@fontsource/ibm-plex-mono/latin-400.css";
 import "@fontsource/lora/latin-400.css";
 import "@fontsource/lora/latin-700.css";
 import "./main.css";
+import darkTheme from "./dark-theme.json";
 import { colors, fonts, inMode, presets, tokens, type Style } from "./styles";
 import { isDarkTopic } from "./catalog";
 import Preview, { useDemo, type Scene } from "./Preview";
@@ -58,6 +59,10 @@ import Library, { CopyButton, setup } from "./Library";
 import { Drawer, Slider, theme } from "./ui";
 import { pageByName, pages } from "./compositions/catalog";
 import Studio from "./compositions/Studio";
+import Profiles from "./profiles/Profiles";
+import { activeProfile, initialSpace, resolveStyle } from "./profiles/model";
+import { loadSpace, saveSpace } from "./profiles/storage";
+import type { Space } from "./profiles/types";
 const scenes = {
   Workspace: "workspace",
   Inbox: "inbox",
@@ -70,7 +75,7 @@ type View = Scene | "Components" | keyof typeof scenes | StudyId;
 function group<T extends string | number | boolean>(
   label: string,
   values: readonly T[],
-  active: T,
+  active: T | null,
   set: (v: T) => void,
   labels: React.ReactNode[],
 ) {
@@ -90,16 +95,31 @@ function group<T extends string | number | boolean>(
 }
 const key = "quirk.playground.v1";
 const appearanceKey = "quirk.playground.appearance";
+function stored(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+function persistLegacy(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // The playground is still usable when browser storage is unavailable.
+  }
+}
 function initial(): { pair: Style[]; saved: Style[] } {
-  return (
-    JSON.parse(localStorage.getItem(key) ?? "null") ?? {
-      pair: presets.slice(0, 2),
-      saved: [],
-    }
-  );
+  try {
+    const value = JSON.parse(stored(key) ?? "null");
+    if (value) return value;
+  } catch {
+    // A bad playground snapshot should not prevent the app from opening.
+  }
+  return { pair: presets.slice(0, 2), saved: [] };
 }
 function savedSession(): Session | null {
-  const raw = localStorage.getItem(sessionKey);
+  const raw = stored(sessionKey);
   if (!raw) return null;
   try {
     return migrateSession(JSON.parse(raw));
@@ -110,9 +130,27 @@ function savedSession(): Session | null {
 const { tokens: canonicalTokens, ...canonicalProfile } = theme;
 const canonicalStyle = canonicalProfile as unknown as Style;
 
-function savedStyle(): Style {
-  const saved = savedSession();
-  return saved ? results(saved).style : canonicalStyle;
+function refreshPersonalBaseline(space: Space, style: Style): Space {
+  const personal = space.profiles.find(({ id }) => id === "personal");
+  if (!personal || personal.history.length > 0) return space;
+
+  const [baseline] = initialSpace(style).profiles;
+  const fields = baseline.answered;
+  if (
+    fields.length === Object.keys(personal.changes).length &&
+    fields.every((field) => baseline.changes[field] === personal.changes[field])
+  ) {
+    return space;
+  }
+
+  return {
+    ...space,
+    profiles: space.profiles.map((profile) =>
+      profile === personal
+        ? { ...personal, changes: baseline.changes, answered: fields }
+        : profile,
+    ),
+  };
 }
 function compositionNameFromHash(hash: string): string | null {
   const parts = hash.replace(/^#\/?/, "").split("/").filter(Boolean);
@@ -130,21 +168,39 @@ function compositionNameFromHash(hash: string): string | null {
 function isLibraryHash(hash: string): boolean {
   return hash.replace(/^#\/?/, "").split("/")[0] === "library";
 }
+type ProfileRoute = "profiles" | "refine";
+function profileRouteFromHash(hash: string): ProfileRoute | null {
+  const [section, tab] = hash.replace(/^#\/?/, "").split("/");
+  return section === "profiles"
+    ? tab === "refine"
+      ? "refine"
+      : "profiles"
+    : null;
+}
+
 function App() {
   const [data, setData] = useState(initial);
   const { pair, saved } = data;
-  useEffect(() => localStorage.setItem(key, JSON.stringify(data)), [data]);
-  const [dark, setDark] = useState(
-    () => localStorage.getItem(appearanceKey) === "dark",
-  );
+  useEffect(() => persistLegacy(key, JSON.stringify(data)), [data]);
+  const [dark, setDark] = useState(() => stored(appearanceKey) === "dark");
   function toggleAppearance() {
     const next = !dark;
     setDark(next);
-    localStorage.setItem(appearanceKey, next ? "dark" : "light");
+    persistLegacy(appearanceKey, next ? "dark" : "light");
     setData((current) => ({
       ...current,
       pair: current.pair.map((s) => inMode(s, next)),
     }));
+    setProfilePreviews((current) =>
+      Object.fromEntries(
+        Object.entries(current).map(([i, preview]) => [
+          i,
+          preview.custom
+            ? { ...preview, custom: inMode(preview.custom, next) }
+            : preview,
+        ]),
+      ),
+    );
   }
   const [compare, setCompare] = useState(false);
   const [compositionName, setCompositionName] = useState(() =>
@@ -154,11 +210,86 @@ function App() {
   const lastLibraryHash = useRef(
     isLibraryHash(location.hash) ? location.hash : "#library",
   );
-  const [profileStyle, setProfileStyle] = useState(savedStyle);
+  const [profileStyle, setProfileStyle] = useState(() => {
+    const saved = savedSession();
+    return saved?.votes.length ? results(saved).style : canonicalStyle;
+  });
+  const [{ space, loadError }, setWorkspace] = useState<{
+    space: Space;
+    loadError: boolean;
+  }>(() => {
+    try {
+      return {
+        space: refreshPersonalBaseline(loadSpace(profileStyle), profileStyle),
+        loadError: false,
+      };
+    } catch {
+      return { space: initialSpace(profileStyle), loadError: true };
+    }
+  });
+  const [saveError, setSaveError] = useState("");
+  function persistSpace(next: Space) {
+    if (loadError) return;
+    try {
+      saveSpace(next);
+      setSaveError("");
+    } catch (error) {
+      setSaveError(
+        error instanceof Error
+          ? error.message
+          : "Couldn’t save profile changes.",
+      );
+    }
+  }
+  function updateSpace(next: Space) {
+    if (next === space) return;
+    setWorkspace({ space: next, loadError });
+    persistSpace(next);
+  }
+
+  const [profileRoute, setProfileRoute] = useState(() =>
+    profileRouteFromHash(location.hash),
+  );
+  const profileOrigin = useRef<string | null>(null);
+  const profileRouteRef = useRef(profileRoute);
+  function showProfileRoute(route: ProfileRoute | null) {
+    profileRouteRef.current = route;
+    setProfileRoute(route);
+  }
+  function openProfiles(route: ProfileRoute) {
+    if (!profileRouteRef.current) {
+      const hash = location.hash;
+      profileOrigin.current = hash;
+      if (isLibraryHash(hash)) lastLibraryHash.current = hash;
+    }
+    showProfileRoute(route);
+    const hash = route === "refine" ? "#profiles/refine" : "#profiles";
+    if (location.hash !== hash) location.hash = hash;
+  }
+
+  const profile = activeProfile(space);
+  const namedProfile = profile.id !== "personal";
+  const selectedProfile = useMemo(() => resolveStyle(space), [space]);
+  const resolvedProfile =
+    namedProfile || profile.history.length > 0 ? selectedProfile : profileStyle;
   const [library, setLibrary] = useState(() => compositionName === null);
   const [test, setTest] = useState<Session | null>(null);
+  const lastTestResults = useRef<Session | null>(null);
   useEffect(() => {
-    if (test) localStorage.setItem(sessionKey, JSON.stringify(test));
+    if (!test) return;
+    persistLegacy(sessionKey, JSON.stringify(test));
+    const previous = lastTestResults.current;
+    lastTestResults.current = test;
+    if (
+      previous &&
+      test.votes === previous.votes &&
+      test.base === previous.base
+    )
+      return;
+
+    const result = test.votes.length ? results(test).style : canonicalStyle;
+    setProfileStyle(result);
+    updateSpace(refreshPersonalBaseline(space, result));
   }, [test]);
   const [newWaiting, setNewWaiting] = useState<number | null>(null);
   useEffect(() => {
@@ -184,23 +315,41 @@ function App() {
     return () => query.removeEventListener("change", update);
   }, []);
   useEffect(() => {
-    const sync = () => {
-      const name = compositionNameFromHash(location.hash);
+    const sync = (event: HashChangeEvent) => {
+      const hash = location.hash;
+      const route = profileRouteFromHash(hash);
+      const previousRoute = profileRouteRef.current;
+      showProfileRoute(route);
+      if (route) {
+        if (!previousRoute) {
+          const origin = new URL(event.oldURL).hash;
+          profileOrigin.current = origin;
+          if (isLibraryHash(origin)) lastLibraryHash.current = origin;
+        }
+        return;
+      }
+      const leavingProfiles = previousRoute !== null;
+      const origin = profileOrigin.current;
+      profileOrigin.current = null;
+      if (leavingProfiles && origin === hash) return;
+      const name = compositionNameFromHash(hash);
       if (name) {
         if (compositionRef.current === null) {
           setLibrary(false);
           setTest(null);
           setCompare(false);
-          setProfileStyle(savedStyle());
         }
         compositionRef.current = name;
         setCompositionName(name);
         return;
       }
-      if (isLibraryHash(location.hash)) {
-        lastLibraryHash.current = location.hash;
+      if (isLibraryHash(hash)) {
+        lastLibraryHash.current = hash;
       }
-      if (compositionRef.current !== null) {
+      if (
+        compositionRef.current !== null ||
+        (leavingProfiles && isLibraryHash(hash))
+      ) {
         compositionRef.current = null;
         setCompositionName(null);
         setLibrary(true);
@@ -214,12 +363,41 @@ function App() {
   const [scene, setScene] = useState<View>("Dashboard");
   const [gallery, setGallery] = useState(initialGallery);
   const demo = useDemo();
-  const style = pair[active];
-  const replace = (next: Style) =>
-    setData({
-      ...data,
-      pair: pair.map((s, i) => (i === active ? next : s)),
+  const [profilePreviews, setProfilePreviews] = useState<
+    Record<number, { id: string; custom?: Style }>
+  >({});
+  const currentProfile = inMode(resolvedProfile, dark);
+  const selectedPreview = inMode(selectedProfile, dark);
+  const viewingProfile = profilePreviews[active]?.id === profile.id;
+  function previewStyle(index: number): Style {
+    const preview = profilePreviews[index];
+    if (preview?.id !== profile.id) return pair[index];
+    return preview.custom ?? selectedPreview;
+  }
+  const style = previewStyle(active);
+  function replacePair(next: Style) {
+    setData((current) => ({
+      ...current,
+      pair: current.pair.map((s, i) => (i === active ? next : s)),
+    }));
+  }
+  function clearProfilePreview() {
+    setProfilePreviews((current) => {
+      if (!(active in current)) return current;
+      const next = { ...current };
+      delete next[active];
+      return next;
     });
+  }
+  function replace(next: Style) {
+    if (!viewingProfile) replacePair(next);
+    else {
+      setProfilePreviews((current) => ({
+        ...current,
+        [active]: { id: profile.id, custom: next },
+      }));
+    }
+  }
   const change = (patch: Partial<Style>) => replace({ ...style, ...patch });
   function openComposition(name?: string) {
     const target =
@@ -228,9 +406,8 @@ function App() {
         : (compositionRef.current ?? pages[0]?.name);
     if (!target) return;
     if (isLibraryHash(location.hash)) lastLibraryHash.current = location.hash;
-    if (compositionRef.current === null) {
-      setProfileStyle(savedStyle());
-    }
+    showProfileRoute(null);
+    profileOrigin.current = null;
     compositionRef.current = target;
     setCompositionName(target);
     setLibrary(false);
@@ -246,19 +423,23 @@ function App() {
       openComposition();
       return;
     }
+    const fromProfiles = profileRouteRef.current !== null;
+    showProfileRoute(null);
+    profileOrigin.current = null;
     compositionRef.current = null;
     setCompositionName(null);
     setLibrary(mode === "library");
-    if (mode === "library") setProfileStyle(savedStyle());
     if (mode === "test") {
       setCompare(false);
-      setTest(savedSession() ?? start(style));
+      setTest(test ?? savedSession() ?? start(pair[active]));
     } else {
       setTest(null);
       setCompare(mode === "compare");
     }
-    if (compositionNameFromHash(location.hash)) {
+    if (fromProfiles || compositionNameFromHash(location.hash)) {
       if (mode === "library") location.hash = lastLibraryHash.current;
+      else if (fromProfiles)
+        history.pushState(null, "", location.pathname + location.search);
       else history.replaceState(null, "", location.pathname + location.search);
     }
   }
@@ -266,14 +447,13 @@ function App() {
     compositionRef.current = null;
     setCompositionName(null);
     setLibrary(false);
-    setTest(continueNew(savedSession() ?? start(style)));
+    setTest(continueNew(savedSession() ?? start(pair[active])));
   }
   const index = saved.findIndex(
     (s) => JSON.stringify(s) === JSON.stringify(style),
   );
   const remove = (i: number) =>
     setData({ ...data, saved: saved.filter((_, n) => i !== n) });
-  const currentProfile = inMode(profileStyle, dark);
   const darkPreferences = useMemo(() => {
     const entries = Object.entries(profileStyle.variants ?? {}).filter(([id]) =>
       isDarkTopic(id),
@@ -290,7 +470,7 @@ function App() {
     const profile = {
       ...style,
       tokens:
-        libraryExport && !dark && profileStyle === canonicalStyle
+        libraryExport && !dark && resolvedProfile === canonicalStyle
           ? canonicalTokens
           : tokens(style),
     };
@@ -323,6 +503,20 @@ function App() {
       )}
       {compare &&
         group("Edit style", [0, 1], active, choose, ["Edit A", "Edit B"])}
+      <button
+        className="btn profile-preview-toggle"
+        aria-pressed={viewingProfile}
+        onClick={() =>
+          viewingProfile
+            ? clearProfilePreview()
+            : setProfilePreviews((current) => ({
+                ...current,
+                [active]: { id: profile.id },
+              }))
+        }
+      >
+        Preview profile: {profile.name}
+      </button>
       <div className="presets">
         {presets.map((s) => (
           <button
@@ -368,7 +562,13 @@ function App() {
         <h2>Customize</h2>
         <button
           className="reset"
-          onClick={() => replace(presets.find((p) => p.name === style.name)!)}
+          onClick={() =>
+            replace(
+              viewingProfile
+                ? selectedPreview
+                : (presets.find((p) => p.name === style.name) ?? presets[0]),
+            )
+          }
         >
           <RotateCcw />
           Reset
@@ -528,7 +728,15 @@ function App() {
         : [...results(test).tracks.values()].some((t) => t.pair);
   }
   return (
-    <div className="app" data-theme={dark ? "dark" : "light"}>
+    <div
+      className="app"
+      data-theme={dark ? "dark" : "light"}
+      data-motion={
+        resolvedProfile.motion === "reduced" || style.motion === "reduced"
+          ? "reduced"
+          : undefined
+      }
+    >
       <header>
         <div className="wordmark">
           <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
@@ -559,17 +767,34 @@ function App() {
         </div>
         {group(
           "View",
-          ["library", "compositions", "single", "compare", "test"] as const,
-          compositionName
-            ? "compositions"
-            : library
-              ? "library"
-              : test
-                ? "test"
-                : compare
-                  ? "compare"
-                  : "single",
-          switchMode,
+          [
+            "library",
+            "compositions",
+            "single",
+            "compare",
+            "test",
+            "profiles",
+          ] as const,
+          profileRoute === "refine"
+            ? "test"
+            : profileRoute === "profiles"
+              ? "profiles"
+              : compositionName
+                ? "compositions"
+                : library
+                  ? "library"
+                  : test
+                    ? namedProfile
+                      ? null
+                      : "test"
+                    : compare
+                      ? "compare"
+                      : "single",
+          (mode) => {
+            if (mode === "profiles") openProfiles("profiles");
+            else if (mode === "test" && namedProfile) openProfiles("refine");
+            else switchMode(mode);
+          },
           [
             <>
               <LibraryIcon />
@@ -589,11 +814,27 @@ function App() {
             </>,
             <>
               <ScanEye />
-              Style test
+              {namedProfile ? "Profile test" : "Style test"}
+            </>,
+            <>
+              <Layers />
+              Profiles
             </>,
           ],
         )}
-        {compositionName ? (
+        {profileRoute ? (
+          <div className="actions">
+            <button
+              className="btn personal-test-action"
+              aria-label="Open standard style test"
+              title="Open standard style test"
+              onClick={() => switchMode("test")}
+            >
+              <ScanEye />
+              Style test
+            </button>
+          </div>
+        ) : compositionName ? (
           <div className="actions" />
         ) : library ? (
           <div className="actions">
@@ -608,7 +849,11 @@ function App() {
             ) : (
               <button
                 className="btn continue-new"
-                aria-label="Continue new only"
+                aria-label={
+                  namedProfile
+                    ? "Continue new only (standard style test)"
+                    : "Continue new only"
+                }
                 title={
                   newWaiting === null
                     ? "Answer just the new questions"
@@ -623,10 +868,13 @@ function App() {
               >
                 <ArrowRight />
                 <span className="continue-label-full">
-                  Continue new only{newLeft > 0 ? ` · ${newLeft} left` : ""}
+                  {namedProfile
+                    ? "Continue personal topics"
+                    : "Continue new only"}
+                  {newLeft > 0 ? ` · ${newLeft} left` : ""}
                 </span>
                 <span className="continue-label-short">
-                  New only{newLeft > 0 ? ` · ${newLeft}` : ""}
+                  New{newLeft > 0 ? ` · ${newLeft}` : ""}
                 </span>
               </button>
             )}
@@ -715,7 +963,9 @@ function App() {
             </button>
             <button
               className="btn black"
-              onClick={() => download(withDarkPreferences(style))}
+              onClick={() =>
+                download(viewingProfile ? style : withDarkPreferences(style))
+              }
               aria-label="Export style"
             >
               <Download />
@@ -724,7 +974,28 @@ function App() {
           </div>
         )}
       </header>
-      {compositionName ? (
+      {(loadError || saveError !== "") && (
+        <div className="profile-notice" role="alert">
+          {loadError
+            ? "Saved profiles couldn’t be loaded. Changes made here won’t be saved, and the stored workspace won’t be overwritten."
+            : `${saveError} Keep this page open and retry or export your profile.`}
+          {saveError && (
+            <button className="btn" onClick={() => persistSpace(space)}>
+              Retry save
+            </button>
+          )}
+        </div>
+      )}
+      {profileRoute ? (
+        <div className="profiles-shell">
+          <Profiles
+            key={profileRoute}
+            space={space}
+            update={updateSpace}
+            dark={dark}
+          />
+        </div>
+      ) : compositionName ? (
         <div className="compositions-shell">
           <Studio
             page={pageByName.get(compositionName) ?? pages[0]}
@@ -739,11 +1010,11 @@ function App() {
           session={test}
           dark={dark}
           update={setTest}
-          base={style}
+          base={pair[active]}
           download={download}
           apply={(result) => {
-            setProfileStyle(result);
-            replace(result);
+            clearProfilePreview();
+            replacePair(result);
             switchMode("single");
           }}
         />
@@ -847,9 +1118,13 @@ function App() {
               </button>
             </div>
             <div className={"canvas" + (compare ? " compare" : "")}>
-              {pair.map((entry, i) => {
+              {pair.map((_, i) => {
                 if (!compare && i !== active) return null;
-                const s = withDarkPreferences(entry);
+                const entry = previewStyle(i);
+                const s =
+                  profilePreviews[i]?.id === profile.id
+                    ? entry
+                    : withDarkPreferences(entry);
                 return (
                   <article key={i} className={mobile ? "mobile" : ""}>
                     {compare && (
@@ -888,5 +1163,10 @@ function App() {
       )}
     </div>
   );
+}
+// The drawer is portalled outside the app. Share the saved palette with it
+// without changing the theme of light specimens inside a dark playground.
+for (const [name, value] of Object.entries(darkTheme)) {
+  document.body.style.setProperty(`--shell-${name.slice(2)}`, value);
 }
 createRoot(document.getElementById("root")!).render(<App />);

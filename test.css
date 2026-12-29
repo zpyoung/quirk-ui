@@ -14,17 +14,17 @@ header .segment button {
 .app[data-theme="dark"] .style-test,
 .style-test[data-dark-scope] {
   color-scheme: dark;
-  --test-bg: var(--shell-bg, #11151d);
-  --test-surface: var(--shell-surface, #1d2430);
-  --test-ink: var(--shell-ink, #f1f5fb);
-  --test-accent: var(--shell-accent, #65d4e7);
-  --test-control: var(--shell-control, #121822);
-  --test-tint: var(--shell-selection, #194650);
-  --test-on-accent: var(--shell-control, #121822);
+  --test-bg: var(--shell-bg);
+  --test-surface: var(--shell-surface);
+  --test-ink: var(--shell-ink);
+  --test-accent: var(--shell-accent);
+  --test-control: var(--shell-control);
+  --test-tint: var(--shell-selection);
+  --test-on-accent: var(--shell-on-accent);
   --test-ring: color-mix(in srgb, var(--test-accent) 28%, transparent);
   --test-rule: var(--rule);
-  --rule: #536076;
-  --quiet: #afbcd0;
+  --rule: var(--shell-line);
+  --quiet: var(--shell-muted);
   color: var(--test-ink);
 }
 .subjects {

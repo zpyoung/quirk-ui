@@ -2,7 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { PNG } from "pngjs";
 import { darkStudies } from "../dark";
-import saved from "../quirk-style-test.json" with { type: "json" };
+import { isDarkTopic } from "../catalog";
+import sessionHistory from "../quirk-style-test.json" with { type: "json" };
 import { sessionKey } from "../trials";
 
 const button = (page: Page, name: string) =>
@@ -60,6 +61,13 @@ test("dark drawer stays above the chart and exposes a legible title on mobile", 
 test("the dark round shows distinct dark pairs, resumes in place and exports only the selected dark overrides", async ({
   page,
 }) => {
+  // Start just before the dark round, retaining the real component and page choices.
+  const saved = {
+    base: sessionHistory.base,
+    votes: sessionHistory.votes.filter((vote) => !isDarkTopic(vote.topic)),
+    active: "style",
+    review: true,
+  };
   await page.setViewportSize({ width: 1280, height: 920 });
   await page.goto("/");
   await page.evaluate(

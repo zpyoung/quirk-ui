@@ -172,9 +172,38 @@
     transform: rotate(360deg);
   }
 }
+/* An explicit profile can reduce motion, but cannot turn it back on when
+   the OS asks to reduce it. State changes and the static pending icon
+   still communicate feedback. Container queries follow profile tokens into
+   embedded previews, nested widgets and portaled overlays. */
 @media (prefers-reduced-motion: reduce) {
-  .q-ui .q-spinner {
-    animation: none;
+  .q-ui,
+  .q-ui *,
+  .q-ui::before,
+  .q-ui::after,
+  .q-ui *::before,
+  .q-ui *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .q-ui .q-button:enabled:active {
+    transform: none;
+  }
+}
+@container style(--motion: reduced) {
+  .q-ui,
+  .q-ui *,
+  .q-ui::before,
+  .q-ui::after,
+  .q-ui *::before,
+  .q-ui *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .q-ui .q-button:enabled:active {
+    transform: none;
   }
 }
 .q-ui .q-info {
@@ -204,6 +233,9 @@
   font-weight: 600;
   border-radius: calc(var(--radius) * 0.7);
   padding: 2px 9px;
+}
+.q-ui .q-badge.q-info {
+  color: var(--on-accent);
 }
 .q-ui .q-alert {
   min-width: 0;

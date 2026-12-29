@@ -3,6 +3,11 @@ import { darkPalette } from "./dark";
 
 export type DarkId = `dark:${string}`;
 
+// Profile-only token safeguards. This marker must survive render spreads
+// and the structured clone used to pass a Style to component preview frames.
+// Profile storage and export deliberately exclude it from choices and bundles.
+export const profileContrast = "profileContrast";
+
 export const fonts = {
   Inter: '"Inter Variable", sans-serif',
   Manrope: '"Manrope Variable", sans-serif',
@@ -69,6 +74,8 @@ export type Style = {
   depth: number;
   dark: boolean;
   tone: number;
+  motion?: "system" | "reduced";
+  [profileContrast]?: true;
   variants?: Partial<Record<StudyId | DarkId, string>>;
 };
 
@@ -211,14 +218,109 @@ const backgrounds = [
   "#e6f1ff",
   "#f3f7dc",
 ];
+function channel(hex: string, index: number) {
+  if (hex.length === 4) {
+    const digit = hex[index + 1];
+    return parseInt(digit + digit, 16);
+  }
+  const offset = index * 2 + 1;
+  return parseInt(hex.slice(offset, offset + 2), 16);
+}
+
+function mixHex(from: string, to: string, amount: number) {
+  let result = "#";
+  for (let i = 0; i < 3; i++) {
+    const a = channel(from, i);
+    const b = channel(to, i);
+    result += Math.round(a + (b - a) * amount)
+      .toString(16)
+      .padStart(2, "0");
+  }
+  return result;
+}
+
+const luminanceWeights = [0.2126, 0.7152, 0.0722];
+
+function luminance(hex: string) {
+  let result = 0;
+  for (let i = 0; i < 3; i++) {
+    const c = channel(hex, i) / 255;
+    result +=
+      luminanceWeights[i] *
+      (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  }
+  return result;
+}
+
+function readableOn(color: string, backdrop: number, dark: boolean) {
+  // Accent is also small text, not merely decorative. Keep it on the
+  // foreground side of the most demanding surface at WCAG AA contrast.
+  const limit = dark
+    ? (backdrop + 0.05) * 4.5 - 0.05
+    : (backdrop + 0.05) / 4.5 - 0.05;
+  const meets = (l: number) => (dark ? l >= limit : l <= limit);
+  if (meets(luminance(color))) return color;
+  const endpoint = dark ? "#fff" : "#000";
+  let low = 0,
+    high = 1,
+    result = endpoint;
+  for (let i = 0; i < 8; i++) {
+    const mid = (low + high) / 2;
+    const proposed = mixHex(color, endpoint, mid);
+    if (meets(luminance(proposed))) {
+      result = proposed;
+      high = mid;
+    } else {
+      low = mid;
+    }
+  }
+  return result;
+}
+
 export function tokens(s: Style) {
   const { dark, tone, depth, radius, density } = s;
   const palette = dark ? darkPalette(s) : undefined;
-  const accent = palette?.["--accent"] ?? s.accent;
+  let accent = palette?.["--accent"] ?? s.accent;
   const surface = tone === 1 ? "#fffcf6" : "#fff";
   const ink = tone === 1 ? "#30261e" : "#191a21";
   const solid = !s.buttonStyle || s.buttonStyle === "solid";
-  const buttonInk = `color-mix(in srgb, var(--accent) 55%, var(--ink))`;
+  let profileColors:
+    | Record<"--accent" | "--on-accent" | "--ink" | "--muted", string>
+    | undefined;
+  if (s[profileContrast]) {
+    const panel = palette?.["--surface"] ?? surface;
+    const foreground = palette?.["--ink"] ?? ink;
+    const muted = palette?.["--muted"] ?? "#646671";
+    const canvas = palette?.["--bg"] ?? backgrounds[tone];
+    const subtle = mixHex(panel, foreground, 0.06);
+    const backdrop = palette
+      ? Math.max(
+          luminance(canvas),
+          luminance(panel),
+          luminance(subtle),
+          luminance(palette["--control"]),
+          luminance(palette["--selection"]),
+        )
+      : Math.min(luminance(canvas), luminance(panel), luminance(subtle));
+    // Legacy dark tokens may express the accent tint as CSS. Use the same
+    // tint in RGB here so we can measure it without a DOM or computed styles.
+    if (!accent.startsWith("#")) accent = mixHex(s.accent, "#fff", 0.52);
+    accent = readableOn(accent, backdrop, dark);
+    // Accent fills need their own foreground; do not reuse the text color
+    // from the surrounding surface. Choose the larger contrast ratio;
+    // (L + .05)/.05 = 1.05/(L + .05) is the black/white crossover.
+    const onAccent =
+      luminance(accent) >= Math.sqrt(0.05 * 1.05) - 0.05 ? "#000" : "#fff";
+    profileColors = {
+      "--accent": accent,
+      "--on-accent": onAccent,
+      "--ink": readableOn(foreground, backdrop, dark),
+      "--muted": readableOn(muted, backdrop, dark),
+    };
+  }
+  const buttonInk = s[profileContrast]
+    ? "var(--ink)"
+    : "color-mix(in srgb, var(--accent) 55%, var(--ink))";
   const line =
     s.divider === "strong" ? "42%" : s.divider === "visible" ? "24%" : "10%";
   const lightness = dark
@@ -244,6 +346,11 @@ export function tokens(s: Style) {
       `4px 4px 0 ${ink}`,
     ][depth],
     ...palette,
+    ...profileColors,
+    ...(s[profileContrast]
+      ? { "--profile-reading": "var(--body-size)/var(--leading) var(--font)" }
+      : {}),
+    ...(s.motion ? { "--motion": s.motion } : {}),
     "--font": fonts[s.font],
     "--button-bg": solid
       ? accent
@@ -252,7 +359,9 @@ export function tokens(s: Style) {
         : "transparent",
     "--button-ink": solid ? "var(--on-accent)" : buttonInk,
     "--button-ring":
-      s.buttonStyle === "outline" ? `inset 0 0 0 1.5px ${buttonInk}` : "none",
+      s.buttonStyle === "outline"
+        ? `inset 0 0 0 1.5px ${s[profileContrast] ? "var(--accent)" : buttonInk}`
+        : "none",
     "--button-height": s.buttonSize ? `${s.buttonSize}px` : undefined,
     "--button-icon": s.buttonIcon === "none" ? "none" : "block",
     "--button-icon-order": s.buttonIcon === "end" ? 1 : 0,
@@ -308,6 +417,8 @@ export const tokenNames: readonly string[] = [
   "--chart-grid",
   "--scrim",
   "--flow-dot",
+  "--profile-reading",
+  "--motion",
 ];
 
 export type LabelPosition = "above" | "beside" | "inside";

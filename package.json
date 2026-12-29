@@ -9,8 +9,9 @@
     "build:ui": "pnpm generate && node scripts/build.mjs",
     "build": "pnpm build:ui && tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
-    "check": "tsc --noEmit && node tests/registry.mjs && tsx tests/migration.ts",
+    "check": "tsc --noEmit && node tests/registry.mjs && tsx tests/migration.ts && tsx tests/profile-model.ts",
     "test": "playwright test",
+    "profile": "node scripts/profile.mjs",
     "release": "node scripts/release.mjs",
     "pack:local": "node scripts/pack.mjs"
   },

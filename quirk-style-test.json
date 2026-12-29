@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "catalogVersion": 3,
+  "catalogVersion": 5,
   "base": {
     "name": "Soft",
     "font": "Manrope",
@@ -11,7 +11,7 @@
     "dark": false,
     "tone": 3
   },
-  "active": "composition:release-dashboard",
+  "active": "dark:workflow",
   "votes": [
     {
       "version": 2,
@@ -1623,76 +1623,169 @@
       "pick": 0,
       "optionId": "metrics-first",
       "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 5,
+      "topic": "composition:explainer",
+      "topicId": "composition:explainer",
+      "pick": 1,
+      "optionId": "inline-outline",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 5,
+      "topic": "composition:workflow-editor",
+      "topicId": "composition:workflow-editor",
+      "pick": 0,
+      "optionId": "inspector-right",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 5,
+      "topic": "composition:workflow-status",
+      "topicId": "composition:workflow-status",
+      "pick": 0,
+      "optionId": "log-right",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 5,
+      "topic": "composition:task-manager",
+      "topicId": "composition:task-manager",
+      "pick": 0,
+      "optionId": "list",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 5,
+      "topic": "dark:canvas",
+      "topicId": "dark:canvas",
+      "pick": 0,
+      "optionId": "black",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 5,
+      "topic": "dark:surface",
+      "topicId": "dark:surface",
+      "pick": 0,
+      "optionId": "close",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 5,
+      "topic": "dark:ink",
+      "topicId": "dark:ink",
+      "pick": 1,
+      "optionId": "mist",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 5,
+      "topic": "dark:muted",
+      "topicId": "dark:muted",
+      "pick": 0,
+      "optionId": "quiet",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 5,
+      "topic": "dark:accent",
+      "topicId": "dark:accent",
+      "pick": 0,
+      "optionId": "aqua",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 5,
+      "topic": "dark:border",
+      "topicId": "dark:border",
+      "pick": 0,
+      "optionId": "hairline",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 5,
+      "topic": "dark:shadow",
+      "topicId": "dark:shadow",
+      "pick": 0,
+      "optionId": "diffuse",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 5,
+      "topic": "dark:control",
+      "topicId": "dark:control",
+      "pick": 1,
+      "optionId": "raised",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 5,
+      "topic": "dark:selection",
+      "topicId": "dark:selection",
+      "pick": 1,
+      "optionId": "vivid",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 5,
+      "topic": "dark:grid",
+      "topicId": "dark:grid",
+      "pick": 0,
+      "optionId": "faint",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 5,
+      "topic": "dark:backdrop",
+      "topicId": "dark:backdrop",
+      "pick": 1,
+      "optionId": "deep",
+      "retest": false
+    },
+    {
+      "version": 2,
+      "catalogVersion": 5,
+      "topic": "dark:workflow",
+      "topicId": "dark:workflow",
+      "pick": 0,
+      "optionId": "quiet",
+      "retest": false
     }
   ],
   "review": true,
   "newOnly": {
     "topics": [
-      "component:Box",
-      "component:Container",
-      "component:Flex",
-      "component:Grid",
-      "component:Text",
-      "component:Separator",
-      "component:Link",
-      "component:IconButton",
-      "component:Toggle",
-      "component:Field",
-      "component:Textarea",
-      "component:Checkbox",
-      "component:RadioGroup",
-      "component:NumberInput",
-      "component:Slider",
-      "component:RangeSlider",
-      "component:TagsInput",
-      "component:FileUpload",
-      "component:Combobox",
-      "component:Select",
-      "component:DatePicker",
-      "component:Calendar",
-      "component:RichTextEditor",
-      "component:Breadcrumb",
-      "component:Navbar",
-      "component:Pagination",
-      "component:Timeline",
-      "component:TreeView",
-      "component:Splitter",
-      "component:Carousel",
-      "component:Tabs",
-      "component:Accordion",
-      "component:Collapsible",
-      "component:CommandPalette",
-      "component:Dialog",
-      "component:Drawer",
-      "component:Overlay",
-      "component:Menu",
-      "component:Popover",
-      "component:Tooltip",
-      "component:Tour",
-      "component:EmptyState",
-      "component:Spinner",
-      "component:Progress",
-      "component:Skeleton",
-      "component:Status",
-      "component:Toaster",
-      "component:LineChart",
-      "component:BarChart",
-      "component:Sparkline",
-      "component:BarList",
-      "component:BarSegment",
-      "component:RadarChart",
-      "component:ScatterChart",
-      "component:PieChart",
-      "component:DonutChart",
-      "composition:project-planning",
-      "composition:inbox-triage",
-      "composition:sign-up",
-      "composition:analytics-report",
-      "composition:delivery-status",
-      "composition:search-filters",
-      "composition:document-review",
-      "composition:release-dashboard"
+      "dark:canvas",
+      "dark:surface",
+      "dark:ink",
+      "dark:muted",
+      "dark:accent",
+      "dark:border",
+      "dark:shadow",
+      "dark:control",
+      "dark:selection",
+      "dark:grid",
+      "dark:backdrop",
+      "dark:workflow"
     ],
-    "startVote": 115
+    "startVote": 183,
+    "dark": true
   }
 }
